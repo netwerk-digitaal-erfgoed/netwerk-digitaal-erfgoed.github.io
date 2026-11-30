@@ -470,6 +470,75 @@ coordinate for – nothing distinguishes the two, so do not read significance in
 The place hierarchy stays on `broader` and `narrower`, where a client that walks
 hierarchies already looks for it. Only the coordinates move to `place`.
 
+### Persons
+
+A term that denotes a person carries a `person` field, `null` when the source describes
+none. The person’s full names stay on `prefLabel` and `altLabel`:
+
+```graphql title="What a source states about a person" {6-16}
+query {
+  lookup(uris: ["http://www.wikidata.org/entity/Q5598"], languages: [nl]) {
+    result {
+      ... on TranslatedTerm {
+        prefLabel { language value }
+        person {
+          givenName { language value }
+          familyName { language value }
+          birthDate
+          deathDate
+          birthPlace { uri name { language value } }
+          deathPlace { uri name { language value } }
+          hasOccupation { occupation { uri } roleName { language value } startDate endDate }
+          nationality { uri name { language value } }
+          gender { uri name { language value } }
+          parent { uri }
+        }
+      }
+    }
+  }
+}
+```
+
+```json title="Response (abridged)"
+{
+  "prefLabel": [{ "language": "nl", "value": "Rembrandt van Rijn" }],
+  "person": {
+    "givenName": [{ "language": "nl", "value": "Rembrandt" }],
+    "familyName": [{ "language": "nl", "value": "Van Rijn" }],
+    "birthDate": "1606-07-15",
+    "deathDate": "1669-10-04",
+    "birthPlace": [{ "uri": "http://www.wikidata.org/entity/Q43631", "name": [{ "language": "nl", "value": "Leiden" }] }],
+    "deathPlace": [{ "uri": "http://www.wikidata.org/entity/Q727", "name": [{ "language": "nl", "value": "Amsterdam" }] }]
+  }
+}
+```
+
+| Source | What the `person` field holds |
+|---|---|
+| RKDartists | dates, birth and death places, nationality, gender, occupations, descriptions |
+| Wikidata (lookup only) | names, dates, birth and death places, occupations, nationality, gender, parents, children, spouses, siblings |
+| Friese Thesaurus: personen | names, dates, birth and death places, occupations, gender, descriptions |
+| WO2-biografieën | names, dates, birth and death places (as names), job titles, gender |
+| The House of Legacies | dates, job titles, gender, descriptions |
+| Muziekschatten | names, dates, occupations, death place, nationality |
+| NTA | names, dates, occupations, descriptions |
+| STCN printers | occupations with their periods, parents, children, spouses, siblings, descriptions |
+| Muziekweb | dates, for the artists Muziekweb types as persons |
+
+- Dates are [EDTF](https://www.loc.gov/standards/datetime/) strings at the precision the
+  source knows: `1606`, `1606-07` or `1606-07-15`. A source date in some other notation,
+  such as the NTA’s `ca. 1399`, is left out rather than guessed at.
+- A place, nationality or gender has a `uri` where the source links one, and only a
+  `name` where it does not. WO2-biografieën names its places without linking them.
+- `gender` is `https://schema.org/Male` or `https://schema.org/Female` where the source
+  states a man or a woman; any other gender, such as `Non-binair`, is passed on as stated.
+  Wikidata returns its own items instead, such as `http://www.wikidata.org/entity/Q6581097`
+  (male).
+- A search in the Friese Thesaurus returns at most 50 persons, those with the shortest
+  matching names first. Its terms link to biographies on Wikipedia and Tresoar in `seeAlso`.
+- Wikidata fills `person` on lookup but not on search: with it, a search for ‘Rembrandt’
+  took a median 6.8 seconds instead of 3.1, too close to the 10-second timeout.
+
 ### Organizations
 
 A term that denotes an organization carries an `organization` field, `null` like
