@@ -205,15 +205,8 @@ A term object has:
 * `seeAlso` that links to a web page for humans about the term
 * `broader`, `narrower`, and `related` terms that are related to the term
 * `exactMatch`es that link to terms in other terminology sources
-* a `place` that the term denotes, if its source describes one. It carries the place’s own `name`
-  – the name the source holds, without any disambiguating suffix that `prefLabel` may append –
-  its `latitude` and `longitude`, and its `addressCountry` as an ISO 3166-1 alpha-2 code. A term
-  that denotes something other than a place, or a place its source says nothing more about, has no
-  `place`. It also carries an `additionalType`: what kind of place this is, as a URI in the source’s
-  own vocabulary – a GeoNames feature code such as `https://www.geonames.org/ontology#P.PPLA`. Those
-  vocabularies are not harmonised across sources, and most publish the URI without a name, so
-  `name` is often empty and a client either recognises the vocabulary or joins to it itself. The
-  place’s position in the place hierarchy is not repeated here: it stays on `broader` and `narrower`.
+* a `place`, `person` or `organization` that the term denotes, if its source describes one: see
+  [What a term denotes](#what-a-term-denotes).
 
 In [collection management systems](../../glossary.md#collection-management-system), the term’s URI is used to link data to the term.
 
@@ -477,7 +470,7 @@ that denotes something else entirely and a place the source publishes no usable
 coordinate for – nothing distinguishes the two, so do not read significance into it.
 
 The place hierarchy stays on `broader` and `narrower`, where a client that walks
-hierarchies already looks for it. Only the coordinates move to `place`.
+hierarchies already looks for it. `place` holds only what SKOS cannot state.
 
 | Source | What `place` holds |
 | --- | --- |
@@ -488,18 +481,26 @@ hierarchies already looks for it. Only the coordinates move to `place`.
 
 - `name` is the place’s name without the qualifier a source adds to tell places with the
   same name apart: ‘Hoorn’ where the `prefLabel` reads ‘Hoorn (Z-H)’.
+- `addressCountry` is an ISO 3166-1 alpha-2 code, such as `NL`.
+- `additionalType` is what kind of place it is, as a URI in the source’s own vocabulary,
+  such as the GeoNames feature code `https://www.geonames.org/ontology#P.PPLA`. These
+  vocabularies differ per source, and most publish the URI without a name, so `name` is
+  often empty: a client either recognises the vocabulary or looks the URI up itself.
 - A street’s coordinates are the centroid of its line, which may lie beside the street
   itself where it bends. Most streets in Gouda that have disappeared have none.
 - Coordinates out of range, such as a latitude above 90, are left out.
 
 ### Persons
 
-A term that denotes a person carries a `person` field, `null` when the source describes
-none. The person’s full names stay on `prefLabel` and `altLabel`:
+A term that denotes a person carries a `person` field: when they were born and died,
+where, what they did, their nationality and gender, their relatives, and the split of
+their name into given and family name where the source states it. Their full names stay
+on `prefLabel` and `altLabel`, and their alignments to other sources on `exactMatch`, as
+for any term.
 
-```graphql title="What a source states about a person" {6-16}
+```graphql title="What a source states about a person" {6-21}
 query {
-  lookup(uris: ["http://www.wikidata.org/entity/Q5598"], languages: [nl]) {
+  lookup(uris: ["https://data.rkd.nl/artists/66219"], languages: [nl]) {
     result {
       ... on TranslatedTerm {
         prefLabel { language value }
@@ -510,11 +511,18 @@ query {
           deathDate
           birthPlace { uri name { language value } }
           deathPlace { uri name { language value } }
-          hasOccupation { occupation { uri } roleName { language value } startDate endDate }
+          hasOccupation {
+            occupation { uri name { language value } }
+            roleName { language value }
+            startDate
+            endDate
+          }
           nationality { uri name { language value } }
           gender { uri name { language value } }
-          parent { uri }
         }
+      }
+      ... on Error {
+        message
       }
     }
   }
@@ -523,14 +531,45 @@ query {
 
 ```json title="Response (abridged)"
 {
-  "prefLabel": [{ "language": "nl", "value": "Rembrandt van Rijn" }],
+  "prefLabel": [{ "language": "nl", "value": "Rembrandt" }],
   "person": {
-    "givenName": [{ "language": "nl", "value": "Rembrandt" }],
-    "familyName": [{ "language": "nl", "value": "Van Rijn" }],
-    "birthDate": "1606-07-15",
+    "givenName": [],
+    "familyName": [],
+    "birthDate": "1606-07-15/1607",
     "deathDate": "1669-10-04",
-    "birthPlace": [{ "uri": "http://www.wikidata.org/entity/Q43631", "name": [{ "language": "nl", "value": "Leiden" }] }],
-    "deathPlace": [{ "uri": "http://www.wikidata.org/entity/Q727", "name": [{ "language": "nl", "value": "Amsterdam" }] }]
+    "birthPlace": [
+      {
+        "uri": "https://data.rkd.nl/thesaurus/11",
+        "name": [{ "language": "nl", "value": "Leiden (stad)" }]
+      }
+    ],
+    "deathPlace": [
+      {
+        "uri": "https://data.rkd.nl/thesaurus/29",
+        "name": [{ "language": "nl", "value": "Amsterdam (stad)" }]
+      }
+    ],
+    "hasOccupation": [
+      {
+        "occupation": null,
+        "roleName": [{ "language": "nl", "value": "schilder" }],
+        "startDate": null,
+        "endDate": null
+      },
+      {
+        "occupation": null,
+        "roleName": [{ "language": "nl", "value": "etser" }],
+        "startDate": null,
+        "endDate": null
+      }
+    ],
+    "nationality": [
+      {
+        "uri": "https://data.rkd.nl/thesaurus/4",
+        "name": [{ "language": "nl", "value": "Noord-Nederlands" }]
+      }
+    ],
+    "gender": [{ "uri": "https://schema.org/Male", "name": [] }]
   }
 }
 ```
@@ -547,19 +586,51 @@ query {
 | STCN printers | occupations with their periods, parents, children, spouses, siblings, descriptions |
 | Muziekweb | dates, for the artists Muziekweb types as persons |
 
-- Dates are [EDTF](https://www.loc.gov/standards/datetime/) strings at the precision the
-  source knows: `1606`, `1606-07` or `1606-07-15`. A source date in some other notation,
-  such as the NTA’s `ca. 1399`, is left out rather than guessed at.
-- A place, nationality or gender has a `uri` where the source links one, and only a
-  `name` where it does not. WO2-biografieën names its places without linking them.
-- `gender` is `https://schema.org/Male` or `https://schema.org/Female` where the source
-  states a man or a woman; any other gender, such as `Non-binair`, is passed on as stated.
-  Wikidata returns its own items instead, such as `http://www.wikidata.org/entity/Q6581097`
-  (male).
+**Dates are EDTF strings**, the [Extended Date/Time Format](https://www.loc.gov/standards/datetime/):
+the Library of Congress profile of ISO 8601. Historical persons rarely come with a full
+date, so the field holds whatever precision the source knows – `1606`, `1606-07`,
+`1606-07-15` – an interval such as Rembrandt’s `1606-07-15/1607`, or a qualified date
+such as `1620~` for circa. Parse it with an EDTF library rather than as a plain date. A
+source date in some other notation, such as the NTA’s `ca. 1399`, is left out rather
+than guessed at, and a source that states no date leaves the field `null`.
+
+**Places, nationality and gender are entities the source mentions.** Each has a `uri`
+where the source identifies it as a term in its own vocabulary, with the names that
+vocabulary gives it, and a `name` alone where the source only names it, in which case
+`uri` is `null`. RKDartists identifies a birth place and a nationality in its thesaurus
+and names them in Dutch and English; WO2-biografieën only names its places. The
+vocabularies differ per source and are not harmonised, but where a `uri` belongs to a
+source the Network of Terms covers, as Regiotermen Fryslân’s GeoNames birth places do,
+`lookup` resolves it to a term with a `place` node of its own.
+
+Several `birthPlace` entries are alternatives the source could not decide between, not
+several places: RKDartists records every birthplace the literature gives for a painter
+like Sassetta, Cortona or Siena, and keeps the discussion in its scope note.
+
+`gender` is `https://schema.org/Male` or `https://schema.org/Female` where the source
+states a man or a woman; any other gender, such as `Non-binair`, is passed on as stated.
+Wikidata returns its own items instead, such as `http://www.wikidata.org/entity/Q6581097`
+(male).
+
+**Occupations are roles**, in the shape of schema.org’s `Role`: the `occupation` as a
+reference where the source identifies it as a term, the `roleName` where the source only
+names it, and `startDate` and `endDate` as EDTF strings where the source states a
+period. RKDartists publishes occupations only as names, so they come back as `roleName`
+with no period; a source that publishes dated roles, as the STCN does for its printers
+and booksellers, fills all of it.
+
+**Given and family name** are filled by sources that publish them apart, such as the
+NTA and Muziekschatten. RKDartists publishes names whole, so for Rembrandt both are empty
+and `prefLabel` is the name.
+
 - A search in the Friese Thesaurus returns at most 50 persons, those with the shortest
   matching names first. Its terms link to biographies on Wikipedia and Tresoar in `seeAlso`.
 - Wikidata fills `person` on lookup but not on search: with it, a search for ‘Rembrandt’
   took a median 6.8 seconds instead of 3.1, too close to the 10-second timeout.
+
+`person` is `null` when the source describes no person, whether because the term denotes
+something else or because the source states none of these facts about the person. The
+`scopeNote` a source composed from the same data is unchanged.
 
 ### Organizations
 
@@ -655,123 +726,6 @@ from the presence of coordinates or from the source’s catalog genre, since a s
 cover several genres.
 
 :::
-
-### Persons
-
-For a person, the same layer is the `person` field: when they were born and died, where,
-what they did, their nationality, and the split of their name into given and family
-name where the source states it. Their full names stay on `prefLabel` and `altLabel`,
-and their alignments to other sources on `exactMatch`, as for any term.
-
-```graphql title="Birth and death of the person a term denotes" {6-20}
-query {
-  lookup(uris: ["https://data.rkd.nl/artists/66219"], languages: [nl]) {
-    result {
-      ... on TranslatedTerm {
-        prefLabel { language value }
-        person {
-          givenName { language value }
-          familyName { language value }
-          birthDate
-          deathDate
-          birthPlace { uri name { language value } }
-          deathPlace { uri name { language value } }
-          hasOccupation {
-            occupation { uri name { language value } }
-            roleName { language value }
-            startDate
-            endDate
-          }
-          nationality { uri name { language value } }
-        }
-      }
-      ... on Error {
-        message
-      }
-    }
-  }
-}
-```
-
-```json title="Response (abridged)"
-{
-  "prefLabel": [{ "language": "nl", "value": "Rembrandt" }],
-  "person": {
-    "givenName": [],
-    "familyName": [],
-    "birthDate": "1606-07-15/1607",
-    "deathDate": "1669-10-04",
-    "birthPlace": [
-      {
-        "uri": "https://data.rkd.nl/thesaurus/11",
-        "name": [{ "language": "nl", "value": "Leiden (stad)" }]
-      }
-    ],
-    "deathPlace": [
-      {
-        "uri": "https://data.rkd.nl/thesaurus/29",
-        "name": [{ "language": "nl", "value": "Amsterdam (stad)" }]
-      }
-    ],
-    "hasOccupation": [
-      {
-        "occupation": null,
-        "roleName": [{ "language": "nl", "value": "schilder" }],
-        "startDate": null,
-        "endDate": null
-      },
-      {
-        "occupation": null,
-        "roleName": [{ "language": "nl", "value": "etser" }],
-        "startDate": null,
-        "endDate": null
-      }
-    ],
-    "nationality": [
-      {
-        "uri": "https://data.rkd.nl/thesaurus/4",
-        "name": [{ "language": "nl", "value": "Noord-Nederlands" }]
-      }
-    ]
-  }
-}
-```
-
-**Dates are EDTF strings**, the [Extended Date/Time Format](https://www.loc.gov/standards/datetime/):
-the Library of Congress profile of ISO 8601. Historical persons rarely come with a full
-date, so the field holds whatever precision the source knows – `1606`, `1606-07`,
-`1606-07-15` – an interval such as Rembrandt’s `1606-07-15/1607`, or a qualified date
-such as `1620~` for circa. The value is passed through as the source states it and is
-not validated, so parse it with an EDTF library rather than as a plain date. A source
-that states no date leaves the field `null`.
-
-**Places and nationality are entities the source mentions.** Each has a `uri` where the
-source identifies it as a term in its own vocabulary, with the names that vocabulary
-gives it, and a `name` alone where the source only names it, in which case `uri` is
-`null`. RKDartists identifies a birth place and a nationality in its thesaurus and names
-them in Dutch and English; WO2-biografieën only names its places. The vocabularies differ
-per source and are not harmonised, but where a `uri` belongs to a source the Network of
-Terms covers, as Regiotermen Fryslân’s GeoNames birth places do, `lookup` resolves it to
-a term with a `place` node of its own.
-
-Several `birthPlace` entries are alternatives the source could not decide between, not
-several places: RKDartists records every birthplace the literature gives for a painter
-like Sassetta, Cortona or Siena, and keeps the discussion in its scope note.
-
-**Occupations are roles**, in the shape of schema.org’s `Role`: the `occupation` as a
-reference where the source identifies it as a term, the `roleName` where the source only
-names it, and `startDate` and `endDate` as EDTF strings where the source states a
-period. RKDartists publishes occupations only as names, so they come back as `roleName`
-with no period; a source that publishes dated roles, as the STCN does for its printers
-and booksellers, fills all of it.
-
-**Given and family name** are filled by sources that publish them apart, such as the
-NTA and Muziekschatten. RKDartists publishes names whole, so for Rembrandt both are empty
-and `prefLabel` is the name.
-
-`person` is `null` when the source describes no person, whether because the term denotes
-something else or because the source states none of these facts about the person. The
-`scopeNote` a source composed from the same data is unchanged.
 
 ## Discover reconciliation endpoints
 
