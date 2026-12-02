@@ -470,6 +470,19 @@ coordinate for – nothing distinguishes the two, so do not read significance in
 The place hierarchy stays on `broader` and `narrower`, where a client that walks
 hierarchies already looks for it. Only the coordinates move to `place`.
 
+| Source | What `place` holds |
+| --- | --- |
+| GeoNames | name, coordinates, country, feature code as `additionalType` |
+| Indisch Erfgoed Thesaurus | name, coordinates |
+| WO2-thesaurus | name, coordinates |
+| Goudse straten | name, coordinates |
+
+- `name` is the place’s name without the qualifier a source adds to tell places with the
+  same name apart: ‘Hoorn’ where the `prefLabel` reads ‘Hoorn (Z-H)’.
+- A street’s coordinates are the centroid of its line, which may lie beside the street
+  itself where it bends. Most streets in Gouda that have disappeared have none.
+- Coordinates out of range, such as a latitude above 90, are left out.
+
 ### Persons
 
 A term that denotes a person carries a `person` field, `null` when the source describes
@@ -542,8 +555,17 @@ query {
 ### Organizations
 
 A term that denotes an organization carries an `organization` field, `null` like
-`place` when the source describes none. RKDartists and the KB Corporatiethesaurus fill
-it:
+`place` when the source describes none:
+
+| Source | What `organization` holds |
+| --- | --- |
+| RKDartists | types, locations, periods of activity, descriptions |
+| KB Corporatiethesaurus | founding and dissolution dates, locations, parent organizations |
+| Brabantse personen & organisaties | types, founding and dissolution dates, locations, descriptions |
+| Indisch Erfgoed Thesaurus | founding and dissolution dates, locations |
+| WO2-thesaurus | founding and dissolution dates, locations |
+
+For example, from RKDartists:
 
 ```graphql title="What a source states about an organization" {6-13}
 query {
