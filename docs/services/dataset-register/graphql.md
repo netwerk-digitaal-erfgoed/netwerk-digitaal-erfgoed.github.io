@@ -71,9 +71,10 @@ datasets(
 ```
 
 - **`where`** filters by exact values. Keyword-style fields (`publisher`, `format`, `class`,
-  `terminology_source`, `keyword`, `catalog`, `status`) take a `StringFilter` – `{ in: […] }`,
-  which unions the listed values – and `size` takes an `IntRange` (`{ min, max }`). For example,
-  `where: { format: { in: ["group:rdf"] } }` returns datasets with any RDF distribution.
+  `terminology_source`, `vocabulary`, `keyword`, `catalog`, `status`) take a `StringFilter` –
+  `{ in: […] }`, which unions the listed values – and `size` takes an `IntRange` (`{ min, max }`).
+  For example, `where: { format: { in: ["group:rdf"] } }` returns datasets with any RDF
+  distribution.
   The automated checks the Register performs on the datasets themselves are boolean fields and
   take a plain `Boolean`: `where: { nde_schema_ap: true }` returns the datasets of which a sample
   of the resources conforms to the NDE Schema.org Application Profile.
@@ -98,19 +99,26 @@ facets {
 }
 ```
 
-The value facets (`publisher`, `class`, `terminology_source`, `language`, `format` and `status`)
-return their `buckets`, highest count first, and `totalValues`: how many distinct values the facet
-holds, however many buckets come back. Each takes two optional arguments:
+The value facets (`publisher`, `class`, `terminology_source`, `vocabulary`, `language`, `format`
+and `status`) return their `buckets`, highest count first, and `totalValues`: how many distinct
+values the facet holds, however many buckets come back. Each takes two optional arguments:
 
 - **`limit`** (1–100) returns only that many buckets. Without it, a facet returns up to 2000.
 - **`query`** returns only the values that match the text, such as the publishers whose label
   matches `rijks`. Text shorter than 3 characters is ignored.
 
+The `vocabulary` facet counts the vocabularies the datasets’ properties come from, as namespace
+IRIs such as `http://www.cidoc-crm.org/cidoc-crm/`. The
+[Dataset Knowledge Graph](../dataset-knowledge-graph/index.md) detects them. RDF and RDFS are left
+out, since nearly every dataset uses them, and `http://schema.org/` counts as `https://schema.org/`.
+Its buckets carry no label and it takes no `query`.
+
 The boolean check facets (such as `nde_schema_ap`) return a plain bucket list, and the `size`
 facet returns its bins as `buckets { min max count }`.
 
 Because labels arrive with the buckets, a client never has to perform a separate IRI-to-label
-lookup to render a facet or a result card.
+lookup to render a facet or a result card. The exception is `vocabulary`, whose namespace IRIs a
+client names itself.
 
 ## Reference collections
 
