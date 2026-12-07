@@ -595,8 +595,10 @@ the Library of Congress profile of ISO 8601. Historical persons rarely come with
 date, so the field holds whatever precision the source knows – `1606`, `1606-07`,
 `1606-07-15` – an interval such as Rembrandt’s `1606-07-15/1607`, or a qualified date
 such as `1620~` for circa. Parse it with an EDTF library rather than as a plain date. A
-source date in some other notation, such as the NTA’s `ca. 1399`, is left out rather
-than guessed at, and a source that states no date leaves the field `null`.
+source date in a catalogue notation is rewritten as EDTF: the NTA’s `ca. 1399` becomes
+`1399~`, `1710/11` becomes `1710/1711` and `17e eeuw` becomes `16XX`. A date that can’t
+be read without guessing, such as `voor 1721`, is left out, and a source that states no
+date leaves the field `null`.
 
 **Places, nationality and gender are entities the source mentions.** Each has a `uri`
 where the source identifies it as a term in its own vocabulary, with the names that
@@ -711,7 +713,7 @@ query {
 }
 ```
 
-- Dates are EDTF strings, passed through as the source states them.
+- Dates are EDTF strings, as a person’s dates are.
 - A `location` is a place the source links by `uri`, or an address it states only as
   text, with `uri` null and the locality as `name`.
 - An `event` is a period in which the organization was active. It does not date the
