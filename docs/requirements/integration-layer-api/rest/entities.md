@@ -78,7 +78,7 @@ The following table provides examples of common entity types:
 An integration layer chooses the data model of its entities. It decides which entity types exist and which properties describe them, based on its domain and the presentation layers it serves. Whichever data model it chooses, the integration layer _MUST_ meet the following requirements when publishing the entities:
 
 1. The integration layer _MUST_ publish information about the **data provider** of an entity, at least its URI and name. A presentation layer can then show where the information comes from.
-1. The integration layer _MUST_ publish the **URI of the entity** of the data provider. A presentation layer can then show the URI to its users so that they can access the original information. It also allows a presentation layer to request the original information, in addition to the information that the integration layer provides.
+1. The integration layer _MUST_ publish the **URI** of the entity of the data provider. A presentation layer can then show the URI to its users so that they can access the original information. It also allows a presentation layer to request the original information, in addition to the information that the integration layer provides.
 1. The integration layer _MUST_ publish information about the **licence** of an entity, at least its URI and name, if provided by the data provider. A presentation layer can then show the conditions under which the information may be used.
 
 The integration layer decides which properties in its data model express these requirements. The integration layer _MUST_ publish those choices in its [type vocabulary](types.md) and JSON-LD context.
