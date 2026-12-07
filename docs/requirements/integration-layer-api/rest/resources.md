@@ -225,6 +225,7 @@ Example of the response body when a collection is divided into pages:
         "id": "https://example.org/v1/entities/1234",
         "type": "CreativeWork",
         "name": "The Night Watch"
+        // Other properties...
       }
       // Other items...
     ],
@@ -391,6 +392,7 @@ Example of the response body with page navigation:
       "id": "https://example.org/v1/entities/1234",
       "type": "CreativeWork",
       "name": "The Night Watch"
+      // Other properties...
     }
     // Other items...
   ],
@@ -435,6 +437,7 @@ Example of the response body with cursor navigation:
       "id": "https://example.org/v1/entities/1234",
       "type": "CreativeWork",
       "name": "The Night Watch"
+      // Other properties...
     }
     // Other items...
   ],
