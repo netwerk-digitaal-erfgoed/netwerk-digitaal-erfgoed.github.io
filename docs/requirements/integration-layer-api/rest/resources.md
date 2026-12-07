@@ -472,6 +472,12 @@ This specification defines the following capabilities:
 | `https://docs.nde.nl/integration-layer-api/rest/facets`          | The collection supports [facets](facets.md).                                               |
 | `https://docs.nde.nl/integration-layer-api/rest/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
+:::note To be discussed
+
+What are sound capability URIs? Persistent, versioned?
+
+:::
+
 Capabilities are a property of a single collection. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
 
 The `capabilities` property tells a presentation layer that a collection supports a feature. It does not tell it how to use that feature; the endpoints and query parameters of the collection do.
