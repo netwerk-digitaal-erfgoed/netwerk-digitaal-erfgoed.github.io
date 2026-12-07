@@ -312,7 +312,7 @@ The endpoint retrieves a facet collection. The integration layer _MUST_ implemen
 | ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
 | `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
 | `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
-| `facet`          | string    | 1           | The path identifier of the facet collection. Example: `creators`, `centuries`.                          |
+| `facet`          | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.                             |
 
 ### Query parameters
 
@@ -647,7 +647,7 @@ The endpoint retrieves a page in a facet collection. The integration layer _MUST
 | ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
 | `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
 | `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
-| `facet`          | string    | 1           | The path identifier of the facet collection. Example: `creators`, `centuries`.                          |
+| `facet`          | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.                             |
 
 ### Query parameters
 
