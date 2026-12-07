@@ -54,6 +54,31 @@ If you just want to search the Network of Terms using a web interface, have a lo
 * [GraphQL](graphql.md) is the primary API for searching one or more terminology sources from a query string and retrieving harmonized SKOS results.
 * [Reconciliation](reconciliation.md) for matching textual strings in your data against terms, typically used from [OpenRefine](https://openrefine.org) to clean up and link data in bulk. 
 
+## Service announcements
+
+We announce disruptions and planned maintenance on the [NDE status page](https://status.netwerkdigitaalerfgoed.nl),
+and the demonstrator shows them as a banner. To show them in your own application, fetch:
+
+```
+GET https://status-announcements.netwerkdigitaalerfgoed.nl/announcements?service=TN
+```
+
+The response lists the current announcements for the Network of Terms; it is empty when there are none:
+
+```json
+[
+  {
+    "id": 12345,
+    "title": "Zoeken in de AAT werkt niet",
+    "content": "De AAT is onbereikbaar.\nWe zoeken het uit.",
+    "kind": "issue"
+  }
+]
+```
+
+`kind` is `issue`, `maintenance` or `info`. Show `content` as plain text and keep its line breaks. Any website may fetch
+announcements from the browser, and the response can be cached for a minute.
+
 ## Source code
 
 The Network of Terms is open source software, available [on GitHub](https://github.com/netwerk-digitaal-erfgoed/network-of-terms).
