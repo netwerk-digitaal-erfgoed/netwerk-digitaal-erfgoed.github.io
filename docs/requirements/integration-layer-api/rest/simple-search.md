@@ -73,7 +73,7 @@ An example of the response of the integration layer:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
       }
       // Other items...
@@ -126,7 +126,7 @@ An example of the response of the integration layer:
   "items": [
     {
       "id": "https://example.org/v1/entities/5678",
-      "type": "HeritageObject",
+      "type": "CreativeWork",
       "name": "The Milkmaid"
     }
     // Other items...

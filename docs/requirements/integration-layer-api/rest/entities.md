@@ -168,7 +168,7 @@ The response body depends on the data model of the entity. An example:
 {
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/entities/1234",
-  "type": "HeritageObject",
+  "type": "CreativeWork",
   "name": "The Night Watch",
   "additionalType": [
     {

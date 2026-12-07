@@ -329,7 +329,7 @@ An example of the response body of the integration layer:
       "relevance": 92,
       "value": {
         "id": "https://example.org/v1/entities/5678",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "Windmill at Wijk bij Duurstede"
         // Optionally: other properties
       }

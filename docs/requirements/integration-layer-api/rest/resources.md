@@ -79,7 +79,7 @@ Example of the response body of the integration layer:
 {
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/entities/1234",
-  "type": "HeritageObject",
+  "type": "CreativeWork",
   "name": "The Night Watch",
   // And then, depending on the resource, other properties, such as:
   "additionalType": [
@@ -221,7 +221,7 @@ Example of the response body when a collection is divided into pages:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
       }
       // Other items...
@@ -387,7 +387,7 @@ Example of the response body with page navigation:
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
-      "type": "HeritageObject",
+      "type": "CreativeWork",
       "name": "The Night Watch"
     }
     // Other items...
@@ -431,7 +431,7 @@ Example of the response body with cursor navigation:
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
-      "type": "HeritageObject",
+      "type": "CreativeWork",
       "name": "The Night Watch"
     }
     // Other items...

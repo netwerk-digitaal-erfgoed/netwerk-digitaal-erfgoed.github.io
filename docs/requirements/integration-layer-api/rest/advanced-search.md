@@ -662,7 +662,7 @@ An example of the response of the integration layer:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
       }
       // Other items...

@@ -283,7 +283,7 @@ An example of the response body of a collection that is divided into pages:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
       }
       // Other items...
@@ -324,7 +324,7 @@ An example of the response body of a collection with extended capabilities:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
       }
       // Other items...
@@ -442,7 +442,7 @@ An example of the response body:
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
-      "type": "HeritageObject",
+      "type": "CreativeWork",
       "name": "The Night Watch"
     }
     // Other items...
