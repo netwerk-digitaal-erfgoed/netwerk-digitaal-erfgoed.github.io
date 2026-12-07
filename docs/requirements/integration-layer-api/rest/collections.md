@@ -344,10 +344,10 @@ An example of the response body of a collection with extended capabilities:
     "name": "Collections"
   },
   "capabilities": [
-    "https://specs.nde.nl/rest/v1/simple-search",
-    "https://specs.nde.nl/rest/v1/advanced-search",
-    "https://specs.nde.nl/rest/v1/facets",
-    "https://specs.nde.nl/rest/v1/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/suggestions"
   ],
   "facets": {
     "id": "https://example.org/v1/collections/masterpieces/facets",

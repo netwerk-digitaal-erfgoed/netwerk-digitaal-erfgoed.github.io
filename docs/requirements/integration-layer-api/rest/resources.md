@@ -93,7 +93,7 @@ Example of the response body of the integration layer:
 }
 ```
 
-The response indicates that this resource has identifier `https://example.org/v1/entities/1234`, is a `HeritageObject` and has name 'The Night Watch'.
+The response indicates that this resource has identifier `https://example.org/v1/entities/1234`, is a `CreativeWork` and has name 'The Night Watch'.
 
 Note the `additionalType` list: every item in this list is also a resource and has the same top-level properties: `id`, `type` and `name`.
 
@@ -465,12 +465,12 @@ A collection can do more than return a list of items. It can support a simple se
 
 This specification defines the following capabilities:
 
-| Capability URI                                 | Description                                                                                |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `https://specs.nde.nl/rest/v1/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
-| `https://specs.nde.nl/rest/v1/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
-| `https://specs.nde.nl/rest/v1/facets`          | The collection supports [facets](facets.md).                                               |
-| `https://specs.nde.nl/rest/v1/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
+| Capability URI                                                   | Description                                                                                |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `https://docs.nde.nl/integration-layer-api/rest/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
+| `https://docs.nde.nl/integration-layer-api/rest/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
+| `https://docs.nde.nl/integration-layer-api/rest/facets`          | The collection supports [facets](facets.md).                                               |
+| `https://docs.nde.nl/integration-layer-api/rest/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
 Capabilities are a property of a single collection. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
 
@@ -480,7 +480,7 @@ Some capabilities come with a property that points to another resource. The `fac
 
 :::note To be discussed
 
-Is it necessary to expose the `capabilities`? A presentation layer can already infer the support of advanced search by inspecting the `queryables` properties, facets by inspecting `facets` and suggestions by inspecting `suggestions`. Only simple search needs a solution.
+Is it necessary to expose the `capabilities` for facets and suggestions? A presentation layer can already infer their support by inspecting the `facets` and `suggestions` properties.
 
 :::
 

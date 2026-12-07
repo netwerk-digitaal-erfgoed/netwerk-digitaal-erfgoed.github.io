@@ -11,7 +11,7 @@ An advanced search lets a user narrow down the items of a collection with filter
 
 An advanced search is optional. An integration layer _MAY_ implement it, depending on its requirements. A keyword search without filters is available as a [simple search](simple-search.md).
 
-A collection that supports an advanced search advertises the `https://specs.nde.nl/rest/v1/advanced-search` capability. It also exposes a [Queryables resource](#queryables), which lists the properties that a filter may use.
+A collection that supports an advanced search advertises the `https://docs.nde.nl/integration-layer-api/rest/advanced-search` capability. It also exposes a [Queryables resource](#queryables), which lists the properties that a filter may use.
 
 ## Search object
 
@@ -682,10 +682,10 @@ An example of the response of the integration layer:
     "name": "Collections"
   },
   "capabilities": [
-    "https://specs.nde.nl/rest/v1/simple-search",
-    "https://specs.nde.nl/rest/v1/advanced-search",
-    "https://specs.nde.nl/rest/v1/facets",
-    "https://specs.nde.nl/rest/v1/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/suggestions"
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
@@ -793,7 +793,7 @@ An advanced search takes several requests. A presentation layer starts the searc
 
 The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow, but the identifier still appears in the URIs of the collection.
 
-1. **Check the capability.** The collection advertises the `https://specs.nde.nl/rest/v1/advanced-search` capability.
+1. **Check the capability.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/advanced-search` capability.
 2. **Retrieve the Queryables.** The presentation layer requests the collection's [Queryables resource](#queryables) to learn which properties a filter may use.
 3. **Submit the search.** A presentation layer sends a `POST` request with a [search object](#search-object) to the search endpoint of the collection, using the properties that the Queryables resource declares and the operators that the API's [conformance declaration](#conformance) lists. The integration layer runs the search and returns the filtered `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. It gives the search an identifier and includes it as the `search` parameter in every URI that refers to the search.
 4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`. If the collection has a [`pageUriTemplate`](resources.md#collection), it can also expand that template with a page number to go straight to a page. It passes the `search` parameter unchanged. It does not send the search object again: the identifier already refers to it.
