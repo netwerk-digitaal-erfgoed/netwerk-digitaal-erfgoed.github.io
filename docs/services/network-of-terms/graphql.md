@@ -478,6 +478,8 @@ hierarchies already looks for it. `place` holds only what SKOS cannot state.
 | Indisch Erfgoed Thesaurus | name, coordinates |
 | WO2-thesaurus | name, coordinates |
 | Goudse straten | name, coordinates |
+| Adamlink: straten in Amsterdam | name, coordinates |
+| Adamlink: historische adressen in Amsterdam | name, coordinates |
 
 - `name` is the place’s name without the qualifier a source adds to tell places with the
   same name apart: ‘Hoorn’ where the `prefLabel` reads ‘Hoorn (Z-H)’.
@@ -486,8 +488,10 @@ hierarchies already looks for it. `place` holds only what SKOS cannot state.
   such as the GeoNames feature code `https://www.geonames.org/ontology#P.PPLA`. These
   vocabularies differ per source, and most publish the URI without a name, so `name` is
   often empty: a client either recognises the vocabulary or looks the URI up itself.
-- A street’s coordinates are the centroid of its line, which may lie beside the street
-  itself where it bends. Most streets in Gouda that have disappeared have none.
+- A street’s coordinates are the centroid of its line in Gouda, and the middle of its
+  bounding box in Amsterdam. Either may lie beside the street itself where it bends, and
+  for a ring road far from it. Most streets in Gouda that have disappeared have none.
+- An Amsterdam address with several points, which a few have, gets one of them.
 - Coordinates out of range, such as a latitude above 90, are left out.
 
 ### Persons
