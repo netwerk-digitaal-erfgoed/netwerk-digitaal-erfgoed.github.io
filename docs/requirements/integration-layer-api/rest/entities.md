@@ -173,7 +173,7 @@ The response body depends on the data model of the entity. An example:
   "additionalType": [
     {
       "id": "https://example.org/v1/entities/1122",
-      "type": "Concept",
+      "type": "DefinedTerm",
       "name": "Painting"
     }
   ],
@@ -197,7 +197,7 @@ The response body depends on the data model of the entity. An example:
 }
 ```
 
-The response indicates that this entity is a `CreativeWork` and has name 'The Night Watch'. It is linked to other entities of types `Concept`, `Person` and `Place`.
+The response indicates that this entity is a `CreativeWork` and has name 'The Night Watch'. It is linked to other entities of types `DefinedTerm`, `Person` and `Place`.
 
 :::note
 

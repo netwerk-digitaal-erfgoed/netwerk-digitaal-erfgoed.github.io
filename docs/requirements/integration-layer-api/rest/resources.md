@@ -85,7 +85,7 @@ Example of the response body of the integration layer:
   "additionalType": [
     {
       "id": "https://example.org/v1/entities/5678",
-      "type": "Concept",
+      "type": "DefinedTerm",
       "name": "Painting"
     }
   ],
