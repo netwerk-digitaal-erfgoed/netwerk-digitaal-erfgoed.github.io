@@ -600,10 +600,10 @@ The `search` path segment of the endpoint is a verb rather than a noun. This is 
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                       |
-| ---------------- | --------- | ----------- | --------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                            |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects`. |
+| Name             | Data type | Cardinality | Description                                                                                             |
+| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
+| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
@@ -705,10 +705,10 @@ The endpoint returns the [Queryables resource](#queryables) of a collection: a J
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                               |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                    |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the collection. Example: `collections/objects`. |
+| Name             | Data type | Cardinality | Description                                                                                     |
+| ---------------- | --------- | ----------- | ----------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                          |
+| `...collections` | string    | 1 or more   | The path identifier(s) of the collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 

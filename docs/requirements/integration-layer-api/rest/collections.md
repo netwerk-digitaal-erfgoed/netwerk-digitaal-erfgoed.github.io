@@ -171,11 +171,11 @@ The endpoint retrieves a curated collection. The integration layer _MAY_ impleme
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------ |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                     |
-| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons`. |
-| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces`, `objects`.                 |
+| Name             | Data type | Cardinality | Description                                                                                          |
+| ---------------- | --------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                               |
+| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons` or `1111`. |
+| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.                            |
 
 ### Query parameters
 
@@ -377,11 +377,11 @@ The endpoint retrieves a page in a curated collection. The integration layer _MU
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------ |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                     |
-| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons`. |
-| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces`, `objects`.                 |
+| Name             | Data type | Cardinality | Description                                                                                          |
+| ---------------- | --------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                               |
+| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons` or `1111`. |
+| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.                            |
 
 ### Query parameters
 

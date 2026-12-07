@@ -174,7 +174,9 @@ The words `collections`, `facets`, `queryables`, `suggestions` and `search` are 
 
 A presentation layer does not have to build these paths. It finds the facet collections, the suggestion collections and the Queryables resource of a collection in the `facets`, `suggestions` and `queryables` properties, which hold the full URI of each resource. The fixed paths tell an integration layer where to put them, and give a presentation layer a URI it can link to.
 
-The path identifiers themselves are a choice of the integration layer: it names each of its collections, facet collections and suggestion collections itself. See [resource identifiers](#resource-identifiers). An integration layer _MAY_ expose the same collection at more than one path.
+An integration layer chooses the path identifiers. A path identifier _MAY_ be a readable slug, such as `persons`, an opaque identifier, such as `1111`, or any other identifier that meets the [resource identifier requirements](#resource-identifiers).
+
+An integration layer _MAY_ expose the same collection at more than one path.
 
 ### Example
 

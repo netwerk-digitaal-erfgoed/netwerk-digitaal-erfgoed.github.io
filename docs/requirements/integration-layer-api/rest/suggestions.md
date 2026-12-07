@@ -146,10 +146,10 @@ The endpoint retrieves all suggestion collections of a collection. The integrati
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                                                |
-| ---------------- | --------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                                     |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
+| Name             | Data type | Cardinality | Description                                                                                                                                     |
+| ---------------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                                                          |
+| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects`, `collections/3333`, or `collections/objects/facets/creators`. |
 
 ### Query parameters
 
@@ -245,11 +245,11 @@ The endpoint retrieves the suggestion items of a suggestion collection that matc
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                                                |
-| ---------------- | --------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                                     |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
-| `suggestion`     | string    | 1           | The path identifier of the suggestion collection. Example: `keywords`.                                                     |
+| Name             | Data type | Cardinality | Description                                                                                                                                     |
+| ---------------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                                                          |
+| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects`, `collections/3333`, or `collections/objects/facets/creators`. |
+| `suggestion`     | string    | 1           | The path identifier of the suggestion collection. Example: `keywords`.                                                                          |
 
 ### Query parameters
 
