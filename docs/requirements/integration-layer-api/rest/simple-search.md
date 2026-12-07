@@ -11,7 +11,7 @@ A simple search lets a user find items in a collection with a keyword query and 
 
 A simple search is optional. An integration layer _MAY_ implement it, depending on its requirements. An integration layer that needs filters, such as date ranges, geolocation or facet values, can implement an [advanced search](advanced-search.md) instead.
 
-A collection that supports a simple search advertises the `https://specs.nde.nl/rest/v1/simple-search` capability.
+A collection that supports a simple search advertises the `https://docs.nde.nl/integration-layer-api/rest/simple-search` capability.
 
 ## Endpoint: Simple search
 
@@ -23,10 +23,10 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                       |
-| ---------------- | --------- | ----------- | --------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                            |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects`. |
+| Name             | Data type | Cardinality | Description                                                                                             |
+| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
+| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
@@ -73,8 +73,9 @@ An example of the response of the integration layer:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
+        // Other properties...
       }
       // Other items...
     ],
@@ -93,10 +94,10 @@ An example of the response of the integration layer:
     "name": "Collections"
   },
   "capabilities": [
-    "https://specs.nde.nl/rest/v1/simple-search",
-    "https://specs.nde.nl/rest/v1/advanced-search",
-    "https://specs.nde.nl/rest/v1/facets",
-    "https://specs.nde.nl/rest/v1/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/suggestions"
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
@@ -126,8 +127,9 @@ An example of the response of the integration layer:
   "items": [
     {
       "id": "https://example.org/v1/entities/5678",
-      "type": "HeritageObject",
+      "type": "CreativeWork",
       "name": "The Milkmaid"
+      // Other properties...
     }
     // Other items...
   ],

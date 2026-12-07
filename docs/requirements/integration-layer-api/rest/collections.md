@@ -111,7 +111,7 @@ The response body _MUST_ contain at least the following properties:
 | `first.next`          | Page                      | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                         |
 | `first.next.id`       | string                    | 1           | The identifier of the next page.                                                                                                                                                                                                                                                         |
 | `first.next.type`     | string                    | 1           | The type of the next page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                      |
-| `last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the collection is not divided into [pages](#endpoint-retrieve-a-page-in-a-collection), or if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)). |
+| `last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](#page). |
 | `last.id`             | string                    | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                       |
 | `last.type`           | string                    | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                    |
 | `capabilities`        | array                     | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                       |
@@ -171,11 +171,11 @@ The endpoint retrieves a curated collection. The integration layer _MAY_ impleme
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------ |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                     |
-| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons`. |
-| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces`, `objects`.                 |
+| Name             | Data type | Cardinality | Description                                                                                          |
+| ---------------- | --------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                               |
+| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons` or `1111`. |
+| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.                            |
 
 ### Query parameters
 
@@ -214,7 +214,7 @@ The response body _MUST_ contain at least the following properties:
 | `first.next`          | Page                      | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                         |
 | `first.next.id`       | string                    | 1           | The identifier of the next page.                                                                                                                                                                                                                                                         |
 | `first.next.type`     | string                    | 1           | The type of the next page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                      |
-| `last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the collection is not divided into [pages](#endpoint-retrieve-a-page-in-a-collection), or if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)). |
+| `last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](#page). |
 | `last.id`             | string                    | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                       |
 | `last.type`           | string                    | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                    |
 | `partOf`              | CuratedCollection         | 0 or 1      | The collection of which this collection is a part. Not set if this collection is the [root collection](#endpoint-retrieve-the-root-collection).                                                                                                                                          |
@@ -283,8 +283,9 @@ An example of the response body of a collection that is divided into pages:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
+        // Other properties...
       }
       // Other items...
     ],
@@ -324,8 +325,9 @@ An example of the response body of a collection with extended capabilities:
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "The Night Watch"
+        // Other properties...
       }
       // Other items...
     ],
@@ -344,10 +346,10 @@ An example of the response body of a collection with extended capabilities:
     "name": "Collections"
   },
   "capabilities": [
-    "https://specs.nde.nl/rest/v1/simple-search",
-    "https://specs.nde.nl/rest/v1/advanced-search",
-    "https://specs.nde.nl/rest/v1/facets",
-    "https://specs.nde.nl/rest/v1/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/suggestions"
   ],
   "facets": {
     "id": "https://example.org/v1/collections/masterpieces/facets",
@@ -377,11 +379,11 @@ The endpoint retrieves a page in a curated collection. The integration layer _MU
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------ |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                     |
-| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons`. |
-| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces`, `objects`.                 |
+| Name             | Data type | Cardinality | Description                                                                                          |
+| ---------------- | --------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                               |
+| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons` or `1111`. |
+| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.                            |
 
 ### Query parameters
 
@@ -401,33 +403,33 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                         | Data type                 | Cardinality | Description                                                                                                                                                                                                                      |
-| ---------------------------- | ------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@context`                   | string                    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                      |
-| `id`                         | string                    | 1           | The identifier of the current page.                                                                                                                                                                                              |
-| `type`                       | string                    | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                   |
-| `name`                       | string                    | 1           | The name of the page.                                                                                                                                                                                                            |
-| `items`                      | array                     | 1           | A list of the items in the collection that fall on this page.                                                                                                                                                                    |
-| `items[*]`                   | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`. If an `Entity`: all properties _MUST_ be embedded — see the response body of endpoint [Retrieve an entity](entities.md#endpoint-retrieve-an-entity). |
-| `prev`                       | Page                      | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                       |
-| `prev.id`                    | string                    | 1           | The identifier of the previous page in the collection.                                                                                                                                                                           |
-| `prev.type`                  | string                    | 1           | The type of the previous page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                        |
-| `next`                       | Page                      | 0 or 1      | The next page in the collection. Not set if there is no next page.                                                                                                                                                               |
-| `next.id`                    | string                    | 1           | The identifier of the next page in the collection.                                                                                                                                                                               |
-| `next.type`                  | string                    | 1           | The type of the next page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                            |
-| `partOf`                     | CuratedCollection         | 0 or 1      | The collection to which the items contained by the page belong. It _MUST_ be set unless the page is embedded in the `first` property of its collection: the collection that contains it is the collection it belongs to.         |
-| `partOf.id`                  | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                |
-| `partOf.type`                | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                |
-| `partOf.name`                | string                    | 1           | The name of the collection.                                                                                                                                                                                                      |
-| `partOf.totalItems`          | number                    | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. Not set if the exact total is too costly to calculate. Mutually exclusive with `partOf.estimatedTotalItems`.           |
-| `partOf.estimatedTotalItems` | number                    | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `partOf.totalItems`.                                         |
-| `partOf.pageUriTemplate`     | string                    | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the pages can be addressed by number. See [Pagination](resources.md#pagination).     |
-| `partOf.first`               | Page                      | 1           | The first page in the collection.                                                                                                                                                                                                |
-| `partOf.first.id`            | string                    | 1           | The identifier of the first page in the collection.                                                                                                                                                                              |
-| `partOf.first.type`          | string                    | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                           |
-| `partOf.last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)).                                                                  |
-| `partOf.last.id`             | string                    | 1           | The identifier of the last page in the collection.                                                                                                                                                                               |
-| `partOf.last.type`           | string                    | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                            |
+| Name                         | Data type                 | Cardinality | Description                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------- | ------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@context`                   | string                    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                           |
+| `id`                         | string                    | 1           | The identifier of the current page.                                                                                                                                                                                                                                                                                                   |
+| `type`                       | string                    | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                                                        |
+| `name`                       | string                    | 1           | The name of the page.                                                                                                                                                                                                                                                                                                                 |
+| `items`                      | array                     | 1           | A list of the items in the collection that fall on this page.                                                                                                                                                                                                                                                                         |
+| `items[*]`                   | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`. If an `Entity`: the integration layer _SHOULD_ embed all its properties; a presentation layer does not have to issue a separate request to collect them. See the response body of endpoint [Retrieve an entity](entities.md#endpoint-retrieve-an-entity). |
+| `prev`                       | Page                      | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                                                                                            |
+| `prev.id`                    | string                    | 1           | The identifier of the previous page in the collection.                                                                                                                                                                                                                                                                                |
+| `prev.type`                  | string                    | 1           | The type of the previous page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                             |
+| `next`                       | Page                      | 0 or 1      | The next page in the collection. Not set if there is no next page.                                                                                                                                                                                                                                                                    |
+| `next.id`                    | string                    | 1           | The identifier of the next page in the collection.                                                                                                                                                                                                                                                                                    |
+| `next.type`                  | string                    | 1           | The type of the next page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                                 |
+| `partOf`                     | CuratedCollection         | 0 or 1      | The collection to which the items contained by the page belong. It _MUST_ be set unless the page is embedded in the `first` property of its collection: the collection that contains it is the collection it belongs to.                                                                                                              |
+| `partOf.id`                  | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                     |
+| `partOf.type`                | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                                     |
+| `partOf.name`                | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                           |
+| `partOf.totalItems`          | number                    | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. Not set if the exact total is too costly to calculate. Mutually exclusive with `partOf.estimatedTotalItems`.                                                                                                                |
+| `partOf.estimatedTotalItems` | number                    | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `partOf.totalItems`.                                                                                                                                              |
+| `partOf.pageUriTemplate`     | string                    | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the pages can be addressed by number. See [Pagination](resources.md#pagination).                                                                                                          |
+| `partOf.first`               | Page                      | 1           | The first page in the collection.                                                                                                                                                                                                                                                                                                     |
+| `partOf.first.id`            | string                    | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                                                   |
+| `partOf.first.type`          | string                    | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                                |
+| `partOf.last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the last page is the same as the first page, or if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)).                                                                                                                    |
+| `partOf.last.id`             | string                    | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                                                    |
+| `partOf.last.type`           | string                    | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                                 |
 
 ### Example
 
@@ -442,8 +444,9 @@ An example of the response body:
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
-      "type": "HeritageObject",
+      "type": "CreativeWork",
       "name": "The Night Watch"
+      // Other properties...
     }
     // Other items...
   ],

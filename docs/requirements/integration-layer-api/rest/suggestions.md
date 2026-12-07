@@ -96,7 +96,7 @@ SuggestionItem --> Resource : value
 
 ## Suggestion collections
 
-An integration layer _MAY_ offer several suggestion collections for a collection, each with its own purpose. Every suggestion collection lists its resource types in `valueTypes`, so a presentation layer knows what it can expect before a user types anything. An type in `valueTypes` may be abstract — for example, `Entity` covers every entity type, such as `HeritageObject` and `Person`.
+An integration layer _MAY_ offer several suggestion collections for a collection, each with its own purpose. Every suggestion collection lists its resource types in `valueTypes`, so a presentation layer knows what it can expect before a user types anything. An type in `valueTypes` may be abstract — for example, `Entity` covers every entity type, such as `CreativeWork` and `Person`.
 
 An integration layer decides which suggestion collections it supports. An integration layer could offer the suggestion collections underneath for a [curated collection](collections.md) of heritage objects:
 
@@ -177,7 +177,7 @@ The response body _MUST_ contain at least the following properties:
 | `items[*].type`          | string               | 1           | The type of the suggestion collection. It _MUST_ be `SuggestionCollection` or a specialisation.                                                                                  |
 | `items[*].name`          | string               | 1           | The name of the suggestion collection.                                                                                                                                           |
 | `items[*].valueTypes`    | array                | 1           | The resource types that the `value` of a suggestion item in the suggestion collection points to.                                                                                 |
-| `items[*].valueTypes[*]` | string               | 1           | A type of resource, such as `KeywordValue` or `HeritageObject`. The type also covers the specialisations of that type, e.g. `Entity` covers `HeritageObject` and `Person`.       |
+| `items[*].valueTypes[*]` | string               | 1           | A type of resource, such as `KeywordValue` or `CreativeWork`. The type also covers the specialisations of that type, e.g. `Entity` covers `CreativeWork` and `Person`.           |
 | `belongsTo`              | Collection           | 1           | The context collection that this is the list of suggestion collections for.                                                                                                      |
 | `belongsTo.id`           | string               | 1           | The identifier of the context collection.                                                                                                                                        |
 | `belongsTo.type`         | string               | 1           | The type of the context collection. It _MUST_ be `Collection` or a specialisation.                                                                                               |
@@ -249,7 +249,7 @@ The endpoint retrieves the suggestion items of a suggestion collection that matc
 | ---------------- | --------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                                     |
 | `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
-| `suggestion`     | string    | 1           | The path identifier of the suggestion collection. Example: `keywords`.                                                     |
+| `suggestion`     | string    | 1           | The path identifier of the suggestion collection. Example: `keywords` or `6666`.                                           |
 
 ### Query parameters
 
@@ -268,27 +268,27 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                  | Data type      | Cardinality | Description                                                                                                                                                                                                                                       |
-| --------------------- | -------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@context`            | string         | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                       |
-| `id`                  | string         | 1           | The identifier of the collection.                                                                                                                                                                                                                 |
-| `type`                | string         | 1           | The type of the collection. It _MUST_ be `SuggestionCollection` or a specialisation.                                                                                                                                                              |
-| `name`                | string         | 1           | The name of the collection.                                                                                                                                                                                                                       |
-| `valueTypes`          | array          | 1           | A list of resource types that the `value` of a suggestion item in the collection points to.                                                                                                                                                       |
-| `valueTypes[*]`       | string         | 1           | A type of resource, such as `KeywordValue` or `HeritageObject`. The type also covers the specialisations of that type, e.g. `Entity` covers `HeritageObject` and `Person` .                                                                       |
-| `totalItems`          | number         | 1           | The exact total number of suggestion items in the collection.                                                                                                                                                                                     |
-| `items`               | array          | 1           | A list of suggestion items. Empty if no suggestions matched the query.                                                                                                                                                                            |
-| `items[*]`            | SuggestionItem | 1           | A suggestion item.                                                                                                                                                                                                                                |
-| `items[*].type`       | string         | 1           | The type of the suggestion item. It _MUST_ be `SuggestionItem`.                                                                                                                                                                                   |
-| `items[*].relevance`  | number         | 1           | The relevance of the suggestion to the query. It _MUST_ be a whole number between 0 (not relevant) and 100 (relevant).                                                                                                                            |
-| `items[*].value`      | Resource       | 1           | The resource that the suggestion points to, such as a keyword, a facet value, or an entity.                                                                                                                                                       |
-| `items[*].value.id`   | string         | 0 or 1      | The identifier of the value. Not set if the value has no identity, such as a `KeywordValue` or `FacetValue`.                                                                                                                                      |
-| `items[*].value.type` | string         | 1           | The type of the value. It _MUST_ be one of the `valueTypes` of the collection.                                                                                                                                                                    |
-| `items[*].value.name` | string         | 1           | The name of the value.                                                                                                                                                                                                                            |
-| `partOf`              | Collection     | 1           | The collection that lists the suggestion collections of a collection, including this one. See the response body of endpoint [Retrieve the suggestion collections of a collection](#endpoint-retrieve-the-suggestion-collections-of-a-collection). |
-| `partOf.id`           | string         | 1           | The identifier of the collection.                                                                                                                                                                                                                 |
-| `partOf.type`         | string         | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                        |
-| `partOf.name`         | string         | 1           | The name of the collection.                                                                                                                                                                                                                       |
+| Name                  | Data type      | Cardinality | Description                                                                                                                                                                                                                                           |
+| --------------------- | -------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@context`            | string         | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                           |
+| `id`                  | string         | 1           | The identifier of the collection.                                                                                                                                                                                                                     |
+| `type`                | string         | 1           | The type of the collection. It _MUST_ be `SuggestionCollection` or a specialisation.                                                                                                                                                                  |
+| `name`                | string         | 1           | The name of the collection.                                                                                                                                                                                                                           |
+| `valueTypes`          | array          | 1           | A list of resource types that the `value` of a suggestion item in the collection points to.                                                                                                                                                           |
+| `valueTypes[*]`       | string         | 1           | A type of resource, such as `KeywordValue` or `CreativeWork`. The type also covers the specialisations of that type, e.g. `Entity` covers `CreativeWork` and `Person` .                                                                               |
+| `totalItems`          | number         | 1           | The exact total number of suggestion items in the collection.                                                                                                                                                                                         |
+| `items`               | array          | 1           | A list of suggestion items. Empty if no suggestions matched the query.                                                                                                                                                                                |
+| `items[*]`            | SuggestionItem | 1           | A suggestion item.                                                                                                                                                                                                                                    |
+| `items[*].type`       | string         | 1           | The type of the suggestion item. It _MUST_ be `SuggestionItem`.                                                                                                                                                                                       |
+| `items[*].relevance`  | number         | 1           | The relevance of the suggestion to the query. It _MUST_ be a whole number between 0 (not relevant) and 100 (relevant).                                                                                                                                |
+| `items[*].value`      | Resource       | 1           | The resource that the suggestion points to, such as a keyword, a facet value, or an entity. If an `Entity`: the integration layer _SHOULD_ embed all its properties; a presentation layer does not have to issue a separate request to retrieve them. |
+| `items[*].value.id`   | string         | 0 or 1      | The identifier of the value. Not set if the value has no identity, such as a `KeywordValue` or `FacetValue`.                                                                                                                                          |
+| `items[*].value.type` | string         | 1           | The type of the value. It _MUST_ be one of the `valueTypes` of the collection.                                                                                                                                                                        |
+| `items[*].value.name` | string         | 1           | The name of the value.                                                                                                                                                                                                                                |
+| `partOf`              | Collection     | 1           | The collection that lists the suggestion collections of a collection, including this one. See the response body of endpoint [Retrieve the suggestion collections of a collection](#endpoint-retrieve-the-suggestion-collections-of-a-collection).     |
+| `partOf.id`           | string         | 1           | The identifier of the collection.                                                                                                                                                                                                                     |
+| `partOf.type`         | string         | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                            |
+| `partOf.name`         | string         | 1           | The name of the collection.                                                                                                                                                                                                                           |
 
 The integration layer _MUST NOT_ divide this collection into pages. The response body therefore does not contain `first` or `last`.
 
@@ -329,9 +329,9 @@ An example of the response body of the integration layer:
       "relevance": 92,
       "value": {
         "id": "https://example.org/v1/entities/5678",
-        "type": "HeritageObject",
+        "type": "CreativeWork",
         "name": "Windmill at Wijk bij Duurstede"
-        // Optionally: other properties
+        // Other properties...
       }
     }
   ],

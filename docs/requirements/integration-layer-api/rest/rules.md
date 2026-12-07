@@ -376,17 +376,12 @@ When an error occurs, the integration layer _MUST_ handle errors as follows:
 1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
 1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
 
-| Name     | Data type | Cardinality | Description                                                                                                                                                     |
-| -------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status` | number    | 1           | The HTTP status code. Example: `400`, `404`, `500`.                                                                                                             |
-| `title`  | string    | 1           | A short, human-readable summary of the problem type. For example: `Resource not found` for every resource that could not be retrieved by the integration layer. |
-| `detail` | string    | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                        |
-
-:::note To be discussed
-
-Add support for the [type property](https://www.rfc-editor.org/info/rfc9457/#name-type), for machine-readable processing?
-
-:::
+| Name     | Data type | Cardinality | Description                                                                                                                                                                                                             |
+| -------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status` | number    | 1           | The HTTP status code. Example: `400`, `404`, `500`.                                                                                                                                                                     |
+| `title`  | string    | 1           | A short, human-readable summary of the problem type. For example: `Resource not found` for every resource that could not be retrieved by the integration layer.                                                         |
+| `detail` | string    | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                                                                                |
+| `type`   | string    | 0 or 1      | The identifier of the problem type. It is _RECOMMENDED_ that the integration layer sets it: it allows a presentation layer to uniquely identify the problem type. Example: `https://example.org/v1/problems/not-found`. |
 
 ### Example
 
@@ -406,7 +401,8 @@ An example of the response body of the integration layer:
 {
   "status": 404,
   "title": "Resource not found",
-  "detail": "No heritage object found with ID 1234"
+  "detail": "No heritage object found with ID 1234",
+  "type": "https://example.org/v1/problems/not-found"
 }
 ```
 
