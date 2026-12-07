@@ -561,7 +561,7 @@ A Queryables resource describes properties, not operators. Which CQL2 operators 
 
 An advanced search needs an identifier, because a presentation layer cannot repeat the search criteria in later requests. It sends the criteria in the body of the `POST` request that starts the search, but it retrieves pages and facets with `GET` requests, which have no request body. The identifier lets the presentation layer refer to the same search in those requests.
 
-The integration layer returns the identifier in the response URIs of the advanced search. In those URIs, it appears as the `search` query string parameter: that parameter is the protocol implementation of the identifier.
+The integration layer returns the identifier in the response URIs of the advanced search. In those URIs, it appears as the `search` query string parameter.
 
 An identifier is opaque. A presentation layer _MUST NOT_ try to interpret it, build it or change it. It _MUST_ pass the value back unchanged in every subsequent request.
 
