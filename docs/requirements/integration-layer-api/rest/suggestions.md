@@ -292,8 +292,6 @@ The response body _MUST_ contain at least the following properties:
 
 The integration layer _MUST NOT_ divide this collection into pages. The response body therefore does not contain `first` or `last`.
 
-The integration layer _MAY_ expose additional properties about a suggested value.
-
 ### Example
 
 An example request from a presentation layer:

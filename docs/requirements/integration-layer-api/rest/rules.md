@@ -66,7 +66,7 @@ The following table lists common status codes:
 
 ## Media types
 
-The integration layer must use media types to enable open and extensible content negotiation. The rules of this section apply to every response of an integration layer, whatever the media type of its content, such as JSON data, binary files or a CSV for download. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
+The integration layer _MUST_ use media types to enable open and extensible content negotiation. The rules of this section apply to every response of an integration layer, whatever the media type of its content, such as JSON data, binary files or a CSV for download. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
 
 1. A presentation layer _MAY_ send the `Accept` header in its request. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-12.5.1). For example, the value may contain a specific media type (e.g. `application/json`), a list of media types (e.g. `application/json, application/problem+json`) or any media type (`*/*`).
 1. The integration layer _MUST_ negotiate the media type from the list of media ranges in the `Accept` header. If one or more of the requested media types are supported, the integration layer _MUST_ select the most preferred supported media type and send its content in that media type. If none of the requested media types are supported, the integration layer _MUST_ respond with a `406 Not Acceptable` status code.
@@ -126,21 +126,17 @@ Both responses carry the same body. A JSON-LD-aware presentation layer interpret
 
 ## Languages
 
-Heritage information is available in one or more languages, such as Dutch or English. The integration layer must allow presentation layers to request information in a preferred language, even if the integration layer only exposes information in one language. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
+The API _MUST_ serve its content in one or more languages, such as Dutch or English. The integration layer must allow presentation layers to request content in a preferred language, even if the integration layer only supports one language. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
 
 1. A presentation layer _MAY_ send the `Accept-Language` header in its request to indicate which language it prefers. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-12.5.4). For example, the value may contain a specific language tag (e.g. `nl`), a list of language tags (e.g. `nl, en`) or any language (`*`).
-1. The integration layer _MUST_ negotiate the language from the list of language tags in the `Accept-Language` header. If one or more of the requested languages are supported, the integration layer _MUST_ select the most preferred supported language and send its content in that language. If none of the requested languages are supported, the integration layer _MUST_ respond with a `406 Not Acceptable` status code.
-1. If a presentation layer does not send the `Accept-Language` header, the integration layer _MUST_ send its content in its default language.
-1. The integration layer _MUST_ send the language tag of the content in the `Content-Language` header. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-8.5).
-1. The integration layer _MUST NOT_ serve its content in different languages in one response. Instead, a presentation layer _MUST_ issue separate requests for each language, with different `Accept-Language` header values.
+1. The integration layer _MUST_ negotiate the response language from the `Accept-Language` header. It _MUST_ match the language ranges in that header to the languages it supports, case-insensitively and using the basic filtering rules of [RFC 4647](https://www.rfc-editor.org/rfc/rfc4647.html), with lookup fallback. A range matches a supported tag that equals it or extends it with a subtag, which means `nl` matches `nl` and `nl-NL`. If the range does not match a supported tag, it falls back to its general language, which means `nl-NL` matches `nl`. For each supported language, the most specific matching range determines its quality value and whether it is acceptable. The integration layer _MUST_ select the supported language with the highest quality value, and _SHOULD_ prefer an exact match when a range matches several tags. If several languages have the same highest quality value, the integration layer _MUST_ select one deterministically.
+1. If the integration layer supports none of the requested languages, it _MUST_ respond with a `406 Not Acceptable` status code. The problem is the language, not the resource: a `404 Not Found` would wrongly suggest that the resource does not exist, and a `200 OK` with the resource would suggest that its content is in a language the presentation layer accepts.
+1. If a presentation layer does not send the `Accept-Language` header, it does not express a language preference. The integration layer _MUST_ send the resource in its default supported language. If it has no default language, the integration layer _MUST_ choose one supported language deterministically: every request without a language preference receives the same language for as long as the supported languages do not change.
+1. The integration layer _MUST_ send exactly one language tag in the `Content-Language` header: the response language. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-8.5). The integration layer _MUST NOT_ list multiple language tags.
+1. A response _MUST_ be in exactly one language. The integration layer _MUST NOT_ include multiple language variants of the same resource in one response. A presentation layer _MUST_ issue separate requests for different languages, with different `Accept-Language` header values.
 1. The integration layer _MUST_ send the `Vary: Accept-Language` header to indicate to a presentation layer that it supports content negotiation for languages. This informs a presentation layer that changing the value of the `Accept-Language` header in a request will yield a different, language-aware representation of a resource.
 
-:::note To be discussed
-
-1. How can a presentation layer discover the supported languages? Should we add a separate discovery endpoint (e.g. `/v1/languages`, returning a collection of languages)? Or should a presentation layer rely upon the [OpenAPI definition](#documentation), documenting the languages? The first one makes sense if we treat languages as 'data'. The second one makes sense if we treat languages as 'documentation'.
-2. Are the supported languages generic, for the entire API? Or tied to a collection?
-
-:::
+Error documents are not subject to these negotiation rules. See [Error handling](#error-handling).
 
 ### Example
 
@@ -162,7 +158,7 @@ Content-Language: nl
 Vary: Accept-Language
 ```
 
-The response indicates that the content is in Dutch and that a new request to the same resource with a different `Accept-Language` header value will result in a different representation of the resource.
+The response language is Dutch. A new request to the same resource with a different `Accept-Language` header value will result in a different representation of the resource.
 
 Another example request from a presentation layer:
 
@@ -182,7 +178,45 @@ Content-Language: nl
 Vary: Accept-Language
 ```
 
-The response indicates that the content is in Dutch: German is not supported by the integration layer.
+The response language is Dutch: German is not supported by the integration layer.
+
+An example request with a regional variant of a language:
+
+```http
+GET /v1/entities/1234
+Host: example.org
+Accept-Language: nl-NL, en; q=0.8
+```
+
+This tells the integration layer that the presentation layer prefers Dutch as spoken in the Netherlands, otherwise English.
+
+An example of the response headers of the integration layer:
+
+```http
+HTTP/1.1 200 OK
+Content-Language: nl
+Vary: Accept-Language
+```
+
+The response language is Dutch. The integration layer supports Dutch (`nl`) and English (`en`), and the more specific `nl-NL` falls back to `nl`.
+
+An example request in a language that the integration layer does not support:
+
+```http
+GET /v1/entities/1234
+Host: example.org
+Accept-Language: de
+```
+
+An example of the response of the integration layer:
+
+```http
+HTTP/1.1 406 Not Acceptable
+Content-Type: application/problem+json
+Content-Language: en
+```
+
+The presentation layer can retry with a language that the integration layer supports.
 
 ## Character encoding
 
@@ -371,9 +405,10 @@ Access-Control-Allow-Origin: *
 
 ## Error handling
 
-When an error occurs, the integration layer _MUST_ handle errors as follows:
+When an error occurs, the integration layer _MUST_ return an error response that meets the following requirements:
 
 1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
+1. The integration layer _MAY_ return error information in a fixed language, such as English; error information is not subject to [language negotiation](#languages). It _MUST_ set the `Content-Language` header to the language of the error information. That language does not have to match the `Accept-Language` header.
 1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
 
 | Name     | Data type | Cardinality | Description                                                                                                                                                                                                             |
@@ -393,7 +428,7 @@ Content-Type: application/problem+json
 Content-Language: en
 ```
 
-Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). Also note the `Content-Language` header, to make clear that the content is in a particular language, per the `Accept-Language` header of the presentation layer or, if that header was not provided, the default language of the integration layer.
+Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error document. That language may be a fixed language such as English, and it does not have to match the `Accept-Language` header.
 
 An example of the response body of the integration layer:
 
@@ -414,7 +449,7 @@ The integration layer _SHOULD_ be open to any presentation layer without technic
 
 Access should only be restricted to designated presentation layers under specific circumstances, such as legal requirements. This specification does not dictate which technical constraints an integration layer should implement; that decision rests with the integration layer based on its specific needs.
 
-:::note To do
+:::note To be discussed
 
 Rephrase or remove this section — it's not yet clear what the requirements are.
 
