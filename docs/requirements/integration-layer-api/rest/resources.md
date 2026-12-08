@@ -470,11 +470,9 @@ Language support is API-wide. The integration layer decides which languages it s
 
 A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string, not an object such as `{"nl": "...", "en": "..."}`.
 
-The integration layer is responsible for representing a resource in each supported language. When it ingests data, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve the language-independent properties, omit the untranslated property, or use a value from another language. That does not create a second response language. If the data model requires a name, the integration layer _MUST_ supply one. It _MUST NOT_ make the resource unavailable in a supported language.
+The integration layer is responsible for representing a resource in each supported language. When it ingests data, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve the language-independent properties, omit the untranslated property, or use a value from another language. If the data model requires a name, the integration layer _MUST_ supply one. It _MUST NOT_ make the resource unavailable in a supported language.
 
-The integration layer _MUST_ publish the supported languages at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). The integration layer _MUST_ use the same set for every resource.
-
-For example:
+The integration layer _MUST_ publish the supported languages at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
 
 ```json
 {
