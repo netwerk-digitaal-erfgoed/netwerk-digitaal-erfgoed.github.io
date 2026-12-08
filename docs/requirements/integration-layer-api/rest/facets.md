@@ -160,9 +160,9 @@ The following table lists some common facet collections:
 
 ### Dimension
 
-A facet collection groups the items of its context collection by a **dimension**: a queryable of the context collection. The dimension is usually a property of the items, such as `creator` or `dateCreated`. It can also be a derived value, such as a century derived from `dateCreated`, or a boolean derived from whether an item has an image. The dimension _MUST_ be one of the properties that the context collection's [Queryables resource](advanced-search.md#queryables) declares.
+A facet collection groups the items of its context collection by a **dimension**: a queryable of the context collection. The dimension is usually a property of the items, such as `creator` or `dateCreated`. It can also be a derived value, such as a century derived from `dateCreated`, or a boolean derived from whether an item has an image. The integration layer _MUST_ choose a dimension that the context collection's [Queryables resource](advanced-search.md#queryables) declares.
 
-The value of a facet item _MUST_ be usable in a filter on the dimension. A presentation layer uses the value itself as the operand, except for a range value, where it uses its bounds, and a boolean value, where it uses its `value` property. See [Filters](advanced-search.md#filters).
+The integration layer _MUST_ make the value of a facet item usable in a filter on the dimension. A presentation layer uses the value itself as the operand, except for a range value, where it uses its bounds, and a boolean value, where it uses its `value` property. See [Filters](advanced-search.md#filters).
 
 ## Facet items
 
@@ -179,7 +179,7 @@ This difference matters when several resources have the same name. In a 'Creator
 
 An integration layer can make this choice for each facet collection separately.
 
-A facet collection _MAY_ leave out a value that has no occurrences. Only values that occur need an item.
+The integration layer _MAY_ omit a facet item for a value that has no occurrences. Only values that occur need an item.
 
 Grouping by name has a consequence for languages. A name can differ per language, which means the same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. This is an exception to the rule for unfiltered collections in [Items](resources.md#items): a facet collection's `totalItems` counts facet items, not resources. Every resource is still available in every language, though; only its grouping differs.
 
@@ -189,11 +189,11 @@ The integration layer _MUST_ use the same kind of value for all items in a facet
 
 A `FacetRangeValue` is a `FacetValue` that covers a range instead of one value. For example, it can cover the years 1900 to 1950 or an age from 30 to 40. It has a `name` for display, a lower bound `min`, and an upper bound `max`.
 
-The `type` of a value says how to read its bounds. The `min` and `max` of a `FacetDateRangeValue` _MUST_ be dates in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). For example, '1900', '1900-01' and '1900-01-01' are all dates. The `min` and `max` of a `FacetNumberRangeValue` _MUST_ be numbers.
+The `type` of a value says how to read its bounds. The integration layer _MUST_ use dates in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) for the `min` and `max` of a `FacetDateRangeValue`. For example, '1900', '1900-01' and '1900-01-01' are all dates. The integration layer _MUST_ use numbers for the `min` and `max` of a `FacetNumberRangeValue`.
 
-A range value _MUST_ include its lower bound, but not its upper bound. For example, the value '1900–1909' has a `min` of `1900-01-01` and a `max` of `1910-01-01`: it covers 1 January 1900 up to, but not including, 1 January 1910. A range value _MAY_ have no lower bound or no upper bound: the value 'before 1500' has no upper bound, and the value 'after 1900' has no lower bound.
+The integration layer _MUST_ include the lower bound and exclude the upper bound when it defines a range value. For example, the value '1900–1909' has a `min` of `1900-01-01` and a `max` of `1910-01-01`: it covers 1 January 1900 up to, but not including, 1 January 1910. The integration layer _MAY_ leave out the lower bound or the upper bound of a range value: the value 'before 1500' has no upper bound, and the value 'after 1900' has no lower bound.
 
-A facet collection _MUST NOT_ mix range values of different types, for example `FacetDateRangeValue`s together with `FacetNumberRangeValue`s. This makes sure a presentation layer can display the range values correctly. A facet collection _MAY_ return its range values in any order. If the client does not ask for a particular order, the integration layer _SHOULD_ return them from the lowest to the highest, so that a presentation layer can place them in the right order, for example on the axis of a histogram.
+The integration layer _MUST NOT_ mix range values of different types in one facet collection, for example `FacetDateRangeValue`s together with `FacetNumberRangeValue`s. This makes sure a presentation layer can display the range values correctly. The integration layer _MAY_ return the range values of a facet collection in any order. If the client does not ask for a particular order, the integration layer _SHOULD_ return them from the lowest to the highest, so that a presentation layer can place them in the right order, for example on the axis of a histogram.
 
 The `name` is the label of the value. The integration layer may use any text in it, such as '1900–1950', 'between 1900 and 1950', or '1900 to 1950'. A presentation layer _MUST NOT_ read the bounds out of the `name` — it must use the `min` and `max` properties. A presentation layer can use the bounds to place every facet value on a scale. It can draw a histogram, with one bar per value from its lower bound to its upper bound. It can draw a timeline, with one band per value that shows how long the range lasts.
 
@@ -416,7 +416,7 @@ The response body _MUST_ contain at least the following properties:
 | `suggestions.id`       | string     | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `suggestions.type`     | string     | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
 | `suggestions.name`     | string     | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
-| `queryables`           | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. A collection that advertises the `advanced-search` capability _MUST_ set it. See [Queryables](advanced-search.md#queryables).                                                                                  |
+| `queryables`           | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                                                  |
 | `queryables.id`        | string     | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 | `capabilities`         | array      | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                                               |
 

@@ -13,13 +13,13 @@ An API provides an interface for presentation layers to interact with an integra
 
 The API is as good as the accompanying documentation. The documentation of the API must be easily discoverable, searchable and publicly accessible. It is often the primary resource for developers of presentation layers during implementation.
 
-API documentation _MUST_ be provided in the form of an OpenAPI definition document which conforms to the [OpenAPI Specification](https://www.openapis.org/), version 3 or later.
+The integration layer _MUST_ provide API documentation in the form of an OpenAPI definition document which conforms to the [OpenAPI Specification](https://www.openapis.org/), version 3 or later.
 
 See [Documentation](https://logius-standaarden.github.io/API-Design-Rules/#documentation) in the API Design Rules for more information.
 
 ## Versioning
 
-The API may evolve over time. It _MUST_ be versioned as follows:
+The API may evolve over time. The integration layer _MUST_ version the API as follows:
 
 1. The URI base path _MUST_ include a major version number prefixed with `v`. Example: `https://example.org/v1`, `https://example.org/v2`.
 2. The integration layer _MUST_ send the full version number of the API in the `API-Version` header. Example: `API-Version: 1.2.3`, `API-Version: 2.1.0`.
@@ -126,7 +126,7 @@ Both responses carry the same body. A JSON-LD-aware presentation layer interpret
 
 ## Languages
 
-The API _MUST_ serve its content in one or more languages, such as Dutch or English. The integration layer must allow presentation layers to request content in a preferred language, even if the integration layer only supports one language. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
+The integration layer _MUST_ serve the API's content in one or more languages, such as Dutch or English. The integration layer must allow presentation layers to request content in a preferred language, even if the integration layer only supports one language. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
 
 1. A presentation layer _MAY_ send the `Accept-Language` header in its request to indicate which language it prefers. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-12.5.4). For example, the value may contain a specific language tag (e.g. `nl`), a list of language tags (e.g. `nl, en`) or any language (`*`).
 1. The integration layer _MUST_ negotiate the response language from the `Accept-Language` header. It _MUST_ match the language ranges in that header to the languages it supports, case-insensitively and using the basic filtering rules of [RFC 4647](https://www.rfc-editor.org/rfc/rfc4647.html), with lookup fallback. A range matches a supported tag that equals it or extends it with a subtag, which means `nl` matches `nl` and `nl-NL`. If the range does not match a supported tag, it falls back to its general language, which means `nl-NL` matches `nl`. For each supported language, the most specific matching range determines its quality value and whether it is acceptable. The integration layer _MUST_ select the supported language with the highest quality value, and _SHOULD_ prefer an exact match when a range matches several tags. If several languages have the same highest quality value, the integration layer _MUST_ select one deterministically.
@@ -312,7 +312,7 @@ The response indicates that a presentation layer has made too many requests and 
 Cross-Origin Resource Sharing (CORS) is a mechanism that allows browser-based presentation layers to interact with the integration layer. The integration layer _MUST_ support CORS by following the relevant requirements of the [CORS specification](https://fetch.spec.whatwg.org/#http-cors-protocol). This section lists the main requirements.
 
 1. A browser-based presentation layer _MUST_ send the `Origin` header to indicate the origin (scheme, hostname, and optionally port) that caused the request to the integration layer.
-1. The integration layer _MUST_ send the `Access-Control-Allow-Origin` header. The value _SHOULD_ be `*` to allow access to the integration layer from any origin. If the integration layer [restricts access](#open-access), a specific origin _MUST_ be provided instead of `*`, and the `Access-Control-Allow-Credentials: true` header _MUST_ be send.
+1. The integration layer _MUST_ send the `Access-Control-Allow-Origin` header. The value _SHOULD_ be `*` to allow access to the integration layer from any origin. If the integration layer [restricts access](#open-access), it _MUST_ provide a specific origin instead of `*`, and it _MUST_ send the `Access-Control-Allow-Credentials: true` header.
 1. If the integration layer sends a response with an `Access-Control-Allow-Origin` value with an explicit origin (rather than the `*` wildcard), the integration layer _MUST_ also send the `Vary: Origin` header to indicate to a presentation layer that responses can differ based on the value of the `Origin` request header.
 1. The integration layer _MUST_ send the `Access-Control-Allow-Methods` header to specify which HTTP methods are permitted for cross-origin requests.
 1. The integration layer _MUST_ send the `Access-Control-Allow-Headers` header to specify which HTTP headers are permitted for cross-origin requests.

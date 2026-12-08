@@ -139,7 +139,7 @@ A Collection contains at least the following properties:
 | `suggestions.id`      | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
 | `suggestions.type`    | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
 | `suggestions.name`    | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `queryables`          | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. A collection that advertises the `advanced-search` capability _MUST_ set it. See [Queryables](advanced-search.md#queryables).                                                                                  |
+| `queryables`          | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                                                  |
 | `queryables.id`       | string     | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 | `capabilities`        | array      | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](#capability-discovery).                                                                                                           |
 
@@ -147,7 +147,7 @@ A Collection contains at least the following properties:
 
 Collections form a tree: the `items` of a collection can contain further collections. There is no separate type for a 'collection of collections': a collection that groups other collections is a collection like any other. This keeps the structure a presentation layer has to learn down to one collection type.
 
-Every collection tree has one root: the collection that has no `partOf`. Every other collection in that tree _MUST_ have a `partOf`. This makes the tree connected and every collection in it reachable from its root. A collection _MUST NOT_ be part of itself, directly or indirectly: the tree _MUST_ be acyclic, so that a presentation layer can traverse it without looping.
+Every collection tree has one root: the collection that has no `partOf`. The integration layer _MUST_ give every other collection in that tree a `partOf`. This makes the tree connected and every collection in it reachable from its root. A collection _MUST NOT_ be part of itself, directly or indirectly: the tree _MUST_ be acyclic, so that a presentation layer can traverse it without looping.
 
 An integration layer _MAY_ offer more than one collection tree. The [facet collections](facets.md#endpoint-retrieve-the-facet-collections-of-a-collection) and [suggestion collections](suggestions.md#endpoint-retrieve-the-suggestion-collections-of-a-collection) of a collection, for example, form trees of their own. Their root is not part of the collection tree of that collection — it has no `partOf` and uses `belongsTo` instead.
 
@@ -300,7 +300,7 @@ A page has three properties that point to its place in the collection:
 - `next`: the page after it, if there is one.
 - `partOf`: the collection that the page belongs to.
 
-A collection that is divided into pages _MUST_ include the first page in `first`, with that page's items and, if there is one, its `next` link. This allows a presentation layer to retrieve the first page from the collection response, without a second request. The number of items and their order are determined by the collection, but can be changed by the presentation layer.
+If a collection is divided into pages, the integration layer _MUST_ include the first page in `first`, with that page's items and, if there is one, its `next` link. This allows a presentation layer to retrieve the first page from the collection response, without a second request. The number of items and their order are determined by the collection, but can be changed by the presentation layer.
 
 In a collection response, only `first` contains items. `last` is a reference, and the `prev` and `next` links of a page are references too. With these properties, a presentation layer walks through a collection. It requests the collection and retrieves the first page from `first`. It then follows `first.next` until there is no `next` left, which means it has reached the end. It goes back with `prev`, or it jumps to the end with the collection's `last`.
 
@@ -371,9 +371,9 @@ Expanding this template with `3` gives `https://example.org/v1/collections/objec
 
 The value of the `page` variable is the number of the page. A presentation layer expands the template when it wants a specific page whose number it already knows, such as the page that a user selected or the page it calculated from an item offset. Only when it starts from a page URI that it did not build itself, such as a bookmark or an external link, does it read the `page` query parameter of that URI to learn the number.
 
-A collection that is divided into pages and uses page navigation _MUST_ set `pageUriTemplate`. The template _MUST_ be a valid URI template and _MUST_ contain the `page` variable. Expanding it with a number _MUST_ return that page of the same collection and the same result set. The first page _MUST_ be page `1`.
+If a collection is divided into pages and uses page navigation, the integration layer _MUST_ set `pageUriTemplate`. The template _MUST_ be a valid URI template and _MUST_ contain the `page` variable. Expanding it with a number _MUST_ return that page of the same collection and the same result set. The first page _MUST_ be page `1`.
 
-A collection that uses cursor navigation _MUST NOT_ set `pageUriTemplate`. A cursor is a token that only the integration layer can make. A presentation layer cannot construct one; it can only follow the page URIs that the integration layer returns. A collection that is not divided into pages _MUST NOT_ set `pageUriTemplate` either.
+If a collection uses cursor navigation, the integration layer _MUST NOT_ set `pageUriTemplate`. A cursor is a token that only the integration layer can make. A presentation layer cannot construct one; it can only follow the page URIs that the integration layer returns. If a collection is not divided into pages, the integration layer _MUST NOT_ set `pageUriTemplate` either.
 
 ### Example
 
@@ -484,7 +484,7 @@ This indicates that the API's resources are available in Dutch and English.
 
 ### Items
 
-Without a search or filter in the request, a collection or page response contains the same resources in every language. The integration layer _MUST NOT_ omit a resource from `items` because one of its properties has no value in the response language. `totalItems` and `estimatedTotalItems` _MUST_ count the same resources in every language, and the number of pages, `first` and `last` _MUST_ describe the same set.
+Without a search or filter in the request, a collection or page response contains the same resources in every language. The integration layer _MUST NOT_ omit a resource from `items` because one of its properties has no value in the response language. The integration layer _MUST_ ensure that `totalItems` and `estimatedTotalItems` count the same resources in every language, and that the number of pages, `first` and `last` describe the same set.
 
 When a request searches or filters a collection, the response contains only the matching items. Text matching _MAY_ be language-dependent: a query may match a name in one language and not in another. The integration layer decides how it matches text, which means it may match in the response language, in another language, or in all supported languages. The same search or filter can therefore return different items and a different `totalItems` per language. The language used for matching does not change the response language: the integration layer may match a resource by its English name and return its Dutch representation, or the other way around.
 
