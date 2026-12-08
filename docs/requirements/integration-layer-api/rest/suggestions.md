@@ -17,9 +17,9 @@ Suggestions are optional. An integration layer _MAY_ implement them, depending o
 
 | Name                  | Description                                                                                                                                                     |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Collection            | An ordered list of resources. See [Resources](resources.md).                                                                                                    |
+| Collection            | An ordered list of resources. See [Collection](resources.md#collection).                                                                                        |
 | Suggestion Collection | An ordered list of suggestion items. Every item points to a resource of one of the types listed in the collection's `valueTypes`. Specialisation of Collection. |
-| Suggestion Item       | A selectable option within a Suggestion Collection, pointing to a resource within the context collection.                                                       |
+| Suggestion Item       | A selectable option within a Suggestion Collection, pointing to a resource within the context collection. Specialisation of Resource.                           |
 | Resource              | A 'thing' of a certain type. Every value of a suggestion item is a resource. See [Resources](resources.md).                                                     |
 | Keyword Value         | A keyword matching a suggestion query, e.g. 'windmill'. The keyword can be used as input to search for resources and find all that match it.                    |
 | Facet Value           | A value of a facet item, matching a suggestion query, e.g. the name 'Jan de Vries'. See [Facets](facets.md).                                                    |
@@ -43,42 +43,24 @@ class Resource["Resource"] {
 }
 
 class Collection["Collection"] {
-  id
-  type
-  name
   total items
   total estimated items
 }
 
 class SuggestionCollection["Suggestion Collection"] {
-  id
-  type
-  name
-  total items
-  total estimated items
   value types
 }
 
 class SuggestionItem["Suggestion Item"] {
-  type
   relevance
 }
 
-class KeywordValue["Keyword Value"] {
-  type
-  name
-}
+class KeywordValue["Keyword Value"]
 
-class FacetValue["Facet Value"] {
-  type
-  name
-}
+class FacetValue["Facet Value"]
 
 class Entity {
   <<abstract>>
-  id
-  type
-  name
 }
 
 Collection <|-- SuggestionCollection
@@ -86,6 +68,7 @@ Resource <|-- KeywordValue
 Resource <|-- FacetValue
 Resource <|-- Entity
 Resource <|-- Collection
+Resource <|-- SuggestionItem
 Collection --> Collection : suggestions
 Collection --> Collection : belongs to
 Collection *-- SuggestionCollection : items
