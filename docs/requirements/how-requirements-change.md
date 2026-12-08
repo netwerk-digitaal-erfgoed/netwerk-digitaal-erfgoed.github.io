@@ -11,15 +11,14 @@ This page is a draft for discussion.
 :::
 
 NDE’s requirements change as the network learns what works.
-This page describes how they change, so publishers who conform today know what to expect.
+This page describes how they change, so publishers whose data is valid today know what to expect.
 It applies to every NDE spec.
 The parts about warnings and SHACL apply to the specs that validate data with SHACL shapes: the [Schema.org Application Profile](https://docs.nde.nl/schema-profile/) and the [Requirements for Datasets](https://docs.nde.nl/requirements-datasets/).
 
-## Data that conforms keeps conforming
+## Valid data stays valid
 
-Within a major version, data that conforms to a spec keeps conforming to every later version with the same major number.
+Within a major version, data that is valid against a spec stays valid against every later version with the same major number.
 A change that would make previously valid data fail is a breaking change, and it waits for the next major version.
-[?: SCHEMA-AP-NDE makes this promise in its 1.0.0 changelog; the Requirements for Datasets and the other specs don’t state it yet.]
 
 “Breaking” is defined from the publisher’s side.
 A change that accepts more than before, such as a wider range of dates, is not breaking, even if a consumer has to handle new values.
@@ -48,7 +47,9 @@ So publishers see a requirement coming in their validation results before it is 
 
 Only violations (`sh:Violation`) make data invalid.
 Warnings and informational results (`sh:Info`) never do.
-[?: SCHEMA-AP-NDE says data with only warnings “still conforms”; the Dataset Register keeps `sh:conforms false` in that case and calls the data valid, see [dataset-register#1801](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1801). Align the wording before publishing.]
+A SHACL report with only warnings still says `sh:conforms false`, because SHACL counts every result, whatever its severity.
+NDE tools such as the Dataset Register accept the data anyway, because it is valid.
+The specs keep “conforms” for its SHACL meaning and say “valid” for data without violations.
 
 ## One set of shapes, not one per version
 
