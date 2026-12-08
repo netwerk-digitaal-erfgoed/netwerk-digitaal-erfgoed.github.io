@@ -170,7 +170,7 @@ This difference matters when several resources have the same name. In a 'Creator
 
 An integration layer can make this choice for each facet collection separately.
 
-Grouping by name has a consequence for languages. A name can differ per language, which means the same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. Every resource is still available in every language, though; only its grouping differs.
+Grouping by name has a consequence for languages. A name can differ per language, which means the same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. This is an exception to the rule for unfiltered collections in [Items](resources.md#items): a facet collection's `totalItems` counts facet items, not resources. Every resource is still available in every language, though; only its grouping differs.
 
 The integration layer _MUST_ use the same kind of value for all items in a facet collection. This makes sure a presentation layer can present every item in the same way. A 'Creator' facet therefore uses either entities or `FacetValue`s, not a mixture of the two.
 
