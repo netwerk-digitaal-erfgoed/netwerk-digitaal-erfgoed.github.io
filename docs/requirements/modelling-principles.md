@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+toc_max_heading_level: 2
 ---
 
 # Modelling principles for linked data
@@ -37,7 +38,8 @@ Where RDF allows several ways to say the same thing, the specs choose one.
 **In short.**
 To let consumers rely on a single, predictable form, we choose one representation per meaning over multiple valid RDF variants, accepting that some publishers must change mappings that were valid RDF.
 
-**Rationale.**
+### Rationale
+
 A consumer writes a query, a mapping or a user interface once and runs it against every dataset in the network.
 Each additional form of the same value adds a branch to all of them, and a consumer who misses a branch loses data without noticing.
 This is not hypothetical: in the [Dataset Knowledge Graph](https://github.com/netwerk-digitaal-erfgoed/dataset-knowledge-graph), `schema:contentUrl` is an IRI in 36 of 152 datasets, an `xsd:string` in 75 and an `xsd:anyURI` in 41.
@@ -47,7 +49,7 @@ A profile is the place to make that choice.
 Schema.org and RDF are deliberately permissive, so that anyone can say anything.
 An application profile narrows them down, so that data from different publishers can be used together.
 
-**Alternatives considered.**
+### Alternatives considered
 
 - *Accept every form that is valid RDF and valid Schema.org.*
   The argument: the data is valid RDF ([ldmax-feedback#14](https://github.com/mightymax/ldmax-feedback/issues/14)), so the profile should have to show why a restriction makes the data easier to use, not the publisher why it shouldn’t apply ([ldmax-feedback#17](https://github.com/mightymax/ldmax-feedback/issues/17)).
@@ -63,12 +65,14 @@ An application profile narrows them down, so that data from different publishers
   What goes is the variation between publishers.
   The Dataset Register is one of the consumers that benefits, not the reason for the choices.
 
-**Implications.**
+### Implications
+
 Both specs require links as IRIs ([Links are IRIs](#links-are-iris)).
 SCHEMA-AP-NDE also allows only the `https://schema.org/` namespace, one title per language and `creator` for everyone who had a role in making a work.
 New properties are judged on the same ground: the profile’s [contribution criteria](https://github.com/netwerk-digitaal-erfgoed/schema-profile/blob/main/CONTRIBUTING.md#4-offers-convergence-value) ask whether a property makes datasets converge.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#26](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/26),
 [schema-profile#55](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/55),
 [schema-profile#171](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/171),
@@ -79,12 +83,13 @@ New properties are judged on the same ground: the profile’s [contribution crit
 
 **Principle.**
 A value that refers to a resource on the web is an IRI, not a literal.
-Use a literal, such as an `xsd:anyURI`, only where the URI itself is the data, as in an identifier or a namespace.
+Use a literal, such as an `xsd:string` or `xsd:anyURI`, only where the URI itself is the data, as in an identifier or a namespace.
 
 **In short.**
 To give consumers one form for links, we chose IRIs over `xsd:anyURI` and string literals, accepting that publishers who model URLs as strings must change their mappings.
 
-**Rationale.**
+### Rationale
+
 An application of [One form per meaning](#one-form): RDF allows both, so consumers would otherwise have to handle both.
 IRIs are what established vocabularies use for links: DCAT, Dublin Core, FOAF, SKOS, VoID, BIBFRAME, IIIF, Linked Art and Wikidata.
 Two of them enforce it: Europeana’s ingestion schema requires `rdf:resource` on `edm:isShownBy` and `edm:object`, and the DCAT-AP shapes require an IRI on `dcat:downloadURL`.
@@ -92,9 +97,12 @@ Schema.org treats these values as links too: in Microdata and RDFa, `<img itempr
 Its JSON-LD context declared `contentUrl` and `license` as `"@type": "@id"` until release 30.1 dropped all type coercions; NDE’s contexts keep them.
 
 An IRI is also a node in the graph: other data can link to it and say things about it.
+A license shows why that matters.
+As an IRI, `<http://creativecommons.org/licenses/by/4.0/>` is the same resource in every dataset that uses it, so its name, its version and what it permits can be described once, and every dataset that points to it shares that description.
+As a literal, it is a string that looks like a URL: nothing can be said about it, and every consumer has to recognise it as a license on its own.
 A literal can’t be the subject of a statement, so a link given as a literal is a dead end.
 
-**Alternatives considered.**
+### Alternatives considered
 
 - *Use `xsd:anyURI` literals for URLs that don’t return linked data.*
   The argument: a download link is an ordinary URL that usually has no linked data behind it, so it needn’t be an IRI ([dataset-register#1366](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1366)).
@@ -108,13 +116,14 @@ Both specs went the other way for a while and came back.
 The profile typed media URLs as `xsd:anyURI` ([schema-profile#69](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/69)) before returning to IRIs.
 The dataset requirements made `xsd:anyURI` the target for version 2.0 ([dataset-register#1713](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1713)) before [dataset-register#1854](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1854) reverted it.
 
-**Implications.**
+### Implications
 
 - SCHEMA-AP-NDE, [Links](https://docs.nde.nl/schema-profile/#links): `contentUrl`, `thumbnailUrl`, `license`, `sameAs` and `isPartOf`.
 - Requirements for Datasets: `license`, `includedInDataCatalog`, `spatialCoverage`, `mainEntityOfPage`, `usageInfo` and others.
   A literal `contentUrl` is a warning today and becomes a violation in version 2.0.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#257](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/257),
 [ldmax-feedback#14](https://github.com/mightymax/ldmax-feedback/issues/14),
 [dataset-register#1366](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1366),
@@ -126,7 +135,8 @@ The dataset requirements made `xsd:anyURI` the target for version 2.0 ([dataset-
 **Principle.**
 Identify records, datasets and organisations with persistent, resolvable HTTP IRIs, and refer to other resources by the IRI their issuer publishes.
 
-**Discussed in.**
+### Discussed in
+
 [dataset-register#1206](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1206),
 [dataset-register#1102](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1102),
 [dataset-register#2385](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/2385),
@@ -140,7 +150,8 @@ Identify records, datasets and organisations with persistent, resolvable HTTP IR
 **Principle.**
 Give consumers the meaning in the data itself, so they don’t need a reasoner, a lookup or a parser to get it.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31),
 [schema-profile#135](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/135),
 [schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228),
@@ -151,7 +162,8 @@ Give consumers the meaning in the data itself, so they don’t need a reasoner, 
 **Principle.**
 Describe your own resources; refer to someone else’s resource without adding statements to it.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#60](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/60),
 [schema-profile#217](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/217),
 [schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223) (open).
@@ -164,7 +176,8 @@ When the source data is ambiguous, the publisher decides, not the consumer.
 **In short.**
 To spare every consumer a guess, we ask the publisher to choose, for example the main title or the creator, over passing the ambiguity on, accepting that the publisher must sometimes make a choice the source system doesn’t record.
 
-**Rationale.**
+### Rationale
+
 A consumer that shows a work needs one title per language: in a search result, on a card, when sorting.
 RDF values form an unordered set, so given two Dutch titles, a consumer can only pick one at random, and the pick can change every time the data is rebuilt.
 The publisher is the only party that can see the source, so it can choose best.
@@ -173,7 +186,7 @@ The same goes for roles.
 Whether an illustrator is a creator or a contributor depends on the work and the collection.
 A consumer reading data from hundreds of collections can’t make that call for each of them.
 
-**Alternatives considered.**
+### Alternatives considered
 
 - *Publish all values and let consumers choose.*
   The argument: if the source system doesn’t rank the titles, the published data shouldn’t either, so a random pick by the consumer is acceptable ([ldmax-feedback#17](https://github.com/mightymax/ldmax-feedback/issues/17)).
@@ -189,13 +202,14 @@ A consumer reading data from hundreds of collections can’t make that call for 
   The profile instead defines `creator` as anyone who had a role in making the work, so publishers can always use it.
   Qualified roles may still go on `contributor`, outside the profile.
 
-**Implications.**
+### Implications
 
 - SCHEMA-AP-NDE: one `name` per language on every class, and one `description`, `abstract` and `text` per language (a warning until version 2.0).
   Other titles go on another property, such as `alternativeHeadline`.
 - SCHEMA-AP-NDE: `creator` for everyone who had a role in making the work, as flat values without `schema:Role`.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#55](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/55),
 [schema-profile#291](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/291),
 [ldmax-feedback#17](https://github.com/mightymax/ldmax-feedback/issues/17).
@@ -205,7 +219,8 @@ A consumer reading data from hundreds of collections can’t make that call for 
 **Principle.**
 Don’t drop data, invent it or make it less precise to fit a shape.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#136](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/136),
 [schema-profile#147](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/147),
 [schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206),
@@ -216,7 +231,8 @@ Don’t drop data, invent it or make it less precise to fit a shape.
 **Principle.**
 Where one property can’t serve both, give people a text to read and software a strictly structured value.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#204](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/204),
 [schema-profile#246](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/246),
 [schema-profile#286](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/286),
@@ -227,7 +243,8 @@ Where one property can’t serve both, give people a text to read and software a
 **Principle.**
 Follow Schema.org’s domains and ranges, DCAT-AP-NL and the W3C alignment between them before coining anything, and say so where the specs deviate.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#167](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/167),
 [schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206),
 [dataset-register#1175](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1175),
@@ -238,7 +255,8 @@ Follow Schema.org’s domains and ranges, DCAT-AP-NL and the W3C alignment betwe
 **Principle.**
 Require little, so that many can publish; carry the rest in optional properties, open shapes and domain models alongside.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#3](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/3),
 [schema-profile#171](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/171),
 [schema-profile#290](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/290).
@@ -248,7 +266,8 @@ Require little, so that many can publish; carry the rest in optional properties,
 **Principle.**
 Every validation result says what is wrong and what to do, in Dutch and English, and the shapes run in any SHACL processor.
 
-**Discussed in.**
+### Discussed in
+
 [schema-profile#209](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/209),
 [schema-profile#277](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/277),
 [dataset-register#1656](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1656),
