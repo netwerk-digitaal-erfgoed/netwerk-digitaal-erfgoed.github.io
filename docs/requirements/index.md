@@ -4,7 +4,11 @@ sidebar_position: 6
 
 # Requirements
 
-NDE publishes requirements to improve interoperability in the Dutch heritage network:
+NDE publishes requirements to improve interoperability in the Dutch heritage network.
+The requirements for linked data follow shared [modelling principles](modelling-principles.md), which explain the reasons behind their rules.
+[How requirements change](how-requirements-change.md) describes how requirements are introduced and tightened over time.
+
+The requirements are:
 
 - [Requirements for Datasets](https://docs.nde.nl/requirements-datasets/) specify how to publish [dataset descriptions](../glossary.md#dataset-description)
 - [Schema.org Application Profile](https://docs.nde.nl/schema-profile/)
