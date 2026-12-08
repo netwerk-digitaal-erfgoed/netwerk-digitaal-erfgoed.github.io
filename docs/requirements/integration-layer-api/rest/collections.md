@@ -17,10 +17,11 @@ An integration layer may add extra functionality to a curated collection. For ex
 
 | Name               | Description                                                                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Collection         | An ordered list of resources. See [Resources](resources.md).                                                                             |
+| Collection         | An ordered list of resources. See [Collection](resources.md#collection).                                                                 |
 | Curated Collection | An ordered list of entities or further curated collections. It may consist of pages, containing sublists of the items in the collection. |
-| Page               | An ordered sublist of the items in a curated collection.                                                                                 |
+| Page               | An ordered sublist of the items in a curated collection. See [Page](resources.md#page).                                                  |
 | Entity             | An identifiable 'thing' relevant to heritage. See [Entities](entities.md).                                                               |
+| Resource           | A 'thing' of a certain type. See [Resources](resources.md).                                                                              |
 
 The following class diagram visualises the data model:
 
@@ -32,10 +33,14 @@ The following class diagram visualises the data model:
 ---
 classDiagram
 
-class Collection["Collection"] {
+class Resource["Resource"] {
+  <<abstract>>
   id
   type
   name
+}
+
+class Collection["Collection"] {
   total items
   total estimated items
 }
@@ -46,11 +51,11 @@ class Page
 
 class Entity {
   <<abstract>>
-  id
-  type
-  name
 }
 
+Resource <|-- Collection
+Resource <|-- Page
+Resource <|-- Entity
 Collection <|-- CuratedCollection
 CuratedCollection *-- CuratedCollection : items
 CuratedCollection --> CuratedCollection : part of
@@ -123,7 +128,7 @@ The response body _MUST_ contain at least the following properties:
 | `suggestions.id`      | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `suggestions.type`    | string                    | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
 | `suggestions.name`    | string                    | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
-| `queryables`          | object                    | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                                                  |
+| `queryables`          | object                    | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                            |
 | `queryables.id`       | string                    | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 
 Note: the response body carries no `partOf` property — the root collection is not a part of another collection.
@@ -230,7 +235,7 @@ The response body _MUST_ contain at least the following properties:
 | `suggestions.id`      | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `suggestions.type`    | string                    | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
 | `suggestions.name`    | string                    | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
-| `queryables`          | object                    | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                                                  |
+| `queryables`          | object                    | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                            |
 | `queryables.id`       | string                    | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 
 ### Example

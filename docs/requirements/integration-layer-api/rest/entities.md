@@ -34,9 +34,6 @@ class Resource["Resource"] {
 
 class Entity["Entity"] {
   <<abstract>>
-  id
-  type
-  name
 }
 
 class HeritageObject["Heritage object"]
