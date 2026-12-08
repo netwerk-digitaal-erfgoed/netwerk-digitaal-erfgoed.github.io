@@ -136,6 +136,7 @@ The following table lists some common facet collections:
 | Creator            | The creators of heritage objects, e.g. 'Vincent van Gogh', 'Rembrandt'.                                             |
 | Made in century    | The dates of creation of heritage objects grouped by century, e.g. '17th century', '18th century'.                  |
 | Made in place      | The places of creation of heritage objects, e.g. 'Amsterdam', 'The Hague'.                                          |
+| Material           | The materials used for creating heritage objects, e.g. 'Wood', 'Paper'.                                             |
 | Publisher          | The heritage institutions that publish information about heritage objects, e.g. 'Rijksmuseum', 'National Archives'. |
 | Part of collection | The collections a heritage object belongs to, e.g. 'Masterpieces', 'Great for kids'.                                |
 
@@ -164,14 +165,14 @@ A `FacetValue` does not have an `id`: it does not stand for one single thing but
 
 This difference matters when several resources have the same name. In a 'Creator' facet, three different persons can all be called 'Jan de Vries'. An integration layer has two choices:
 
-- **Use an entity for every person.** The facet has three items. All three items have the name 'Jan de Vries'. Every item has its own `id` and its own `count`. A user sees the same name three times, and sees nothing that tells the three items apart.
+- **Use an entity for every person.** The facet has three items. All three items have the name 'Jan de Vries'. Every item has its own `id` and its own `count`. A user sees the same name three times.
 - **Use one `FacetValue` for the name.** The facet has one item, called 'Jan de Vries'. The item has no `id`. Its `count` is the sum of the occurrences of the three persons together.
 
 An integration layer can make this choice for each facet collection separately.
 
-A facet collection _MUST_ use the same kind of value for all its items. This makes sure a presentation layer can present every item in the same way. A 'Creator' facet therefore uses either entities or `FacetValue`s, not a mixture of the two.
+Grouping by name has a consequence for languages. A name can differ per language, which means the same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. Every resource is still available in every language, though; only its grouping differs.
 
-A presentation layer shows the `name` of the value. It uses the `id` when it needs to point to one specific thing and to retrieve more information about it, e.g. [about an entity](entities.md#endpoint-retrieve-an-entity) or [about a collection](collections.md#endpoint-retrieve-a-collection).
+The integration layer _MUST_ use the same kind of value for all items in a facet collection. This makes sure a presentation layer can present every item in the same way. A 'Creator' facet therefore uses either entities or `FacetValue`s, not a mixture of the two.
 
 ### Range values
 
