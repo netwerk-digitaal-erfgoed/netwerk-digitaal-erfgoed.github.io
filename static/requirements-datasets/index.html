@@ -1490,7 +1490,7 @@ Possible extra rowspan handling
 </style>
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://docs.nde.nl/requirements-datasets/" rel="canonical">
-  <meta content="834406f2e41d67c5aae666f4aec57c6fe2214ce4" name="revision">
+  <meta content="4e32a95f96b92ded8d9d5c7247fc41c11347bea2" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>
 /* NDE house style for Bikeshed specifications, from netwerk-digitaal-erfgoed/workflows.
@@ -2461,7 +2461,12 @@ By following these requirements, publishers enable users to find and use their d
        <a href="#dataset-distributions"><span class="secno">5.4</span> <span class="content">Distributions</span></a>
        <ol class="toc">
         <li><a href="#distribution-date"><span class="secno">5.4.1</span> <span class="content">Creation and modification dates</span></a>
-        <li><a href="#usage-information"><span class="secno">5.4.2</span> <span class="content">Usage information</span></a>
+        <li>
+         <a href="#usage-information"><span class="secno">5.4.2</span> <span class="content">Usage information</span></a>
+         <ol class="toc">
+          <li><a href="#protocol"><span class="secno">5.4.2.1</span> <span class="content">Protocol</span></a>
+          <li><a href="#application-profile"><span class="secno">5.4.2.2</span> <span class="content">Application profile</span></a>
+         </ol>
        </ol>
       <li>
        <a href="#data-catalog-info"><span class="secno">5.5</span> <span class="content">Data catalog</span></a>
@@ -3520,7 +3525,7 @@ For a download, DCAT-AP-NL 3.0 also puts the file URL in <code>dcat:downloadURL<
 If a documentation page describes or provides access to the distribution alongside it – for example a SPARQL query editor for the endpoint, or a download landing page –
 add it on the distribution with <code>schema:documentation</code> or <code>foaf:page</code>.</p>
    <p>The format of the distribution goes in <code>schema:encodingFormat</code> or <code>dcat:mediaType</code>.
-A <a data-link-type="dfn" href="#web-api" id="ref-for-web-api②">web API</a> identifies its protocol instead (see <a href="#usage-information">§ 5.4.2 Usage information</a>):
+A <a data-link-type="dfn" href="#web-api" id="ref-for-web-api②">web API</a> identifies its protocol instead (see <a href="#protocol">§ 5.4.2.1 Protocol</a>):
 in Schema.org with <code>schema:usageInfo</code>;
 in DCAT-AP-NL 3.0 with <code>dct:conformsTo</code>, next to a <code>dct:format</code> from the <a href="https://op.europa.eu/en/web/eu-vocabularies/concept-scheme/-/resource?uri=http://publications.europa.eu/resource/authority/file-type">EU file type list</a>.</p>
    <div class="example" id="example-f43a7b5d">
@@ -3662,137 +3667,117 @@ but simple dates (<code>2019-04-14</code>) are also allowed.</p>
     </div>
    </div>
    <h4 class="heading settled" data-level="5.4.2" id="usage-information"><span class="secno">5.4.2. </span><span class="content">Usage information</span><a class="self-link" href="#usage-information"></a></h4>
-   <p>Each distribution <em>SHOULD</em> include one or more <a href="https://schema.org/usageInfo">schema:usageInfo</a> (Schema.org)
-or <a href="http://purl.org/dc/terms/conformsTo">dct:conformsTo</a> (DCAT-AP-NL 3.0) IRIs
-that describe what the distribution provides.</p>
-   <p>For <a data-link-type="dfn" href="#web-api" id="ref-for-web-api③">web APIs</a>, this <em>MUST</em> be the IRI of the protocol specification (such as SPARQL or OAI-PMH).
-The Dataset Register uses this IRI to identify the distribution as an API.</p>
-   <p>For downloads as well as APIs, this <em>MUST</em> be the IRI of the application profile(s) that the data conforms to.</p>
-   <table>
-    <caption>Recommended IRIs for typing distributions</caption>
-    <thead>
-     <tr>
-      <th>Item
-      <th>Type
-      <th>Applies to
-      <th>IRI
-    <tbody>
-     <tr>
-      <th scope="row"><a href="https://spec.graphql.org/">GraphQL</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://spec.graphql.org/</code>
-     <tr>
-      <th scope="row"><a href="https://iiif.io/api/discovery/1.0/">IIIF Change Discovery</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://iiif.io/api/discovery/1.0/</code>
-     <tr>
-      <th scope="row"><a href="https://w3id.org/ldes/specification">LDES</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://w3id.org/ldes/specification</code>
-     <tr>
-      <th scope="row"><a href="https://linked.art/model/">Linked Art</a>
-      <td>Application profile
-      <td>API, download
-      <td><code>https://linked.art/model/</code>
-     <tr>
-      <th scope="row"><a href="https://linked.art/api/1.0/search/">Linked Art Search</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://linked.art/api/1.0/search/</code>
-     <tr>
-      <th scope="row"><a href="http://www.openarchives.org/pmh/">OAI-PMH</a>
-      <td>Protocol
-      <td>API
-      <td><code>http://www.openarchives.org/pmh/</code>
-     <tr>
-      <th scope="row"><a href="https://spec.openapis.org/oas/v3.2.0.html">OpenAPI REST</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://spec.openapis.org/oas/v3.2.0.html</code>
-     <tr>
-      <th scope="row"><a data-link-type="biblio" href="#biblio-schema-ap-nde" title="Schema.org Application Profile for Datasets">[SCHEMA-AP-NDE]</a>
-      <td>Application profile
-      <td>API, download
-      <td><code>https://docs.nde.nl/schema-profile/</code>
-     <tr>
-      <th scope="row"><a href="https://www.w3.org/TR/sparql11-protocol/">SPARQL</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://www.w3.org/TR/sparql11-protocol/</code>
-     <tr>
-      <th scope="row"><a href="https://linkeddatafragments.org/specification/triple-pattern-fragments/">TPF</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://linkeddatafragments.org/specification/triple-pattern-fragments/</code>
-     <tr>
-      <th scope="row"><a href="https://www.ogc.org/standards/wms/">WMS</a>
-      <td>Protocol
-      <td>API
-      <td><code>https://www.ogc.org/standards/wms/</code>
-   </table>
-   <div class="example" id="example-4d82ac1e">
-    <a class="self-link" href="#example-4d82ac1e"></a>
-    A download distribution that conforms to <a data-link-type="biblio" href="#biblio-schema-ap-nde" title="Schema.org Application Profile for Datasets">[SCHEMA-AP-NDE]</a>:
-
-    
-    <div class="nde-tabs" data-label="Vocabulary" data-tabs="vocabulary">
-<pre class="highlight" data-tab="schema" data-tab-label="Schema.org"><c- p>{</c->
-  <c- nd>"@context"</c-><c- p>:</c-> <c- u>"https://schema.org/"</c-><c- p>,</c->
-  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"DataDownload"</c-><c- p>,</c->
-  <c- f>"encodingFormat"</c-><c- p>:</c-> <c- u>"application/ld+json"</c-><c- p>,</c->
-  <c- f>"contentUrl"</c-><c- p>:</c-> <c- u>"https://example.com/data.jsonld"</c-><c- p>,</c->
-  <c- f>"usageInfo"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c->
-<c- p>}</c->
-</pre>
-<pre class="highlight" data-tab="dcat" data-tab-label="DCAT"><c- p>{</c->
-  <c- nd>"@context"</c-><c- p>:</c-> <c- p>{</c->
-    <c- f>"dcat"</c-><c- p>:</c-> <c- u>"http://www.w3.org/ns/dcat#"</c-><c- p>,</c->
-    <c- f>"dct"</c-><c- p>:</c-> <c- u>"http://purl.org/dc/terms/"</c->
-  <c- p>},</c->
-  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Distribution"</c-><c- p>,</c->
-  <c- f>"dcat:mediaType"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://www.iana.org/assignments/media-types/application/ld+json"</c-> <c- p>},</c->
-  <c- f>"dcat:accessURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/data.jsonld"</c-> <c- p>},</c->
-  <c- f>"dcat:downloadURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/data.jsonld"</c-> <c- p>},</c->
-  <c- f>"dct:conformsTo"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>}</c->
-<c- p>}</c->
-</pre>
-    </div>
-   </div>
+   <p>A distribution declares what it provides with one or more <a href="https://schema.org/usageInfo">schema:usageInfo</a> (Schema.org)
+or <a href="http://purl.org/dc/terms/conformsTo">dct:conformsTo</a> (DCAT-AP-NL 3.0) IRIs:</p>
+   <ul>
+    <li data-md>
+     <p>the <a href="#protocol">protocol</a> to access it with;</p>
+    <li data-md>
+     <p>the <a href="#application-profile">application profile</a> its data conforms to.</p>
+   </ul>
+   <p>A distribution can declare both.</p>
    <div class="example" id="example-46d8eff3">
     <a class="self-link" href="#example-46d8eff3"></a>
     A SPARQL distribution that returns RDF conforming to <a data-link-type="biblio" href="#biblio-schema-ap-nde" title="Schema.org Application Profile for Datasets">[SCHEMA-AP-NDE]</a>:
 
     
     <div class="nde-tabs" data-label="Vocabulary" data-tabs="vocabulary">
-<pre class="highlight" data-tab="schema" data-tab-label="Schema.org"><c- p>{</c->
-  <c- nd>"@context"</c-><c- p>:</c-> <c- u>"https://schema.org/"</c-><c- p>,</c->
-  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"DataDownload"</c-><c- p>,</c->
-  <c- f>"contentUrl"</c-><c- p>:</c-> <c- u>"https://example.com/sparql"</c-><c- p>,</c->
-  <c- f>"usageInfo"</c-><c- p>:</c-> <c- p>[</c-> <c- u>"https://www.w3.org/TR/sparql11-protocol/"</c-><c- p>,</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>]</c->
-<c- p>}</c->
-</pre>
-<pre class="highlight" data-tab="dcat" data-tab-label="DCAT"><c- p>{</c->
-  <c- nd>"@context"</c-><c- p>:</c-> <c- p>{</c->
-    <c- f>"dcat"</c-><c- p>:</c-> <c- u>"http://www.w3.org/ns/dcat#"</c-><c- p>,</c->
-    <c- f>"dct"</c-><c- p>:</c-> <c- u>"http://purl.org/dc/terms/"</c->
-  <c- p>},</c->
-  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Distribution"</c-><c- p>,</c->
-  <c- f>"dcat:accessURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/sparql"</c-> <c- p>},</c->
-  <c- f>"dct:format"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"http://publications.europa.eu/resource/authority/file-type/SPARQLQ"</c-> <c- p>},</c->
-  <c- f>"dct:conformsTo"</c-><c- p>:</c-> <c- p>[</c->
-    <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://www.w3.org/TR/sparql11-protocol/"</c-> <c- p>},</c->
-    <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>}</c->
-  <c- p>]</c->
-<c- p>}</c->
-</pre>
+<pre class="highlight line-numbered" data-tab="schema" data-tab-label="Schema.org"><span class="line-no" data-line="1"></span><span class="line"><c- p>{</c-></span><span class="line-no" data-line="2"></span><span class="line">  <c- nd>"@context"</c-><c- p>:</c-> <c- u>"https://schema.org/"</c-><c- p>,</c-></span><span class="line-no" data-line="3"></span><span class="line">  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"DataDownload"</c-><c- p>,</c-></span><span class="line-no" data-line="4"></span><span class="line">  <c- f>"contentUrl"</c-><c- p>:</c-> <c- u>"https://example.com/sparql"</c-><c- p>,</c-></span><span class="highlight-line line-no" data-line="5"></span><span class="highlight-line line">  <c- f>"usageInfo"</c-><c- p>:</c-> <c- p>[</c-> <c- u>"https://www.w3.org/TR/sparql11-protocol/"</c-><c- p>,</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>]</c-></span><span class="line-no" data-line="6"></span><span class="line"><c- p>}</c-></span></pre>
+<pre class="highlight line-numbered" data-tab="dcat" data-tab-label="DCAT"><span class="line-no" data-line="1"></span><span class="line"><c- p>{</c-></span><span class="line-no" data-line="2"></span><span class="line">  <c- nd>"@context"</c-><c- p>:</c-> <c- p>{</c-></span><span class="line-no" data-line="3"></span><span class="line">    <c- f>"dcat"</c-><c- p>:</c-> <c- u>"http://www.w3.org/ns/dcat#"</c-><c- p>,</c-></span><span class="line-no" data-line="4"></span><span class="line">    <c- f>"dct"</c-><c- p>:</c-> <c- u>"http://purl.org/dc/terms/"</c-></span><span class="line-no" data-line="5"></span><span class="line">  <c- p>},</c-></span><span class="line-no" data-line="6"></span><span class="line">  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Distribution"</c-><c- p>,</c-></span><span class="line-no" data-line="7"></span><span class="line">  <c- f>"dcat:accessURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/sparql"</c-> <c- p>},</c-></span><span class="line-no" data-line="8"></span><span class="line">  <c- f>"dct:format"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"http://publications.europa.eu/resource/authority/file-type/SPARQLQ"</c-> <c- p>},</c-></span><span class="highlight-line line-no" data-line="9"></span><span class="highlight-line line">  <c- f>"dct:conformsTo"</c-><c- p>:</c-> <c- p>[</c-></span><span class="highlight-line line-no" data-line="10"></span><span class="highlight-line line">    <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://www.w3.org/TR/sparql11-protocol/"</c-> <c- p>},</c-></span><span class="highlight-line line-no" data-line="11"></span><span class="highlight-line line">    <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>}</c-></span><span class="highlight-line line-no" data-line="12"></span><span class="highlight-line line">  <c- p>]</c-></span><span class="line-no" data-line="13"></span><span class="line"><c- p>}</c-></span></pre>
     </div>
    </div>
+   <h5 class="heading settled" data-level="5.4.2.1" id="protocol"><span class="secno">5.4.2.1. </span><span class="content">Protocol</span><a class="self-link" href="#protocol"></a></h5>
+   <p>A <a data-link-type="dfn" href="#web-api" id="ref-for-web-api③">web API</a> <em>MUST</em> declare the IRI of its protocol specification (such as SPARQL or OAI-PMH).
+The Dataset Register uses this IRI to identify the distribution as an API.</p>
+   <table>
+    <caption>Recommended IRIs for protocols</caption>
+    <thead>
+     <tr>
+      <th>Item
+      <th>IRI
+    <tbody>
+     <tr>
+      <th scope="row"><a href="https://spec.graphql.org/">GraphQL</a>
+      <td><code>https://spec.graphql.org/</code>
+     <tr>
+      <th scope="row"><a href="https://iiif.io/api/discovery/1.0/">IIIF Change Discovery</a>
+      <td><code>https://iiif.io/api/discovery/1.0/</code>
+     <tr>
+      <th scope="row"><a href="https://w3id.org/ldes/specification">LDES</a>
+      <td><code>https://w3id.org/ldes/specification</code>
+     <tr>
+      <th scope="row"><a href="https://linked.art/api/1.0/search/">Linked Art Search</a>
+      <td><code>https://linked.art/api/1.0/search/</code>
+     <tr>
+      <th scope="row"><a href="http://www.openarchives.org/pmh/">OAI-PMH</a>
+      <td><code>http://www.openarchives.org/pmh/</code>
+     <tr>
+      <th scope="row"><a href="https://spec.openapis.org/oas/v3.2.0.html">OpenAPI REST</a>
+      <td><code>https://spec.openapis.org/oas/v3.2.0.html</code>
+     <tr>
+      <th scope="row"><a href="https://www.w3.org/TR/sparql11-protocol/">SPARQL</a>
+      <td><code>https://www.w3.org/TR/sparql11-protocol/</code>
+     <tr>
+      <th scope="row"><a href="https://linkeddatafragments.org/specification/triple-pattern-fragments/">TPF</a>
+      <td><code>https://linkeddatafragments.org/specification/triple-pattern-fragments/</code>
+     <tr>
+      <th scope="row"><a href="https://www.ogc.org/standards/wms/">WMS</a>
+      <td><code>https://www.ogc.org/standards/wms/</code>
+   </table>
    <p>See also <a href="https://w3c.github.io/dwbp/usecasesv1.html#R-APIDocumented">Data on the Web Best Practices Use Cases &amp; Requirements § R-APIDocumented</a>.</p>
+   <h5 class="heading settled" data-level="5.4.2.2" id="application-profile"><span class="secno">5.4.2.2. </span><span class="content">Application profile</span><a class="self-link" href="#application-profile"></a></h5>
+   <p>A download or API <em>SHOULD</em> declare the IRI of each application profile that its data conforms to.</p>
+   <table>
+    <caption>Recommended IRIs for application profiles</caption>
+    <thead>
+     <tr>
+      <th>Item
+      <th>IRI
+    <tbody>
+     <tr>
+      <th scope="row"><a href="https://pro.europeana.eu/page/edm-documentation">EDM</a>
+      <td><code>http://www.europeana.eu/schemas/edm/</code>
+     <tr>
+      <th scope="row"><a href="https://linked.art/model/">Linked Art</a>
+      <td><code>https://linked.art/model/</code>
+     <tr>
+      <th scope="row"><a href="https://personsincontext.org/model">PiCo</a>
+      <td><code>https://personsincontext.org/model</code>
+     <tr>
+      <th scope="row"><a href="https://ica-egad.github.io/RiC-O/">RiC-O</a>
+      <td><code>https://www.ica.org/standards/RiC/ontology</code>
+     <tr>
+      <th scope="row"><a data-link-type="biblio" href="#biblio-schema-ap-nde" title="Schema.org Application Profile for Datasets">[SCHEMA-AP-NDE]</a>
+      <td><code>https://docs.nde.nl/schema-profile/</code>
+   </table>
+   <div class="example" id="example-7c5d5f03">
+    <a class="self-link" href="#example-7c5d5f03"></a>
+    A download distribution that conforms to <a data-link-type="biblio" href="#biblio-schema-ap-nde" title="Schema.org Application Profile for Datasets">[SCHEMA-AP-NDE]</a>:
+
+    
+    <div class="nde-tabs" data-label="Vocabulary" data-tabs="vocabulary">
+<pre class="highlight line-numbered" data-tab="schema" data-tab-label="Schema.org"><span class="line-no" data-line="1"></span><span class="line"><c- p>{</c-></span><span class="line-no" data-line="2"></span><span class="line">  <c- nd>"@context"</c-><c- p>:</c-> <c- u>"https://schema.org/"</c-><c- p>,</c-></span><span class="line-no" data-line="3"></span><span class="line">  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"DataDownload"</c-><c- p>,</c-></span><span class="line-no" data-line="4"></span><span class="line">  <c- f>"encodingFormat"</c-><c- p>:</c-> <c- u>"application/n-triples"</c-><c- p>,</c-></span><span class="line-no" data-line="5"></span><span class="line">  <c- f>"contentUrl"</c-><c- p>:</c-> <c- u>"https://example.com/data.nt"</c-><c- p>,</c-></span><span class="highlight-line line-no" data-line="6"></span><span class="highlight-line line">  <c- f>"usageInfo"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-></span><span class="line-no" data-line="7"></span><span class="line"><c- p>}</c-></span></pre>
+<pre class="highlight line-numbered" data-tab="dcat" data-tab-label="DCAT"><span class="line-no" data-line="1"></span><span class="line"><c- p>{</c-></span><span class="line-no" data-line="2"></span><span class="line">  <c- nd>"@context"</c-><c- p>:</c-> <c- p>{</c-></span><span class="line-no" data-line="3"></span><span class="line">    <c- f>"dcat"</c-><c- p>:</c-> <c- u>"http://www.w3.org/ns/dcat#"</c-><c- p>,</c-></span><span class="line-no" data-line="4"></span><span class="line">    <c- f>"dct"</c-><c- p>:</c-> <c- u>"http://purl.org/dc/terms/"</c-></span><span class="line-no" data-line="5"></span><span class="line">  <c- p>},</c-></span><span class="line-no" data-line="6"></span><span class="line">  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Distribution"</c-><c- p>,</c-></span><span class="line-no" data-line="7"></span><span class="line">  <c- f>"dcat:mediaType"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://www.iana.org/assignments/media-types/application/n-triples"</c-> <c- p>},</c-></span><span class="line-no" data-line="8"></span><span class="line">  <c- f>"dcat:accessURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/data.nt"</c-> <c- p>},</c-></span><span class="highlight-line line-no" data-line="9"></span><span class="highlight-line line">  <c- f>"dct:conformsTo"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>}</c-></span><span class="line-no" data-line="10"></span><span class="line"><c- p>}</c-></span></pre>
+    </div>
+   </div>
+   <h5 class="heading no-toc settled" data-level="5.4.2.3" id="separate-distributions"><span class="secno">5.4.2.3. </span><span class="content">Separate distributions</span><a class="self-link" href="#separate-distributions"></a></h5>
+   <p>A dataset <em>MAY</em> offer its data in more than one data model,
+such as a generic one and a domain-specific one, in separate distributions:
+one distribution per data model, each declaring the application profile its data conforms to.
+A distribution that combines data models declares both profiles.
+<a data-link-type="dfn" href="#consumer" id="ref-for-consumer①②">Consumers</a> then choose the distribution whose profile they support.</p>
+   <div class="example" id="example-fb2b0a26">
+    <a class="self-link" href="#example-fb2b0a26"></a>
+    A dataset with one download in <a data-link-type="biblio" href="#biblio-schema-ap-nde" title="Schema.org Application Profile for Datasets">[SCHEMA-AP-NDE]</a> and one in Linked Art:
+
+    
+    <div class="nde-tabs" data-label="Vocabulary" data-tabs="vocabulary">
+<pre class="highlight line-numbered" data-tab="schema" data-tab-label="Schema.org"><span class="line-no" data-line="1"></span><span class="line"><c- p>{</c-></span><span class="line-no" data-line="2"></span><span class="line">  <c- nd>"@context"</c-><c- p>:</c-> <c- u>"https://schema.org/"</c-><c- p>,</c-></span><span class="line-no" data-line="3"></span><span class="line">  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"Dataset"</c-><c- p>,</c-></span><span class="line-no" data-line="4"></span><span class="line">  <c- f>"distribution"</c-><c- p>:</c-> <c- p>[</c-></span><span class="line-no" data-line="5"></span><span class="line">    <c- p>{</c-></span><span class="line-no" data-line="6"></span><span class="line">      <c- nd>"@type"</c-><c- p>:</c-> <c- u>"DataDownload"</c-><c- p>,</c-></span><span class="line-no" data-line="7"></span><span class="line">      <c- f>"encodingFormat"</c-><c- p>:</c-> <c- u>"application/n-triples"</c-><c- p>,</c-></span><span class="line-no" data-line="8"></span><span class="line">      <c- f>"contentUrl"</c-><c- p>:</c-> <c- u>"https://example.com/schema-ap-nde.nt"</c-><c- p>,</c-></span><span class="highlight-line line-no" data-line="9"></span><span class="highlight-line line">      <c- f>"usageInfo"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-></span><span class="line-no" data-line="10"></span><span class="line">    <c- p>},</c-></span><span class="line-no" data-line="11"></span><span class="line">    <c- p>{</c-></span><span class="line-no" data-line="12"></span><span class="line">      <c- nd>"@type"</c-><c- p>:</c-> <c- u>"DataDownload"</c-><c- p>,</c-></span><span class="line-no" data-line="13"></span><span class="line">      <c- f>"encodingFormat"</c-><c- p>:</c-> <c- u>"application/n-triples"</c-><c- p>,</c-></span><span class="line-no" data-line="14"></span><span class="line">      <c- f>"contentUrl"</c-><c- p>:</c-> <c- u>"https://example.com/linked-art.nt"</c-><c- p>,</c-></span><span class="highlight-line line-no" data-line="15"></span><span class="highlight-line line">      <c- f>"usageInfo"</c-><c- p>:</c-> <c- u>"https://linked.art/model/"</c-></span><span class="line-no" data-line="16"></span><span class="line">    <c- p>}</c-></span><span class="line-no" data-line="17"></span><span class="line">  <c- p>]</c-></span><span class="line-no" data-line="18"></span><span class="line"><c- p>}</c-></span></pre>
+<pre class="highlight line-numbered" data-tab="dcat" data-tab-label="DCAT"><span class="line-no" data-line="1"></span><span class="line"><c- p>{</c-></span><span class="line-no" data-line="2"></span><span class="line">  <c- nd>"@context"</c-><c- p>:</c-> <c- p>{</c-></span><span class="line-no" data-line="3"></span><span class="line">    <c- f>"dcat"</c-><c- p>:</c-> <c- u>"http://www.w3.org/ns/dcat#"</c-><c- p>,</c-></span><span class="line-no" data-line="4"></span><span class="line">    <c- f>"dct"</c-><c- p>:</c-> <c- u>"http://purl.org/dc/terms/"</c-></span><span class="line-no" data-line="5"></span><span class="line">  <c- p>},</c-></span><span class="line-no" data-line="6"></span><span class="line">  <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Dataset"</c-><c- p>,</c-></span><span class="line-no" data-line="7"></span><span class="line">  <c- f>"dcat:distribution"</c-><c- p>:</c-> <c- p>[</c-></span><span class="line-no" data-line="8"></span><span class="line">    <c- p>{</c-></span><span class="line-no" data-line="9"></span><span class="line">      <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Distribution"</c-><c- p>,</c-></span><span class="line-no" data-line="10"></span><span class="line">      <c- f>"dcat:mediaType"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://www.iana.org/assignments/media-types/application/n-triples"</c-> <c- p>},</c-></span><span class="line-no" data-line="11"></span><span class="line">      <c- f>"dcat:accessURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/schema-ap-nde.nt"</c-> <c- p>},</c-></span><span class="highlight-line line-no" data-line="12"></span><span class="highlight-line line">      <c- f>"dct:conformsTo"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://docs.nde.nl/schema-profile/"</c-> <c- p>}</c-></span><span class="line-no" data-line="13"></span><span class="line">    <c- p>},</c-></span><span class="line-no" data-line="14"></span><span class="line">    <c- p>{</c-></span><span class="line-no" data-line="15"></span><span class="line">      <c- nd>"@type"</c-><c- p>:</c-> <c- u>"dcat:Distribution"</c-><c- p>,</c-></span><span class="line-no" data-line="16"></span><span class="line">      <c- f>"dcat:mediaType"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://www.iana.org/assignments/media-types/application/n-triples"</c-> <c- p>},</c-></span><span class="line-no" data-line="17"></span><span class="line">      <c- f>"dcat:accessURL"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://example.com/linked-art.nt"</c-> <c- p>},</c-></span><span class="highlight-line line-no" data-line="18"></span><span class="highlight-line line">      <c- f>"dct:conformsTo"</c-><c- p>:</c-> <c- p>{</c-> <c- nd>"@id"</c-><c- p>:</c-> <c- u>"https://linked.art/model/"</c-> <c- p>}</c-></span><span class="line-no" data-line="19"></span><span class="line">    <c- p>}</c-></span><span class="line-no" data-line="20"></span><span class="line">  <c- p>]</c-></span><span class="line-no" data-line="21"></span><span class="line"><c- p>}</c-></span></pre>
+    </div>
+   </div>
    <h3 class="heading settled" data-level="5.5" id="data-catalog-info"><span class="secno">5.5. </span><span class="content">Data catalog</span><a class="self-link" href="#data-catalog-info"></a></h3>
-   <p>A <a data-link-type="dfn" href="#data-catalog" id="ref-for-data-catalog①">data catalog</a> provides <a data-link-type="dfn" href="#consumer" id="ref-for-consumer①②">consumers</a> with a complete overview of available <a data-link-type="dfn" href="#dataset-description" id="ref-for-dataset-description①②">dataset descriptions</a>,
+   <p>A <a data-link-type="dfn" href="#data-catalog" id="ref-for-data-catalog①">data catalog</a> provides <a data-link-type="dfn" href="#consumer" id="ref-for-consumer①③">consumers</a> with a complete overview of available <a data-link-type="dfn" href="#dataset-description" id="ref-for-dataset-description①②">dataset descriptions</a>,
 which improves discoverability.</p>
    <blockquote>
     <p>Therefore, publishers <em>SHOULD</em> provide a catalog.</p>
@@ -5484,14 +5469,14 @@ function parseHTML(markup) {
 "use strict";
 {
 let dfnPanelData = {
-"consumer": {"dfnID":"consumer","dfnText":"Consumer","external":false,"refSections":[{"refs":[{"id":"ref-for-consumer"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-consumer\u2460"}],"title":"2. Version 2.0"},{"refs":[{"id":"ref-for-consumer\u2461"}],"title":"5.1.2. Durable identifiers"},{"refs":[{"id":"ref-for-consumer\u2462"}],"title":"5.1.3. Resolvable dataset IRIs"},{"refs":[{"id":"ref-for-consumer\u2463"}],"title":"5.1.4. Information remains available"},{"refs":[{"id":"ref-for-consumer\u2464"}],"title":"5.2. Dataset information"},{"refs":[{"id":"ref-for-consumer\u2465"}],"title":"5.2.3. Creation, publication and modification dates"},{"refs":[{"id":"ref-for-consumer\u2466"}],"title":"5.2.4. Versions"},{"refs":[{"id":"ref-for-consumer\u2467"}],"title":"5.3.1. Organization IRI"},{"refs":[{"id":"ref-for-consumer\u2468"}],"title":"5.3.3. Contact information"},{"refs":[{"id":"ref-for-consumer\u2460\u24ea"}],"title":"5.4. Distributions"},{"refs":[{"id":"ref-for-consumer\u2460\u2460"}],"title":"5.4.1. Creation and modification dates"},{"refs":[{"id":"ref-for-consumer\u2460\u2461"}],"title":"5.5. Data catalog"}],"url":"#consumer"},
+"consumer": {"dfnID":"consumer","dfnText":"Consumer","external":false,"refSections":[{"refs":[{"id":"ref-for-consumer"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-consumer\u2460"}],"title":"2. Version 2.0"},{"refs":[{"id":"ref-for-consumer\u2461"}],"title":"5.1.2. Durable identifiers"},{"refs":[{"id":"ref-for-consumer\u2462"}],"title":"5.1.3. Resolvable dataset IRIs"},{"refs":[{"id":"ref-for-consumer\u2463"}],"title":"5.1.4. Information remains available"},{"refs":[{"id":"ref-for-consumer\u2464"}],"title":"5.2. Dataset information"},{"refs":[{"id":"ref-for-consumer\u2465"}],"title":"5.2.3. Creation, publication and modification dates"},{"refs":[{"id":"ref-for-consumer\u2466"}],"title":"5.2.4. Versions"},{"refs":[{"id":"ref-for-consumer\u2467"}],"title":"5.3.1. Organization IRI"},{"refs":[{"id":"ref-for-consumer\u2468"}],"title":"5.3.3. Contact information"},{"refs":[{"id":"ref-for-consumer\u2460\u24ea"}],"title":"5.4. Distributions"},{"refs":[{"id":"ref-for-consumer\u2460\u2460"}],"title":"5.4.1. Creation and modification dates"},{"refs":[{"id":"ref-for-consumer\u2460\u2461"}],"title":"5.4.2.3. Separate distributions"},{"refs":[{"id":"ref-for-consumer\u2460\u2462"}],"title":"5.5. Data catalog"}],"url":"#consumer"},
 "data-catalog": {"dfnID":"data-catalog","dfnText":"Data catalog","external":false,"refSections":[{"refs":[{"id":"ref-for-data-catalog"}],"title":"2. Version 2.0"},{"refs":[{"id":"ref-for-data-catalog\u2460"}],"title":"5.5. Data catalog"},{"refs":[{"id":"ref-for-data-catalog\u2461"}],"title":"5.5.1. Pagination"}],"url":"#data-catalog"},
 "dataset": {"dfnID":"dataset","dfnText":"Dataset","external":false,"refSections":[{"refs":[{"id":"ref-for-dataset"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-dataset\u2460"}],"title":"2. Version 2.0"},{"refs":[{"id":"ref-for-dataset\u2461"},{"id":"ref-for-dataset\u2462"},{"id":"ref-for-dataset\u2463"},{"id":"ref-for-dataset\u2464"}],"title":"3. Definitions"},{"refs":[{"id":"ref-for-dataset\u2465"}],"title":"4. Conceptual model"},{"refs":[{"id":"ref-for-dataset\u2466"}],"title":"5.1.2. Durable identifiers"},{"refs":[{"id":"ref-for-dataset\u2467"}],"title":"5.1.3. Resolvable dataset IRIs"},{"refs":[{"id":"ref-for-dataset\u2468"}],"title":"5.2. Dataset information"},{"refs":[{"id":"ref-for-dataset\u2460\u24ea"}],"title":"5.2.3. Creation, publication and modification dates"},{"refs":[{"id":"ref-for-dataset\u2460\u2460"},{"id":"ref-for-dataset\u2460\u2461"}],"title":"5.2.4. Versions"},{"refs":[{"id":"ref-for-dataset\u2460\u2462"}],"title":"5.3. Creator/publisher information"}],"url":"#dataset"},
 "dataset-description": {"dfnID":"dataset-description","dfnText":"Dataset description","external":false,"refSections":[{"refs":[{"id":"ref-for-dataset-description"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-dataset-description\u2460"}],"title":"1.3. Code examples"},{"refs":[{"id":"ref-for-dataset-description\u2461"}],"title":"2. Version 2.0"},{"refs":[{"id":"ref-for-dataset-description\u2462"}],"title":"3. Definitions"},{"refs":[{"id":"ref-for-dataset-description\u2463"}],"title":"5.1. Available in RDF"},{"refs":[{"id":"ref-for-dataset-description\u2464"},{"id":"ref-for-dataset-description\u2465"},{"id":"ref-for-dataset-description\u2466"}],"title":"5.1.1. Content-Type"},{"refs":[{"id":"ref-for-dataset-description\u2467"},{"id":"ref-for-dataset-description\u2468"}],"title":"5.1.3. Resolvable dataset IRIs"},{"refs":[{"id":"ref-for-dataset-description\u2460\u24ea"}],"title":"5.2.3. Creation, publication and modification dates"},{"refs":[{"id":"ref-for-dataset-description\u2460\u2460"}],"title":"5.2.4. Versions"},{"refs":[{"id":"ref-for-dataset-description\u2460\u2461"}],"title":"5.5. Data catalog"},{"refs":[{"id":"ref-for-dataset-description\u2460\u2462"}],"title":"5.6.6. Full example"},{"refs":[{"id":"ref-for-dataset-description\u2460\u2463"},{"id":"ref-for-dataset-description\u2460\u2464"}],"title":"6.1. Running the shapes yourself"}],"url":"#dataset-description"},
 "distribution": {"dfnID":"distribution","dfnText":"Distribution","external":false,"refSections":[{"refs":[{"id":"ref-for-distribution"}],"title":"3. Definitions"},{"refs":[{"id":"ref-for-distribution\u2460"}],"title":"4. Conceptual model"},{"refs":[{"id":"ref-for-distribution\u2461"},{"id":"ref-for-distribution\u2462"}],"title":"5.2.3. Creation, publication and modification dates"},{"refs":[{"id":"ref-for-distribution\u2463"}],"title":"5.4. Distributions"},{"refs":[{"id":"ref-for-distribution\u2464"}],"title":"5.4.1. Creation and modification dates"}],"url":"#distribution"},
 "machine-readability": {"dfnID":"machine-readability","dfnText":"Machine-readability","external":false,"refSections":[{"refs":[{"id":"ref-for-machine-readability"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-machine-readability\u2460"}],"title":"5.1. Available in RDF"}],"url":"#machine-readability"},
 "publisher": {"dfnID":"publisher","dfnText":"Publisher","external":false,"refSections":[{"refs":[{"id":"ref-for-publisher"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-publisher\u2460"}],"title":"1.3. Code examples"},{"refs":[{"id":"ref-for-publisher\u2461"},{"id":"ref-for-publisher\u2462"}],"title":"3. Definitions"},{"refs":[{"id":"ref-for-publisher\u2463"}],"title":"4. Conceptual model"},{"refs":[{"id":"ref-for-publisher\u2464"}],"title":"5.1. Available in RDF"},{"refs":[{"id":"ref-for-publisher\u2465"}],"title":"5.2.4. Versions"},{"refs":[{"id":"ref-for-publisher\u2466"}],"title":"5.3. Creator/publisher information"},{"refs":[{"id":"ref-for-publisher\u2467"}],"title":"5.5.1. Pagination"}],"url":"#publisher"},
-"web-api": {"dfnID":"web-api","dfnText":"Web API","external":false,"refSections":[{"refs":[{"id":"ref-for-web-api"},{"id":"ref-for-web-api\u2460"},{"id":"ref-for-web-api\u2461"}],"title":"5.4. Distributions"},{"refs":[{"id":"ref-for-web-api\u2462"}],"title":"5.4.2. Usage information"},{"refs":[{"id":"ref-for-web-api\u2463"},{"id":"ref-for-web-api\u2464"}],"title":"5.6.4. Distribution attributes"}],"url":"#web-api"},
+"web-api": {"dfnID":"web-api","dfnText":"Web API","external":false,"refSections":[{"refs":[{"id":"ref-for-web-api"},{"id":"ref-for-web-api\u2460"},{"id":"ref-for-web-api\u2461"}],"title":"5.4. Distributions"},{"refs":[{"id":"ref-for-web-api\u2462"}],"title":"5.4.2.1. Protocol"},{"refs":[{"id":"ref-for-web-api\u2463"},{"id":"ref-for-web-api\u2464"}],"title":"5.6.4. Distribution attributes"}],"url":"#web-api"},
 };
 
 document.addEventListener("DOMContentLoaded", ()=>{
