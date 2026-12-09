@@ -7,8 +7,7 @@ toc_max_heading_level: 2
 
 :::warning Draft
 
-Three principles are written out in full: [One form per meaning](#one-form), [Links are IRIs](#links-are-iris) and [The publisher resolves ambiguity](#publisher-resolves-ambiguity).
-The others only state the principle and where it was discussed.
+This page is a draft for discussion.
 
 :::
 
@@ -135,6 +134,34 @@ The dataset requirements made `xsd:anyURI` the target for version 2.0 ([dataset-
 **Principle.**
 Identify records, datasets and organisations with persistent, resolvable HTTP IRIs, and refer to other resources by the IRI their issuer publishes.
 
+**In short.**
+To let consumers link to data and merge it over time, we require IRIs over identifier literals and blank nodes, accepting that publishers must mint IRIs and keep them stable.
+
+### Rationale
+
+An IRI identifies a resource everywhere.
+An `identifier` literal means something only inside the source system.
+
+Two IRIs for one thing look like two things.
+So use the IRI the issuer uses in its own RDF: `http://creativecommons.org/licenses/by/4.0/`, not the `https://` address of its web page.
+
+Persistent doesn’t require a PID scheme.
+Beeld & Geluid’s URN:NBN resolves only to an HTML page, so its records keep their IRIs on `data.beeldengeluid.nl` and give the PID as an `identifier` ([schema-profile#27](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/27)).
+
+### Alternatives considered
+
+- *Identify a dataset by its `identifier`.*
+  The Requirements for Datasets dropped it in favour of the IRI ([dataset-register#1206](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1206)).
+- *Identify an organisation by its homepage.*
+  Still allowed, but the weakest option: a homepage moves when the organisation rebuilds its website.
+  The address of the collection software or its supplier is not allowed ([dataset-register#2385](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/2385)).
+
+### Implications
+
+- SCHEMA-AP-NDE: every record has an IRI; from version 2.0, so does a standalone `Person`, `Organization` or `Place`.
+  Schema.org terms use `https://` from version 2.0; Creative Commons and rightsstatements.org URIs use `http://`.
+- Requirements for Datasets: every dataset has an IRI, and every catalog from version 2.0; [Organization IRI](https://docs.nde.nl/requirements-datasets/#organization-iri).
+
 ### Discussed in
 
 [dataset-register#1206](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1206),
@@ -150,6 +177,28 @@ Identify records, datasets and organisations with persistent, resolvable HTTP IR
 **Principle.**
 Give consumers the meaning in the data itself, so they don’t need a reasoner, a lookup or a parser to get it.
 
+**In short.**
+To keep consumers simple, we ask publishers to state what could be derived, over relying on inference or dereferencing, accepting some redundancy.
+
+### Rationale
+
+Consumers query with SPARQL or read JSON; no NDE consumer we know of runs a reasoner.
+A query for `schema:CreativeWork` misses a `schema:Painting` unless the data states both types.
+Schema.org’s JSON-LD context doesn’t even contain the `rdfs:subClassOf` statements needed to infer it ([schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31)).
+
+The same goes for lookups: a term carries its own `name`, so a consumer can display, index and search it without dereferencing its URI ([schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228)).
+
+### Alternatives considered
+
+- *Rely on RDF inference.*
+  The argument: `Painting` is already a subclass of `CreativeWork`, so stating both is redundant ([schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31)).
+  It is, for a consumer that infers.
+  The redundancy costs the publisher one type; inference costs every consumer a reasoner and an ontology.
+
+### Implications
+
+SCHEMA-AP-NDE: `CreativeWork` next to a subclass such as `Painting`, `MediaObject` next to `ImageObject`, `Place` next to `City` (warnings until version 2.0); a `name` on every term; uncertain dates typed `edtf:EDTF`, so consumers know which parser to use.
+
 ### Discussed in
 
 [schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31),
@@ -161,6 +210,30 @@ Give consumers the meaning in the data itself, so they don’t need a reasoner, 
 
 **Principle.**
 Describe your own resources; refer to someone else’s resource without adding statements to it.
+
+**In short.**
+To keep merged data correct, we put a dataset’s label for a term on a node of its own that points to the term with `sameAs`, over stating it on the term’s IRI, accepting an extra node.
+
+### Rationale
+
+Collection systems such as Atlantis override a term’s label: singular instead of plural, or a wording for their website ([schema-profile#60](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/60)).
+Stated on the AAT IRI, those labels collide when records from several datasets are merged, and the term ends up with a Dutch name per dataset.
+On a node of its own, the label belongs to the dataset.
+That node can also point to several equivalent terms, such as the AAT and Wikidata, while the property keeps one value per material.
+
+### Alternatives considered
+
+- *Link to the term’s IRI directly.*
+  The argument: it is simpler, and the shapes can’t tell the difference anyway ([schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223), still open).
+  It works until datasets are merged.
+- *Accept SKOS for the node.*
+  The argument: many thesauri are SKOS, with `skos:prefLabel` and `owl:sameAs` ([schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223)).
+  Every consumer would then have to read both vocabularies.
+
+### Implications
+
+SCHEMA-AP-NDE, [Reference terms](https://docs.nde.nl/schema-profile/#reference-terms): the referencing node is typed with the most specific class, such as `Person` or `DefinedTerm`, and links to the term with `sameAs` ([schema-profile#217](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/217)).
+A node may have its own IRI, for example from an internal thesaurus.
 
 ### Discussed in
 
@@ -219,6 +292,27 @@ A consumer reading data from hundreds of collections can’t make that call for 
 **Principle.**
 Don’t drop data, invent it or make it less precise to fit a shape.
 
+**In short.**
+To keep data true, the specs accept what the publisher knows, such as a term without a URI or an uncertain date, over demanding a complete or exact value, accepting that consumers must handle partial values.
+
+### Rationale
+
+A shape that demands more than the source has makes publishers fill the gap.
+One publisher added a dummy URI to a genre to pass validation ([schema-profile#136](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/136)).
+The profile used to advise reducing an uncertain date to a year, but `1980` for “1980–1985” asserts 1980.
+RKDartists gives Rembrandt’s birth as `1606-07-15/1607`; 7% of its 290,000 birth and death dates are intervals ([schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206)).
+A consumer can see that a value is missing, but not that it is wrong.
+
+### Alternatives considered
+
+- *Require what consumers need, such as a change date.*
+  Aggregators need `sdDatePublished` to harvest changes, but a platform without change dates would fill in today’s date ([schema-profile#147](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/147)).
+  We required it anyway, because collection systems that serve OAI-PMH already keep one.
+
+### Implications
+
+SCHEMA-AP-NDE: `sameAs` on a term only when a URI is known; dates in EDTF when uncertain ([schema-profile#252](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/252)); a measurement’s dimension and unit as labels when the source has no terms ([schema-profile#246](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/246)).
+
 ### Discussed in
 
 [schema-profile#136](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/136),
@@ -231,17 +325,61 @@ Don’t drop data, invent it or make it less precise to fit a shape.
 **Principle.**
 Where one property can’t serve both, give people a text to read and software a strictly structured value.
 
+**In short.**
+To keep structured values usable, we keep them strict and give the source’s wording a place of its own, over loosening them, accepting that some data is given twice.
+
+### Rationale
+
+A numeric `value` lets a consumer sort, filter and convert units.
+Allowing `"ca. 17"` or `"46,5"` there breaks all three.
+The wording still matters to people, so `size` takes a text as found in the source, next to an optional `QuantitativeValue` per dimension ([schema-profile#286](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/286)).
+
+### Alternatives considered
+
+- *Allow text in structured values.*
+  The argument: moving “ca. 17” into a text loses what is known, that it is a width in millimetres ([schema-profile#286](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/286)).
+  Partly accepted: a measurement may now give its dimension and unit as labels ([schema-profile#246](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/246)).
+  The value stays numeric.
+- *Add a free-text date such as `temporal`.*
+  The argument: sources say “circa 1665” or “16e eeuw”, and changing that outside the source is unwanted ([schema-profile#204](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/204), still open).
+  Consumers would face `ca. 1999`, `circa 1999` and `tiende eeuw` for the same idea.
+  It may be used, outside the profile.
+
+### Implications
+
+SCHEMA-AP-NDE: [size](https://docs.nde.nl/schema-profile/#CreativeWork-size) as text plus `QuantitativeValue`; dates as ISO 8601 or EDTF only.
+
 ### Discussed in
 
 [schema-profile#204](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/204),
 [schema-profile#246](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/246),
-[schema-profile#286](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/286),
-[dataset-register#1412](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1412).
+[schema-profile#286](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/286).
 
 ## Reuse established standards {#reuse-standards}
 
 **Principle.**
 Follow Schema.org’s domains and ranges, DCAT-AP-NL and the W3C alignment between them before coining anything, and say so where the specs deviate.
+
+**In short.**
+To make NDE data work outside the network, we reuse existing properties over defining our own, accepting their gaps.
+
+### Rationale
+
+Data in standard vocabularies works in Google Dataset Search and DCAT catalogs without a mapping for NDE.
+The Dataset Register converts every Schema.org description to DCAT-AP-NL, so a property without a DCAT counterpart has nowhere to go: `funder` was dropped for that reason ([dataset-register#1175](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1175)).
+Where the W3C maps one vocabulary to the other, the Register follows, such as `schema:about` to `dcat:theme` ([dataset-register#1858](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1858)).
+Where a format exists, the profile uses it, such as EDTF for uncertain dates ([schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206)).
+
+### Alternatives considered
+
+- *Use `height`, `width` and `depth` for dimensions.*
+  The argument: the source has them as separate fields ([schema-profile#167](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/167)).
+  Schema.org defines them on `VisualArtwork`, not on `CreativeWork`.
+  The profile uses `size`, which Schema.org allows on any `CreativeWork` with a `QuantitativeValue`.
+
+### Implications
+
+The Requirements for Datasets require an IRI for every catalog, where DCAT only recommends one.
 
 ### Discussed in
 
@@ -255,16 +393,55 @@ Follow Schema.org’s domains and ranges, DCAT-AP-NL and the W3C alignment betwe
 **Principle.**
 Require little, so that many can publish; carry the rest in optional properties, open shapes and domain models alongside.
 
+**In short.**
+To let every collection publish, we keep the required set small and the shapes open, over a complete model, accepting that consumers get less from some datasets.
+
+### Rationale
+
+A requirement that a collection can’t meet keeps its data out of the network.
+Shapes are open, so extra properties pass validation.
+Domain models such as Linked Art and BIBFRAME can be combined with the profile, with their classes in `@type` ([schema-profile#290](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/290)).
+
+### Alternatives considered
+
+- *Add the properties publishers might need.*
+  Of 18 candidates in an early list, 8 were added, 6 declined and 4 wait until publishers need them ([schema-profile#3](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/3)).
+  A property must also make datasets converge (the [contribution criteria](https://github.com/netwerk-digitaal-erfgoed/schema-profile/blob/main/CONTRIBUTING.md#4-offers-convergence-value)).
+
+### Implications
+
+SCHEMA-AP-NDE: a few required properties per class; [Combined](https://docs.nde.nl/schema-profile/#combined) for domain models.
+Requirements for Datasets: keywords were dropped from the requirements.
+
 ### Discussed in
 
 [schema-profile#3](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/3),
 [schema-profile#171](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/171),
-[schema-profile#290](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/290).
+[schema-profile#290](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/290),
+[dataset-register#1412](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1412).
 
 ## Validation explains itself {#validation}
 
 **Principle.**
 Every validation result says what is wrong and what to do, in Dutch and English, and the shapes run in any SHACL processor.
+
+**In short.**
+To let publishers fix their data without help, we write a message for every constraint and report every result at the top level, over compact shapes, accepting more and smaller shapes.
+
+### Rationale
+
+Publishers read the results in the Dataset Register and LDMax’s dashboard, not next to the spec.
+40% of the profile’s property shapes had no message of their own ([schema-profile#277](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/277)).
+A shape that checks several things reports one failure for all of them; a shape per check says which one failed ([dataset-register#1656](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1656)).
+
+### Alternatives considered
+
+- *Nest shapes and report the cause in `sh:detail`.*
+  Not every processor fills it in: Apache Jena 5.6 and 6.0 don’t, so Jena users saw “must have a valid publisher” without the reason ([dataset-register#1830](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1830)).
+
+### Implications
+
+Both specs: one property shape per failure mode; no results hidden in `sh:detail`.
 
 ### Discussed in
 
