@@ -93,7 +93,7 @@ An application of [One form per meaning](#one-form): RDF allows both, so consume
 IRIs are what established vocabularies use for links: DCAT, Dublin Core, FOAF, SKOS, VoID, BIBFRAME, IIIF, Linked Art and Wikidata.
 Two of them enforce it: Europeana’s ingestion schema requires `rdf:resource` on `edm:isShownBy` and `edm:object`, and the DCAT-AP shapes require an IRI on `dcat:downloadURL`.
 Schema.org treats these values as links too: in Microdata and RDFa, `<img itemprop="thumbnailUrl" src="…">` produces an IRI.
-Its JSON-LD context declared `contentUrl` and `license` as `"@type": "@id"` until release 30.1 dropped all type coercions; NDE’s contexts keep them.
+NDE’s JSON-LD contexts declare `contentUrl` and `license` as `"@type": "@id"`, so a URL written as a JSON string is read as an IRI.
 
 An IRI is also a node in the graph: other data can link to it and say things about it.
 A license shows why that matters.
@@ -110,10 +110,6 @@ A literal can’t be the subject of a statement, so a link given as a literal is
 - *Treat a license as a URL rather than an IRI.*
   The argument: a Creative Commons license is a URL, usually given as an `xsd:anyURI` literal, rather than an IRI in the RDF sense ([dataset-register#1867](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1867)).
   A license IRI identifies the license itself, not a web page about it, and both DCAT and DCAT-AP require an IRI for it.
-
-Both specs went the other way for a while and came back.
-The profile typed media URLs as `xsd:anyURI` ([schema-profile#69](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/69)) before returning to IRIs.
-The dataset requirements made `xsd:anyURI` the target for version 2.0 ([dataset-register#1713](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1713)) before [dataset-register#1854](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1854) reverted it.
 
 ### Implications
 
@@ -151,7 +147,7 @@ Beeld & Geluid’s URN:NBN resolves only to an HTML page, so its records keep th
 ### Alternatives considered
 
 - *Identify a dataset by its `identifier`.*
-  The Requirements for Datasets dropped it in favour of the IRI ([dataset-register#1206](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1206)).
+  The IRI already identifies the dataset, more reliably than a literal; the Requirements for Datasets don’t require an `identifier` ([dataset-register#1206](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1206)).
 - *Identify an organisation by its homepage.*
   Still allowed, but the weakest option: a homepage moves when the organisation rebuilds its website.
   The address of the collection software or its supplier is not allowed ([dataset-register#2385](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/2385)).
@@ -300,7 +296,7 @@ To keep data true, the specs accept what the publisher knows, such as a term wit
 
 A shape that demands more than the source has makes publishers fill the gap.
 One publisher added a dummy URI to a genre to pass validation ([schema-profile#136](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/136)).
-The profile used to advise reducing an uncertain date to a year, but `1980` for “1980–1985” asserts 1980.
+Reducing an uncertain date to a year changes its meaning: `1980` for “1980–1985” asserts 1980.
 RKDartists gives Rembrandt’s birth as `1606-07-15/1607`; 7% of its 290,000 birth and death dates are intervals ([schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206)).
 A consumer can see that a value is missing, but not that it is wrong.
 
@@ -367,7 +363,7 @@ To make NDE data work outside the network, we reuse existing properties over def
 ### Rationale
 
 Data in standard vocabularies works in Google Dataset Search and DCAT catalogs without a mapping for NDE.
-The Dataset Register converts every Schema.org description to DCAT-AP-NL, so a property without a DCAT counterpart has nowhere to go: `funder` was dropped for that reason ([dataset-register#1175](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1175)).
+The Dataset Register converts every Schema.org description to DCAT-AP-NL, so a property without a DCAT counterpart has nowhere to go: that is why the requirements have no `funder` ([dataset-register#1175](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1175)).
 Where the W3C maps one vocabulary to the other, the Register follows, such as `schema:about` to `dcat:theme` ([dataset-register#1858](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1858)).
 Where a format exists, the profile uses it, such as EDTF for uncertain dates ([schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206)).
 
@@ -406,13 +402,12 @@ Domain models such as Linked Art and BIBFRAME can be combined with the profile, 
 ### Alternatives considered
 
 - *Add the properties publishers might need.*
-  Of 18 candidates in an early list, 8 were added, 6 declined and 4 wait until publishers need them ([schema-profile#3](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/3)).
-  A property must also make datasets converge (the [contribution criteria](https://github.com/netwerk-digitaal-erfgoed/schema-profile/blob/main/CONTRIBUTING.md#4-offers-convergence-value)).
+  A property is added when publishers need it ([schema-profile#3](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/3)) and when it makes datasets converge (the [contribution criteria](https://github.com/netwerk-digitaal-erfgoed/schema-profile/blob/main/CONTRIBUTING.md#4-offers-convergence-value)).
 
 ### Implications
 
 SCHEMA-AP-NDE: a few required properties per class; [Combined](https://docs.nde.nl/schema-profile/#combined) for domain models.
-Requirements for Datasets: keywords were dropped from the requirements.
+Requirements for Datasets: no keywords.
 
 ### Discussed in
 
