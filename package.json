@@ -25,6 +25,7 @@
     "@mdx-js/react": "^3.1.1",
     "@whitespace-se/docusaurus-plugin-matomo": "^1.1.0",
     "clsx": "^2.0.0",
+    "docusaurus-theme-search-typesense": "^0.27.0",
     "graphiql": "^6.0.1",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.3.1",
