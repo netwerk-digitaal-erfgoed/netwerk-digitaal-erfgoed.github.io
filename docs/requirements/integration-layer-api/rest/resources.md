@@ -174,7 +174,7 @@ The words `collections`, `facets`, `queryables`, `suggestions` and `search` are 
 
 A presentation layer does not have to build these paths. It finds the facet collections, the suggestion collections and the Queryables resource of a collection in the `facets`, `suggestions` and `queryables` properties, which hold the full URI of each resource. The fixed paths tell an integration layer where to put them, and give a presentation layer a URI it can link to.
 
-An integration layer chooses the path identifiers. A path identifier _MAY_ be a readable slug, such as `persons`, an opaque identifier, such as `1111`, or any other identifier that meets the [resource identifier requirements](#resource-identifiers).
+An integration layer chooses the path identifiers. See [Path identifiers](#path-identifiers) for the requirements.
 
 An integration layer _MAY_ expose the same collection at more than one path.
 
@@ -513,14 +513,14 @@ Is it necessary to expose the `capabilities` for facets and suggestions? A prese
 
 :::
 
-## Resource identifiers
+## Path identifiers
 
-A resource is identified by a URI. The requirements below apply to those URIs. They follow the [REST API Design Rules](https://logius-standaarden.github.io/API-Design-Rules/#resources), which are the source and give the wider context.
+A path identifier is the part of a URI that distinguishes one resource from another. In `https://example.org/v1/entities/1234`, the path identifier of the entity is `1234`; in `https://example.org/v1/collections/objects`, the path identifier of the collection is `objects`. An integration layer chooses these path identifiers.
 
-1. A resource _MUST_ be named with a noun, not a verb: a resource is a thing, not an action. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/search-works-of-art`.
-1. A collection resource _MUST_ be named with a plural noun. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/work-of-art`.
-1. A URI _MUST NOT_ end with a trailing slash. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/works-of-art/`.
-1. A path segment _MUST_ contain only lowercase letters, digits and hyphens. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/Works-of-Art` or `https://example.org/v1/collections/works_of_art`.
-1. A query parameter key _MUST_ use camel case. For example: `https://example.org/v1/collections/works-of-art?orderBy=value`, not `https://example.org/v1/collections/works-of-art?order-by=value`.
+The following requirements apply to a path identifier and the URI that contains it:
+
+1. A path identifier _MUST_ form one path segment. It _MUST NOT_ be empty, and it _MUST NOT_ be `.` or `..`.
+1. A path identifier _MUST_ percent-encode characters that are not allowed in a path segment or that would otherwise change the structure of the URI, such as a space, `/`, `?` or `#`.
+1. A path identifier _MAY_ be a readable name, such as `objects` or `persons`, or an opaque identifier, such as a number (`1234`), a UUID (`01a259fd-acf5-767b-800e-2555f325e3a6`), a Nano ID (`d8fe02e4`) or a percent-encoded source identifier (`https%3A%2F%2Fid.rijksmuseum.nl%2F200107928`).
 
 Regardless of these requirements, a URI _MUST_ still be treated as an opaque string by a presentation layer. A presentation layer _MUST NOT_ rely on the pattern of a URI. The patterns help developers understand the API, not software to interact with it.
