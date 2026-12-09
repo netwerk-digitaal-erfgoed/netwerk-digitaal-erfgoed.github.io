@@ -517,10 +517,12 @@ Is it necessary to expose the `capabilities` for facets and suggestions? A prese
 
 A path identifier is the part of a URI that distinguishes one resource from another. In `https://example.org/v1/entities/1234`, the path identifier of the entity is `1234`; in `https://example.org/v1/collections/objects`, the path identifier of the collection is `objects`. An integration layer chooses these path identifiers.
 
-The following requirements apply to a path identifier and the URI that contains it:
+The following requirements apply to a path identifier:
 
 1. A path identifier _MUST_ form one path segment. It _MUST NOT_ be empty, and it _MUST NOT_ be `.` or `..`.
 1. A path identifier _MUST_ percent-encode characters that are not allowed in a path segment or that would otherwise change the structure of the URI, such as a space, `/`, `?` or `#`.
 1. A path identifier _MAY_ be a readable name, such as `objects` or `persons`, or an opaque identifier, such as a number (`1234`), a UUID (`01a259fd-acf5-767b-800e-2555f325e3a6`), a Nano ID (`d8fe02e4`) or a percent-encoded source identifier (`https%3A%2F%2Fid.rijksmuseum.nl%2F200107928`).
+1. A path identifier _MUST_ be unique among the resources that share the same parent path. For example, two collections under `/v1/collections` cannot both use `objects`, but a collection and an entity can both use `objects`.
+1. A path identifier _MUST_ stay the same for as long as the resource exists, including when the version of the API changes. For example, `/v1/collections/objects` becomes `/v2/collections/objects`, not `/v2/collections/artworks`.
 
 Regardless of these requirements, a URI _MUST_ still be treated as an opaque string by a presentation layer. A presentation layer _MUST NOT_ rely on the pattern of a URI. The patterns help developers understand the API, not software to interact with it.
