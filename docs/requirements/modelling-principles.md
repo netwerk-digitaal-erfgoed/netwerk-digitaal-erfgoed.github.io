@@ -420,7 +420,7 @@ Requirements for Datasets: no keywords.
 ## SHACL results explain themselves {#validation}
 
 **Principle.**
-Every result of the SHACL shapes says what is wrong and what to do, in Dutch and English, and the shapes run in any SHACL processor.
+Every SHACL validation result says what is wrong and what to do, in Dutch and English, and the shapes run in any SHACL processor.
 
 **In short.**
 To let publishers fix their data without help, we write an `sh:message` for every constraint and report every result at the top level, over compact shapes, accepting more and smaller shapes.
