@@ -11,7 +11,7 @@ A simple search lets a user find items in a collection with a keyword query and 
 
 A simple search is optional. An integration layer _MAY_ implement it, depending on its requirements. An integration layer that needs filters, such as date ranges, geolocation or facet values, can implement an [advanced search](advanced-search.md) instead.
 
-A collection that supports a simple search advertises the `https://docs.nde.nl/integration-layer-api/rest/simple-search` capability.
+A collection that supports a simple search advertises the `https://docs.nde.nl/integration-layer-api/rest/v1/simple-search` capability.
 
 ## Endpoint: Simple search
 
@@ -94,10 +94,10 @@ An example of the response of the integration layer:
     "name": "Collections"
   },
   "capabilities": [
-    "https://docs.nde.nl/integration-layer-api/rest/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v1/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/v1/suggestions"
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"

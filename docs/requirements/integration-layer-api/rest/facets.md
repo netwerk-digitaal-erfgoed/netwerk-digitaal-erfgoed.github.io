@@ -820,7 +820,7 @@ The response indicates that this page contains facet items (`items`), is related
 
 Retrieving facets takes several requests. A presentation layer first discovers which facet collections the context collection offers, then retrieves each facet collection that it wants to show.
 
-1. **Check the capability.** The context collection advertises the `https://docs.nde.nl/integration-layer-api/rest/facets` capability.
+1. **Check the capability.** The context collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v1/facets` capability.
 2. **Retrieve the facet collections.** A presentation layer requests the context collection's list of [facet collections](#endpoint-retrieve-the-facet-collections-of-a-collection). The [`facets` property](resources.md#collection) of the context collection points to this list.
 3. **Retrieve the facet collections to show.** A presentation layer requests each facet collection that it wants to display from its own endpoint, such as `creators` and `centuries`. It passes the search identifier in `context` if the facets must cover a search, and it can set `size` and `orderBy` per request. The requests are independent — the presentation layer can send them in parallel.
 4. **Retrieve further facet items (optional).** If a facet collection is divided into pages, its response includes the first page in `first`. A presentation layer follows a page URI such as `first.next.id`, or expands the [`pageUriTemplate`](resources.md#collection), to retrieve more facet items.
