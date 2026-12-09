@@ -149,6 +149,9 @@ export default async function createConfig(): Promise<Config> {
         apiKey: process.env.TYPESENSE_SEARCH_API_KEY ?? 'bdf9532fba18ec11022d4a592d4a3205',
       },
       contextualSearch: true,
+      // The theme groups hits by URL, three per group. Paragraphs under the same
+      // heading share a URL, so show one hit per page section instead.
+      typesenseSearchParameters: {group_limit: 1},
     },
     // Social card shown in link previews (Open Graph / Twitter); NDE brand graphic, 1200×675
     image: 'img/social-card.jpg',
