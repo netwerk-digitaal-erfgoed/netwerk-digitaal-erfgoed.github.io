@@ -227,11 +227,9 @@ That node can also point to several equivalent terms, such as the AAT and Wikida
 ### Alternatives considered
 
 - *Link to the term’s IRI directly.*
-  The argument: it is simpler, and the shapes can’t tell the difference anyway ([schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223), still open).
-  It works until datasets are merged.
-- *Accept SKOS for the node.*
-  The argument: many thesauri are SKOS, with `skos:prefLabel` and `owl:sameAs` ([schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223)).
-  Every consumer would then have to read both vocabularies.
+  The argument: it is simpler, and the shapes already accept it, because they can’t tell a vocabulary’s IRI from a local one ([schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223), still open).
+  But the dataset’s label then becomes a statement about the AAT term.
+  Merge two datasets and the term has both labels, with no way to tell which dataset gave which.
 
 ### Implications
 
