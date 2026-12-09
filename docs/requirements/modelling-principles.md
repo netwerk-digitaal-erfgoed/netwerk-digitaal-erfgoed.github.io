@@ -63,6 +63,9 @@ An application profile narrows them down, so that data from different publishers
   The choices stay within linked data: the data keeps its IRIs and its vocabulary.
   What goes is the variation between publishers.
   The Dataset Register is one of the consumers that benefits, not the reason for the choices.
+- *Accept another vocabulary for the same thing, such as SKOS for terms.*
+  The argument: many thesauri are SKOS, so a term could use `skos:prefLabel` and `owl:sameAs` instead of `name` and `sameAs` ([schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223)).
+  Every consumer would then have to read both vocabularies.
 
 ### Implications
 
@@ -75,6 +78,7 @@ New properties are judged on the same ground: the profile’s [contribution crit
 [schema-profile#26](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/26),
 [schema-profile#55](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/55),
 [schema-profile#171](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/171),
+[schema-profile#223](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/223),
 [ldmax-feedback#14](https://github.com/mightymax/ldmax-feedback/issues/14),
 [ldmax-feedback#17](https://github.com/mightymax/ldmax-feedback/issues/17).
 
