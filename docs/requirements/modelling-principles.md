@@ -413,24 +413,24 @@ Requirements for Datasets: no keywords.
 [schema-profile#290](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/290),
 [dataset-register#1412](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1412).
 
-## Validation explains itself {#validation}
+## SHACL results explain themselves {#validation}
 
 **Principle.**
-Every validation result says what is wrong and what to do, in Dutch and English, and the shapes run in any SHACL processor.
+Every result of the SHACL shapes says what is wrong and what to do, in Dutch and English, and the shapes run in any SHACL processor.
 
 **In short.**
-To let publishers fix their data without help, we write a message for every constraint and report every result at the top level, over compact shapes, accepting more and smaller shapes.
+To let publishers fix their data without help, we write an `sh:message` for every constraint and report every result at the top level, over compact shapes, accepting more and smaller shapes.
 
 ### Rationale
 
-Publishers read the results in the Dataset Register and LDMax’s dashboard, not next to the spec.
-40% of the profile’s property shapes had no message of their own ([schema-profile#277](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/277)).
+Both specs publish SHACL shapes, and publishers read their results in the Dataset Register and LDMax’s dashboard, not next to the spec.
+A result without its own `sh:message` shows only the processor’s generic text ([schema-profile#277](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/277)).
 A shape that checks several things reports one failure for all of them; a shape per check says which one failed ([dataset-register#1656](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/1656)).
 
 ### Alternatives considered
 
 - *Nest shapes and report the cause in `sh:detail`.*
-  Not every processor fills it in: Apache Jena 5.6 and 6.0 don’t, so Jena users saw “must have a valid publisher” without the reason ([dataset-register#1830](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1830)).
+  Not every processor fills it in: Apache Jena 5.6 and 6.0 don’t, so a Jena user would see “must have a valid publisher” without the reason ([dataset-register#1830](https://github.com/netwerk-digitaal-erfgoed/dataset-register/pull/1830)).
 
 ### Implications
 
