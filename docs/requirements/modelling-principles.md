@@ -284,7 +284,7 @@ A consumer reading data from hundreds of collections can’t make that call for 
 [schema-profile#291](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/291),
 [ldmax-feedback#17](https://github.com/mightymax/ldmax-feedback/issues/17).
 
-## Say what you know, at the precision you know it {#precision}
+## Say what you know {#say-what-you-know}
 
 **Principle.**
 Don’t drop data, invent it or make it less precise to fit a shape.
