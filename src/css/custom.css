@@ -245,3 +245,9 @@ article a[aria-label^="Read more"]::after {
   -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 28'><path d='M36.18 1.18l-1.99 1.99 9.5 9.5h-42.85v2.82h42.84l-9.5 9.5 1.99 2 12.91-12.91-12.9-12.9z'/></svg>");
   mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 28'><path d='M36.18 1.18l-1.99 1.99 9.5 9.5h-42.85v2.82h42.84l-9.5 9.5 1.99 2 12.91-12.91-12.9-12.9z'/></svg>");
 }
+
+/* Hide the “Search by Typesense” logo in the search modal and on the search page. */
+.DocSearch-Logo,
+[class*="searchLogoColumn"] {
+  display: none;
+}
