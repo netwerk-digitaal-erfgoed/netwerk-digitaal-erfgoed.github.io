@@ -194,6 +194,9 @@ The same goes for lookups: a term carries its own `name`, so a consumer can disp
   The argument: `Painting` is already a subclass of `CreativeWork`, so stating both is redundant ([schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31)).
   It is, for a consumer that infers.
   The redundancy costs the publisher one type; inference costs every consumer a reasoner and an ontology.
+- *Rely on dereferencing.*
+  The argument: a term’s URI must resolve anyway, so consumers can get its label from there ([schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228)).
+  That costs every consumer a request per term, and the label is gone when the vocabulary’s server is down.
 
 ### Implications
 
