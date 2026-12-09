@@ -466,9 +466,9 @@ This response has the same properties as the previous one, with three difference
 
 ## Languages
 
-Language support is API-wide. The integration layer decides which languages it supports. Every resource is available in every supported language: the set is the same for all resources, and the integration layer _MUST NOT_ make a resource available in only some of them. This is because a resource is determined by its identity, not by the language of its literals. For example, an entity with a given `id` is the same entity whether its name is in Dutch or English. Changing the response language changes how that entity is represented, not whether it exists. A user who browses entities in Dutch should not miss an entity whose literals are in English.
+The integration layer decides which languages it supports. Every resource is available in every supported language: the set is the same for all resources, and the integration layer _MUST NOT_ make a resource available in only some of them. This is because a resource is determined by its identity, not by the language of its literals. For example, an entity with a given `id` is the same entity whether its name is in Dutch or English. Changing the response language changes how that entity is represented, not whether it exists. A user who browses entities in Dutch should not miss an entity whose literals are in English.
 
-A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string, not an object such as `{"nl": "...", "en": "..."}`.
+A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string such as 'The Night Watch', not an object such as `{"nl": "De Nachtwacht", "en": "The Night Watch"}`.
 
 The integration layer is responsible for representing a resource in each supported language. When it ingests data, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve the language-independent properties, omit the untranslated property, or use a value from another language. If the data model requires a name, the integration layer _MUST_ supply one. It _MUST NOT_ make the resource unavailable in a supported language.
 
@@ -480,7 +480,7 @@ The integration layer _MUST_ publish the supported languages at the API root in 
 }
 ```
 
-This indicates that the API's resources are available in Dutch and English.
+This indicates that every resource is available in Dutch and English.
 
 ### Items
 
@@ -494,18 +494,12 @@ A collection can do more than return a list of items. It can support a simple se
 
 This specification defines the following capabilities:
 
-| Capability URI                                                   | Description                                                                                |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `https://docs.nde.nl/integration-layer-api/rest/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
-| `https://docs.nde.nl/integration-layer-api/rest/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
-| `https://docs.nde.nl/integration-layer-api/rest/facets`          | The collection supports [facets](facets.md).                                               |
-| `https://docs.nde.nl/integration-layer-api/rest/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
-
-:::note To be discussed
-
-What are sound capability URIs? Persistent, versioned?
-
-:::
+| Capability URI                                                      | Description                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/facets`          | The collection supports [facets](facets.md).                                               |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
 Capabilities are a property of a single collection. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
 
