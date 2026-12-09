@@ -1490,7 +1490,7 @@ Possible extra rowspan handling
 </style>
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://docs.nde.nl/requirements-datasets/" rel="canonical">
-  <meta content="4e32a95f96b92ded8d9d5c7247fc41c11347bea2" name="revision">
+  <meta content="157bf472746a986a3679b013fb9256f667bb8a9a" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>
 /* NDE house style for Bikeshed specifications, from netwerk-digitaal-erfgoed/workflows.
@@ -2722,7 +2722,9 @@ Use the tabs above an example to switch between them; all examples and attribute
 Until that date, the <a href="https://datasetregister.netwerkdigitaalerfgoed.nl/?lang=en">NDE Dataset Register</a>
 accepts <a data-link-type="dfn" href="#dataset-description" id="ref-for-dataset-description②">dataset descriptions</a> that break a version 2.0 rule and reports each broken rule as a warning.
 From that date, it rejects new and updated dataset descriptions that break one.
-A dataset without a creator (<code>schema:creator</code> or <code>dct:creator</code>), for example, is registered with a warning before that date and refused from it.</p>
+A dataset without a creator (<code>schema:creator</code> or <code>dct:creator</code>), for example, is registered with a warning before that date and refused from it.
+A dataset description is valid when its validation results contain no violations, even though a SHACL report with only warnings says <code>sh:conforms false</code>.
+See <a href="https://docs.nde.nl/requirements/how-requirements-change">How requirements change</a>.</p>
    <p>A dataset that is already registered is not removed on that date.
 If its description breaks a version 2.0 rule, the Register marks it as invalid the next time it reads the description.</p>
    <p>The changes follow DCAT-AP-NL 3.0, the format into which the Register converts every dataset description.
