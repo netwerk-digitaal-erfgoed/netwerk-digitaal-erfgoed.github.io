@@ -300,15 +300,12 @@ Reducing an uncertain date to a year changes its meaning: `1980` for “1980–1
 RKDartists gives Rembrandt’s birth as `1606-07-15/1607`; 7% of its 290,000 birth and death dates are intervals ([schema-profile#206](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/206)).
 A consumer can see that a value is missing, but not that it is wrong.
 
-### Alternatives considered
-
-- *Require what consumers need, such as a change date.*
-  Aggregators need `sdDatePublished` to harvest changes, but a platform without change dates would fill in today’s date ([schema-profile#147](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/147)).
-  We required it anyway, because collection systems that serve OAI-PMH already keep one.
-
 ### Implications
 
 SCHEMA-AP-NDE: `sameAs` on a term only when a URI is known; dates in EDTF when uncertain ([schema-profile#252](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/252)); a measurement’s dimension and unit as labels when the source has no terms ([schema-profile#246](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/246)).
+
+One exception: `sdDatePublished` is required, although a platform without change dates may fill in today’s date.
+Aggregators need it to harvest changes, and collection systems that serve OAI-PMH already keep one ([schema-profile#147](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/147)).
 
 ### Discussed in
 
