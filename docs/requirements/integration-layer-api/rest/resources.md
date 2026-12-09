@@ -174,7 +174,7 @@ The words `collections`, `facets`, `queryables`, `suggestions` and `search` are 
 
 A presentation layer does not have to build these paths. It finds the facet collections, the suggestion collections and the Queryables resource of a collection in the `facets`, `suggestions` and `queryables` properties, which hold the full URI of each resource. The fixed paths tell an integration layer where to put them, and give a presentation layer a URI it can link to.
 
-An integration layer chooses the path identifiers. A path identifier _MAY_ be a readable slug, such as `persons`, an opaque identifier, such as `1111`, or any other identifier that meets the [resource identifier requirements](#resource-identifiers).
+An integration layer chooses the path identifiers. See [Path identifiers](#path-identifiers) for the requirements.
 
 An integration layer _MAY_ expose the same collection at more than one path.
 
@@ -466,11 +466,11 @@ This response has the same properties as the previous one, with three difference
 
 ## Languages
 
-Language support is API-wide. The integration layer decides which languages it supports. Every resource is available in every supported language: the set is the same for all resources, and the integration layer _MUST NOT_ make a resource available in only some of them. This is because a resource is determined by its identity, not by the language of its literals. For example, an entity with a given `id` is the same entity whether its name is in Dutch or English. Changing the response language changes how that entity is represented, not whether it exists. A user who browses entities in Dutch should not miss an entity whose literals are in English.
+The integration layer decides which languages it supports, depending on the presentation layers it serves. Every resource is available in every supported language: the set is the same for all resources, and the integration layer _MUST NOT_ make a resource available in only some of them. This is because a resource is determined by its identity, not by the language of its literals. For example, an entity with a given `id` is the same entity whether its name is in Dutch or English. Changing the response language changes how that entity is represented, not whether it exists. A user who browses entities in Dutch should not miss an entity whose literals are in English (although the integration layer may decide not to show the English literals).
 
-A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string, not an object such as `{"nl": "...", "en": "..."}`.
+A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string such as 'The Night Watch', not an object such as `{"nl": "De Nachtwacht", "en": "The Night Watch"}`.
 
-The integration layer is responsible for representing a resource in each supported language. When it ingests data, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve the language-independent properties, omit the untranslated property, or use a value from another language. If the data model requires a name, the integration layer _MUST_ supply one. It _MUST NOT_ make the resource unavailable in a supported language.
+The integration layer is responsible for representing a resource in each supported language. When it ingests data, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve only the language-independent properties, omit the untranslated property, or use a value from another language. It _MUST NOT_ make the resource unavailable in a supported language.
 
 The integration layer _MUST_ publish the supported languages at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
 
@@ -480,11 +480,11 @@ The integration layer _MUST_ publish the supported languages at the API root in 
 }
 ```
 
-This indicates that the API's resources are available in Dutch and English.
+This indicates that every resource is available in Dutch and English.
 
 ### Items
 
-Without a search or filter in the request, a collection or page response contains the same resources in every language. The integration layer _MUST NOT_ omit a resource from `items` because one of its properties has no value in the response language. The integration layer _MUST_ ensure that `totalItems` and `estimatedTotalItems` count the same resources in every language, and that the number of pages, `first` and `last` describe the same set.
+A collection or page response without a search or filter contains the same resources in every language. The integration layer _MUST NOT_ omit a resource from `items` because one of its properties has no value in the response language. The integration layer _MUST_ ensure that `totalItems` and `estimatedTotalItems` count the same resources in every language, and that the number of pages, `first` and `last` describe the same set.
 
 When a request searches or filters a collection, the response contains only the matching items. Text matching _MAY_ be language-dependent: a query may match a name in one language and not in another. The integration layer decides how it matches text, which means it may match in the response language, in another language, or in all supported languages. The same search or filter can therefore return different items and a different `totalItems` per language. The language used for matching does not change the response language: the integration layer may match a resource by its English name and return its Dutch representation, or the other way around.
 
@@ -494,18 +494,12 @@ A collection can do more than return a list of items. It can support a simple se
 
 This specification defines the following capabilities:
 
-| Capability URI                                                   | Description                                                                                |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `https://docs.nde.nl/integration-layer-api/rest/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
-| `https://docs.nde.nl/integration-layer-api/rest/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
-| `https://docs.nde.nl/integration-layer-api/rest/facets`          | The collection supports [facets](facets.md).                                               |
-| `https://docs.nde.nl/integration-layer-api/rest/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
-
-:::note To be discussed
-
-What are sound capability URIs? Persistent, versioned?
-
-:::
+| Capability URI                                                      | Description                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/facets`          | The collection supports [facets](facets.md).                                               |
+| `https://docs.nde.nl/integration-layer-api/rest/v1/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
 Capabilities are a property of a single collection. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
 
@@ -519,14 +513,16 @@ Is it necessary to expose the `capabilities` for facets and suggestions? A prese
 
 :::
 
-## Resource identifiers
+## Path identifiers
 
-A resource is identified by a URI. The requirements below apply to those URIs. They follow the [REST API Design Rules](https://logius-standaarden.github.io/API-Design-Rules/#resources), which are the source and give the wider context.
+A path identifier is the part of a URI that distinguishes one resource from another. In `https://example.org/v1/entities/1234`, the path identifier of the entity is `1234`; in `https://example.org/v1/collections/objects`, the path identifier of the collection is `objects`. An integration layer chooses these path identifiers.
 
-1. A resource _MUST_ be named with a noun, not a verb: a resource is a thing, not an action. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/search-works-of-art`.
-1. A collection resource _MUST_ be named with a plural noun. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/work-of-art`.
-1. A URI _MUST NOT_ end with a trailing slash. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/works-of-art/`.
-1. A path segment _MUST_ contain only lowercase letters, digits and hyphens. For example: `https://example.org/v1/collections/works-of-art`, not `https://example.org/v1/collections/Works-of-Art` or `https://example.org/v1/collections/works_of_art`.
-1. A query parameter key _MUST_ use camel case. For example: `https://example.org/v1/collections/works-of-art?orderBy=value`, not `https://example.org/v1/collections/works-of-art?order-by=value`.
+The following requirements apply to a path identifier:
+
+1. A path identifier _MUST_ form one path segment. It _MUST NOT_ be empty, and it _MUST NOT_ be `.` or `..`.
+1. A path identifier _MUST_ percent-encode characters that are not allowed in a path segment or that would otherwise change the structure of the URI, such as a space, `/`, `?` or `#`.
+1. A path identifier _MAY_ be a readable name, such as `objects` or `persons`, or an opaque identifier, such as a number (`1234`), a UUID (`01a259fd-acf5-767b-800e-2555f325e3a6`), a Nano ID (`d8fe02e4`) or a percent-encoded source identifier (`https%3A%2F%2Fid.rijksmuseum.nl%2F200107928`).
+1. A path identifier _MUST_ be unique among the resources that share the same parent path. For example, two collections under `/v1/collections` cannot both use `objects`, but a collection and an entity can both use `objects`.
+1. A path identifier _MUST_ stay the same for as long as the resource exists, including when the version of the API changes. For example, `/v1/collections/objects` becomes `/v2/collections/objects`, not `/v2/collections/artworks`.
 
 Regardless of these requirements, a URI _MUST_ still be treated as an opaque string by a presentation layer. A presentation layer _MUST NOT_ rely on the pattern of a URI. The patterns help developers understand the API, not software to interact with it.

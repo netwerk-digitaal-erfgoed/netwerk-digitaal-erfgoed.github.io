@@ -408,7 +408,7 @@ Access-Control-Allow-Origin: *
 When an error occurs, the integration layer _MUST_ return an error response that meets the following requirements:
 
 1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
-1. The integration layer _MAY_ return error information in a fixed language, such as English; error information is not subject to [language negotiation](#languages). It _MUST_ set the `Content-Language` header to the language of the error information. That language does not have to match the `Accept-Language` header.
+1. The integration layer _MAY_ return error information in a fixed language, such as English; this information is not subject to [language negotiation](#languages). It _MUST_ set the `Content-Language` header to the language of the information. That language does not have to match the `Accept-Language` header.
 1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
 
 | Name     | Data type | Cardinality | Description                                                                                                                                                                                                             |
@@ -428,7 +428,7 @@ Content-Type: application/problem+json
 Content-Language: en
 ```
 
-Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error document. That language may be a fixed language such as English, and it does not have to match the `Accept-Language` header.
+Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error document.
 
 An example of the response body of the integration layer:
 

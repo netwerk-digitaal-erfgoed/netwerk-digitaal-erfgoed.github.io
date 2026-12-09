@@ -11,7 +11,7 @@ An advanced search lets a user narrow down the items of a collection with filter
 
 An advanced search is optional. An integration layer _MAY_ implement it, depending on its requirements. A keyword search without filters is available as a [simple search](simple-search.md).
 
-A collection that supports an advanced search advertises the `https://docs.nde.nl/integration-layer-api/rest/advanced-search` capability. It also exposes a [Queryables resource](#queryables), which lists the properties that a filter may use.
+A collection that supports an advanced search advertises the `https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search` capability. It also exposes a [Queryables resource](#queryables), which lists the properties that a filter may use.
 
 ## Search object
 
@@ -51,7 +51,7 @@ An example of a search object:
 
 The example searches the collection for items that match the keyword query `rembrandt`, returns 20 items per page, and sorts them by relevance, descending.
 
-If the search object is invalid, or contains a filter with an operator or property that the API does not support, the integration layer _MUST_ respond with a `400` status code.
+If the search object is invalid, the integration layer _MUST_ respond with a `400` status code. See [Filter expressions](#filter-expressions) for the validation of a filter.
 
 :::note To be discussed
 
@@ -81,7 +81,7 @@ This specification describes the following filter types:
 
 All filter types use the same CQL2 syntax. They differ only in the operators that apply and in the type of the operands that those operators expect.
 
-A presentation layer _MUST_ only use operators that the API's [conformance declaration](#conformance) covers and properties that the collection's [Queryables resource](#queryables) declares. If it uses another operator or property, the integration layer _MUST_ respond with a `400` status code. Ignoring an unsupported filter would silently give the presentation layer more items than it asked for.
+A presentation layer _MUST_ only use operators that the API's [conformance declaration](#conformance) covers and properties that the collection's [Queryables resource](#queryables) declares. Ignoring an unsupported filter would silently give the presentation layer more items than it asked for.
 
 ### Conformance
 
@@ -136,7 +136,7 @@ CQL2 supports various operators. The table underneath lists examples of operator
 | `a_overlaps`              | Multi-valued property         | Shares at least one value. Use `not a_overlaps` for 'contains none'.                    |
 | `s_within`                | Location                      | Is inside a bounding box or polygon.                                                    |
 
-Operator support is the same for every collection: it follows from the conformance declaration, not from a capability of a collection. Property support differs per collection and is described by the collection's [Queryables resource](#queryables). A presentation layer _MUST NOT_ use an operator that the API does not declare, or a property that the collection's Queryables resource does not declare. If it does, the integration layer _MUST_ respond with a `400` status code.
+Operator support is the same for every collection: it follows from the conformance declaration, not from a capability of a collection. Property support differs per collection and is described by the collection's [Queryables resource](#queryables).
 
 ### Examples
 
@@ -559,32 +559,28 @@ A Queryables resource describes properties, not operators. Which CQL2 operators 
 
 ## Search identifier
 
-An advanced search needs an identifier, because a presentation layer cannot repeat the search criteria in later requests. It sends the criteria in the body of the `POST` request that starts the search, but it retrieves pages and facets with `GET` requests, which have no request body. The identifier lets the presentation layer refer to the same search in those requests.
+An advanced search needs an identifier. The identifier identifies the initial search request, the `POST` request in which the presentation layer sends the search criteria. A presentation layer cannot repeat those criteria in later requests: it retrieves pages and facets with `GET` requests, which have no request body. The identifier lets the presentation layer refer to the same search in those requests.
 
-The integration layer returns the identifier in the response URIs of the advanced search. In those URIs, it appears as the `search` query string parameter.
+The integration layer _MUST_ return the identifier in the response URIs of the advanced search as the `search` query string parameter.
 
 An identifier is opaque. A presentation layer _MUST NOT_ try to interpret it, build it or change it. It _MUST_ pass the value back unchanged in every subsequent request.
 
-The integration layer connects the identifier to the search object. It can do that in two ways:
+The integration layer connects the identifier to the search object. It _MAY_ do that in two ways:
 
 - **Stateless**: the integration layer encodes the search object in the identifier itself. It _MAY_ compress, sign or encrypt the value. It _MAY_ also use a plain encoding, such as Base64URL, as long as it validates the decoded search object before using it. For example, the identifier may be the JSON search object compressed and then encoded with Base64URL.
 - **Stateful**: the integration layer stores the search object on its server and gives the identifier a value that refers to it. It manages the lifecycle of the stored object itself, such as its expiry date. For example, the identifier may be a random UUID that the integration layer uses as the key of the stored search object in a database.
 
-Both implementations look the same to a presentation layer. The specification does not prescribe which one an integration layer uses.
+Both implementations look the same to a presentation layer.
 
-An identifier is bound to the collection and to the search object. A presentation layer _MUST NOT_ use it with another collection or with another advanced search. If it does, the integration layer _MUST_ respond with a `400` status code.
+Every URI that contains the search identifier is valid as long as the integration layer can resolve the identifier to a search object. This covers the URI of a filtered collection of an advanced search, which is a view on a collection, and the URIs of a facet collection and a suggestion collection that contain the identifier in their `context` parameter. The integration layer decides how long it keeps the search object resolvable. It is _RECOMMENDED_ that it does this for as long as possible. If it can no longer resolve the search object, it _MUST_ respond with a `410 Gone` status code. It _MUST NOT_ be a `404 Not Found` — that would suggest that no resource ever existed at that URI.
+
+The integration layer _MUST_ bind an identifier to the collection and to the search object. The identifier refers to one search object, and that search object holds the search criteria for one collection only. A presentation layer _MUST NOT_ use it with another collection or with another advanced search. If it does, the integration layer _MUST_ respond with a `400` status code.
 
 The integration layer _MUST_ include the identifier in every URI that navigates the search results: the `id` of the page, `prev.id`, `next.id`, `partOf.id`, `partOf.pageUriTemplate`, `partOf.first.id` and `partOf.last.id`. It _MUST_ also include it in the `id`, `first.id`, `first.next.id`, `last.id` and `pageUriTemplate` of the filtered collection.
 
 The `search` parameter and the simple search parameters (`q`, `orderBy`, `size`) are mutually exclusive. A presentation layer _MUST NOT_ combine them in one request. If it does, the integration layer _MUST_ respond with a `400` status code.
 
 A [facet collection](facets.md) and a [suggestion collection](suggestions.md) can also use the `context` parameter. It holds the identifier of an advanced search of the collection's context collection. It is independent of the `search` parameter: `search` refers to an advanced search of the collection itself, while `context` refers to an advanced search of its context collection. See the search context of [facet collections](facets.md#search-context) and [suggestion collections](suggestions.md#search-context).
-
-:::note To be discussed
-
-A filtered collection is a view with its own `id`, `totalItems` and pages. Is it part of the collection tree, or a separate, temporary resource? And how long must the identifier remain valid? A URI that contains an identifier is only dereferenceable while the integration layer knows the search object. Should the specification define a minimum lifetime, and what should the integration layer return after that (e.g. `410 Gone`)?
-
-:::
 
 ## Endpoint: Advanced search
 
@@ -683,10 +679,10 @@ An example of the response of the integration layer:
     "name": "Collections"
   },
   "capabilities": [
-    "https://docs.nde.nl/integration-layer-api/rest/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v1/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/v1/suggestions"
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
@@ -794,7 +790,7 @@ An advanced search takes several requests. A presentation layer starts the searc
 
 The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow, but the identifier still appears in the URIs of the collection.
 
-1. **Check the capability.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/advanced-search` capability.
+1. **Check the capability.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search` capability.
 2. **Retrieve the Queryables.** The presentation layer requests the collection's [Queryables resource](#queryables) to learn which properties a filter may use.
 3. **Submit the search.** A presentation layer sends a `POST` request with a [search object](#search-object) to the search endpoint of the collection, using the properties that the Queryables resource declares and the operators that the API's [conformance declaration](#conformance) lists. The integration layer runs the search and returns the filtered `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. It gives the search an identifier and includes it as the `search` parameter in every URI that refers to the search.
 4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`. If the collection has a [`pageUriTemplate`](resources.md#collection), it can also expand that template with a page number to go straight to a page. It passes the `search` parameter unchanged. It does not send the search object again: the identifier already refers to it.
