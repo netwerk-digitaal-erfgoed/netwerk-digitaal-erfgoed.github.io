@@ -8,6 +8,12 @@ export default async function createConfig(): Promise<Config> {
   // remark-deflist is ESM-only; load it via dynamic import inside the async config function.
   const remarkDeflist = (await import('remark-deflist')).default;
 
+  // Docusaurus sets this per locale it builds; `docusaurus start` without
+  // --locale sets it to the string 'undefined'.
+  const currentLocaleVariable = process.env.DOCUSAURUS_CURRENT_LOCALE;
+  const currentLocale =
+    currentLocaleVariable && currentLocaleVariable !== 'undefined' ? currentLocaleVariable : 'en';
+
   const config: Config = {
   title: 'NDE',
   tagline: 'Make digital heritage accessible to all',
@@ -53,7 +59,7 @@ export default async function createConfig(): Promise<Config> {
     },
   },
 
-  themes: ['@docusaurus/theme-mermaid'],
+  themes: ['@docusaurus/theme-mermaid', 'docusaurus-theme-search-typesense'],
 
   plugins: [
     [
@@ -123,6 +129,27 @@ export default async function createConfig(): Promise<Config> {
   ],
 
   themeConfig: {
+    typesense: {
+      // One collection per locale, each stemmed in its own language; see the
+      // crawler CronJob in the infrastructure repository.
+      typesenseCollectionName: `nde-docs-${currentLocale}`,
+      typesenseServerConfig: {
+        // Override with TYPESENSE_* environment variables to test against a
+        // local Typesense server (see README).
+        nodes: [
+          {
+            host: process.env.TYPESENSE_HOST ?? 'search.docs.nde.nl',
+            port: Number(process.env.TYPESENSE_PORT ?? 443),
+            protocol: process.env.TYPESENSE_PROTOCOL ?? 'https',
+          },
+        ],
+        // Search-only key: public by design. The crawler in the infrastructure
+        // repository creates it on the server, so keep it in sync with
+        // TYPESENSE_SEARCH_API_KEY there.
+        apiKey: process.env.TYPESENSE_SEARCH_API_KEY ?? 'bdf9532fba18ec11022d4a592d4a3205',
+      },
+      contextualSearch: true,
+    },
     // Social card shown in link previews (Open Graph / Twitter); NDE brand graphic, 1200×675
     image: 'img/social-card.jpg',
     colorMode: {
