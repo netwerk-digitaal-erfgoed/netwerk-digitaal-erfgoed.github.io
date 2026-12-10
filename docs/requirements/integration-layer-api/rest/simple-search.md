@@ -7,7 +7,7 @@ sidebar_position: 7
 
 ## Introduction
 
-A simple search lets a user find items in a collection with a keyword query and a sort order. It is meant for quick, straightforward searching.
+A simple search lets a user find items in a collection with a keyword query and a sort order. It is meant for quick, straightforward searching. The results are limited to the items of that collection. A search does not look inside its subcollections.
 
 A simple search is optional. An integration layer _MAY_ implement it, depending on its requirements. An integration layer that needs filters, such as date ranges, geolocation or facet values, can implement an [advanced search](advanced-search.md) instead.
 

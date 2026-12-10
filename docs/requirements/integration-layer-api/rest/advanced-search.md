@@ -7,7 +7,7 @@ sidebar_position: 8
 
 ## Introduction
 
-An advanced search lets a user narrow down the items of a collection with filters, such as date ranges, geolocation and facet values, combined with 'and' and 'or'. It can combine these filters with a keyword query, a sort order and a page size.
+An advanced search lets a user narrow down the items of a collection with filters, such as date ranges, geolocation and facet values, combined with 'and' and 'or'. It can combine these filters with a keyword query, a sort order and a page size. The results are limited to the items of that collection. A search does not look inside its subcollections.
 
 An advanced search is optional. An integration layer _MAY_ implement it, depending on its requirements. A keyword search without filters is available as a [simple search](simple-search.md).
 
@@ -87,7 +87,7 @@ A presentation layer _MUST_ only use operators that the API's [conformance decla
 
 Which CQL2 operators the integration layer supports is declared in its conformance declaration. An integration layer that supports filters _MUST_ publish such a declaration. It lists the [CQL2 conformance classes](https://docs.ogc.org/is/21-065r2/21-065r2.html#_conformance) that apply.
 
-The integration layer _MUST_ include `http://www.opengis.net/spec/cql2/1.0/conf/cql2-json` in the conformance declaration, because this specification uses the JSON encoding of CQL2. It _MUST_ also include the class for every operator family that the API supports:
+The integration layer _MUST_ include `http://www.opengis.net/spec/cql2/1.0/conf/cql2-json` in the conformance declaration, because this specification uses the JSON encoding of CQL2. It _MUST_ also include the class for every operator family that its API supports. The integration layer decides which families those are: it _MAY_ support a subset of the classes below.
 
 | Conformance class             | URI                                                                       | Adds                                                             |
 | ----------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -122,7 +122,7 @@ The integration layer _MUST_ validate the expression against the CQL2 JSON Schem
 
 ### Operators
 
-CQL2 supports various operators. The table underneath lists examples of operators that an integration layer may support. It shows what each operator does in this API and which data types it applies to. The list is not exhaustive: an integration layer may also support other CQL2 operators and declare them in its [conformance declaration](#conformance).
+CQL2 supports various operators. The table underneath lists examples of operators that an integration layer may support. It shows what each operator does in this API and which data types it applies to. The list is not exhaustive: an integration layer _MAY_ also support other CQL2 operators or custom functions, and declare the corresponding conformance classes in its [conformance declaration](#conformance).
 
 | CQL2 operator or function | Applies to                    | Meaning                                                                                 |
 | ------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
