@@ -15,7 +15,7 @@ This document is for illustration and discussion only. It has no official standi
 
 This document defines the API specification for the exchange of heritage information between integration layers and presentation layers within the [Dutch Digital Heritage Network](https://netwerkdigitaalerfgoed.nl/) (NDE). It standardises the interface an integration layer exposes to a presentation layer, by defining the rules, data models and endpoints for the most important interactions between the two.
 
-This is a **reference specification**. It sets out the rules, data models and endpoints in general terms. Each integration layer turns it into its own API specification for its own API, with its own domain, heritage information and features.
+This is a **reference specification**. Each integration layer turns it into its own API specification for its own API, with its own goal.
 
 The API specification is divided into two sub specifications: one for [REST](/integration-layer-api/rest) and one for [GraphQL](/integration-layer-api/graphql). An integration layer can choose which sub specification it follows. At this stage the focus is on REST. The GraphQL specification has not been developed yet: its pages are a placeholder for a future version.
 
