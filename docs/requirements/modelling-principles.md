@@ -63,11 +63,16 @@ An application profile narrows them down, so that data from different publishers
   The choices stay within linked data: the data keeps its IRIs and its vocabulary.
   What goes is the variation between publishers.
   The Dataset Register is one of the consumers that benefits, not the reason for the choices.
+- *Accept the level-specific EDTF datatypes.*
+  The argument: next to the general `edtf:EDTF`, the Library of Congress defines one datatype per EDTF level, which states the level a value uses.
+  The profile already limits every EDTF value to Levels 0 and 1, so the level datatype adds nothing a consumer can use.
+  It would make publishers work out the level of each value, and consumers recognise several IRIs for one kind of date.
+  In the [Dataset Knowledge Graph](https://github.com/netwerk-digitaal-erfgoed/dataset-knowledge-graph), 45 datasets use `edtf:EDTF` and none use a level datatype.
 
 ### Implications
 
 Both specs require links as IRIs ([Links are IRIs](#links-are-iris)).
-SCHEMA-AP-NDE also allows only the `https://schema.org/` namespace, one title per language and `creator` for everyone who had a role in making a work.
+SCHEMA-AP-NDE also allows only the `https://schema.org/` namespace, one title per language, `creator` for everyone who had a role in making a work, and `edtf:EDTF` as the only datatype for EDTF dates.
 New properties are judged on the same ground: the profile’s [contribution criteria](https://github.com/netwerk-digitaal-erfgoed/schema-profile/blob/main/CONTRIBUTING.md#4-offers-convergence-value) ask whether a property makes datasets converge.
 
 ### Discussed in
@@ -75,6 +80,7 @@ New properties are judged on the same ground: the profile’s [contribution crit
 [schema-profile#26](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/26),
 [schema-profile#55](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/55),
 [schema-profile#171](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/171),
+[schema-profile#311](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/311),
 [ldmax-feedback#14](https://github.com/mightymax/ldmax-feedback/issues/14),
 [ldmax-feedback#17](https://github.com/mightymax/ldmax-feedback/issues/17).
 
