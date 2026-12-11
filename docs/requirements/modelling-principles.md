@@ -189,6 +189,15 @@ A query for `schema:CreativeWork` misses a `schema:Painting` unless the data sta
 Schema.org’s JSON-LD context doesn’t even contain the `rdfs:subClassOf` statements needed to infer it ([schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31)).
 
 The same goes for lookups: a term carries its own `name`, so a consumer can display, index and search it without dereferencing its URI ([schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228)).
+This holds for everything a record references, not only terms.
+The response at a record’s URI contains its terms, creators, places and media, each with the properties the profile requires, such as a type and a `name` or a `contentUrl` and `license`.
+The rest of their description may stay at their own URIs.
+A record from LDmax that left these to its linked ARKs gave 12 violations as served, and a viewer that doesn’t follow links showed URIs instead of names, and no image ([schema-profile#310](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/310)).
+
+Comparable standards embed a minimum too, though most ask for less on references.
+IIIF Presentation 3 requires an `id` and `type` on every reference, and a `label` on some, such as a Manifest in a Collection.
+Linked Art requires an `id` and `type` and recommends a `_label`.
+For media, IIIF, Linked Art and Europeana all embed a short description, such as the URL and format, and link to the content.
 
 ### Alternatives considered
 
@@ -197,19 +206,23 @@ The same goes for lookups: a term carries its own `name`, so a consumer can disp
   It is, for a consumer that infers.
   The redundancy costs the publisher one type; inference costs every consumer a reasoner and an ontology.
 - *Rely on dereferencing.*
-  The argument: a term’s URI must resolve anyway, so consumers can get its label from there ([schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228)).
-  That costs every consumer a request per term, and the label is gone when the vocabulary’s server is down.
+  The argument: the URIs a record links to resolve, so a consumer can follow its nose to the labels and media, as linked data intends ([schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228), [schema-profile#310](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/310)).
+  It works, but every consumer pays a request per link for every record, and the label is gone when the other server is down.
+  Following one creator in the LDmax record returned 114 lines, mostly links from about a hundred other works, to get one name.
+  A vendor that changes its serializer once spares all of that.
+  Europeana does dereference bare URIs itself, but only for vocabularies it supports, never a provider’s own URIs.
 
 ### Implications
 
-SCHEMA-AP-NDE: `CreativeWork` next to a subclass such as `Painting`, `MediaObject` next to `ImageObject`, `Place` next to `City` (warnings until version 2.0); a `name` on every term; uncertain dates typed `edtf:EDTF`, so consumers know which parser to use.
+SCHEMA-AP-NDE: `CreativeWork` next to a subclass such as `Painting`, `MediaObject` next to `ImageObject`, `Place` next to `City` (warnings until version 2.0); a `name` on every term; uncertain dates typed `edtf:EDTF`, so consumers know which parser to use; referenced nodes in the response at a record’s URI ([Publication levels](https://docs.nde.nl/schema-profile/#publication-levels), required from version 2.0).
 
 ### Discussed in
 
 [schema-profile#31](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/31),
 [schema-profile#135](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/135),
 [schema-profile#228](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/228),
-[schema-profile#252](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/252).
+[schema-profile#252](https://github.com/netwerk-digitaal-erfgoed/schema-profile/pull/252),
+[schema-profile#310](https://github.com/netwerk-digitaal-erfgoed/schema-profile/issues/310).
 
 ## Don’t make claims about resources you don’t own {#own-claims}
 
