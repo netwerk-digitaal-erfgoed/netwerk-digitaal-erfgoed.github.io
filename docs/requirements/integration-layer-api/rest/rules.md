@@ -443,18 +443,6 @@ An example of the response body of the integration layer:
 
 Note that the `title` is generic (it applies to every resource) and that the `detail` is specific (it applies to a particular resource with a particular ID).
 
-## Open access
-
-The integration layer _SHOULD_ be open to any presentation layer without technical constraints, such as authentication (e.g. via the `Authorization` header) or IP address filtering.
-
-Access should only be restricted to designated presentation layers under specific circumstances, such as legal requirements. This specification does not dictate which technical constraints an integration layer should implement; that decision rests with the integration layer based on its specific needs.
-
-:::note To be discussed
-
-Rephrase or remove this section — it's not yet clear what the requirements are.
-
-:::
-
 ## Client identification
 
 The integration layer should be able to monitor the usage of its API and advise presentation layers in optimising their implementations. The integration layer should therefore be able to identify individual presentation layers.
