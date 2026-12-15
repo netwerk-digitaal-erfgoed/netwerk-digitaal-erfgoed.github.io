@@ -67,13 +67,13 @@ A Resource, regardless of type, contains at least the following properties:
 | `id`   | string    | 0 or 1      | The identifier of the resource, if known. It _MUST_ be a dereferenceable [HTTP URI](https://httpwg.org/specs/rfc9110.html#uri.schemes). Optional for resources that the integration layer does not expose at a URI of their own, such as [Suggestion Items](suggestions.md), [Keyword Values](suggestions.md), [Facet Items](facets.md) or [Facet Values](facets.md). |
 | `name` | string    | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                                   |
 
-The integration layer _MUST_ include `type` in the response body of every resource of the data model it returns, except for a resource that it only references at a URI outside its own API. It _MUST_ include `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
+The integration layer _MUST_ include `type` in every resource of the data model, except for a resource that it only references at a URI outside its own API. It _MUST_ include `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
 
-Not every document that the API returns is a resource of the data model. A [Queryables](advanced-search.md#queryables) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
+Not every document that this specification describes is a resource of the data model. A [Queryables](advanced-search.md#queryables) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
 
 ### Example
 
-Example of the response body of the integration layer:
+Example of how a resource is modelled:
 
 ```json
 {
@@ -100,7 +100,7 @@ Example of the response body of the integration layer:
 }
 ```
 
-The response indicates that:
+The example shows that:
 
 - The resource has identifier `https://example.org/v1/entities/1234`, is a `CreativeWork` and has name 'The Night Watch'.
 - Every item in `additionalType` is also a resource and has the same top-level properties: `id`, `type` and `name`.
@@ -190,7 +190,7 @@ An integration layer _MAY_ expose the same collection at more than one path.
 
 ### Example
 
-Example of the response body of the integration layer's root curated collection:
+Example of how a root curated collection is modelled:
 
 ```json
 {
@@ -214,9 +214,9 @@ Example of the response body of the integration layer's root curated collection:
 }
 ```
 
-The response indicates that the root groups two further collections, 'Heritage objects' and 'Persons'.
+The example shows that the root groups two further collections, 'Heritage objects' and 'Persons'.
 
-Example of the response body when a collection is divided into pages:
+Example of how a collection divided into pages is modelled:
 
 ```json
 {
@@ -256,7 +256,7 @@ Example of the response body when a collection is divided into pages:
 }
 ```
 
-The response indicates that this collection consists of 195 items. It includes the first page in `first`, with its items and a link to the next page.
+The example shows that this collection consists of 195 items. It includes the first page in `first`, with its items and a link to the next page.
 
 ## Page
 
@@ -389,7 +389,7 @@ If a collection uses cursor navigation, the integration layer _MUST NOT_ set `pa
 
 The examples below show the two ways in which a presentation layer can navigate through a collection.
 
-Example of the response body with page navigation:
+Example of how a page with page navigation is modelled:
 
 ```json
 {
@@ -432,9 +432,9 @@ Example of the response body with page navigation:
 }
 ```
 
-The response indicates that this page contains items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a collection (`partOf`). The `partOf` refers to the first page of the collection and, because the integration layer knows it, to the last page (`last`).
+The example shows that this page contains items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a collection (`partOf`). The `partOf` refers to the first page of the collection and, because the integration layer knows it, to the last page (`last`).
 
-Example of the response body with cursor navigation:
+Example of how a page with cursor navigation is modelled:
 
 ```json
 {
@@ -472,7 +472,7 @@ Example of the response body with cursor navigation:
 }
 ```
 
-This response has the same properties as the previous one, with three differences. The page is identified by a cursor instead of a number. The `partOf` property has no `pageUriTemplate`, because a presentation layer cannot build a cursor itself. It also has no `last`, because the integration layer does not know which page is last. A presentation layer can walk through the collection with `next`, but it cannot jump to the end.
+The page in this example has the same properties as the previous one, with three differences. The page is identified by a cursor instead of a number. The `partOf` property has no `pageUriTemplate`, because a presentation layer cannot build a cursor itself. It also has no `last`, because the integration layer does not know which page is last. A presentation layer can walk through the collection with `next`, but it cannot jump to the end.
 
 ## Languages
 
