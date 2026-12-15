@@ -69,7 +69,6 @@ An example of the response of the integration layer:
   "first": {
     "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,value:asc&page=1",
     "type": "Page",
-    "name": "Masterpieces: page 1",
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
@@ -123,7 +122,6 @@ An example of the response of the integration layer:
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,value:asc&page=2",
   "type": "Page",
-  "name": "Masterpieces: page 2",
   "items": [
     {
       "id": "https://example.org/v1/entities/5678",

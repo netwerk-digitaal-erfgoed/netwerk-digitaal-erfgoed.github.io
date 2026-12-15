@@ -61,19 +61,19 @@ The [Collections](collections.md), [Entities](entities.md), [Facets](facets.md) 
 
 A Resource, regardless of type, contains at least the following properties:
 
-| Name   | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                 |
-| ------ | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type` | string    | 1           | The type of the resource. This specification defines a number of types. The integration layer may additionally define its own types.                                                                                                                                                                                                                        |
-| `id`   | string    | 0 or 1      | The identifier of the resource. It _MUST_ be a dereferenceable [HTTP URI](https://httpwg.org/specs/rfc9110.html#uri.schemes). Optional for resources that the integration layer does not expose at a URI of their own, such as [Suggestion Items](suggestions.md), [Keyword Values](suggestions.md), [Facet Items](facets.md) or [Facet Values](facets.md). |
-| `name` | string    | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                         |
+| Name   | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                           |
+| ------ | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type` | string    | 0 or 1      | The type of the resource. It _MUST_ be set for a resource that the integration layer exposes in its own API. It _MAY_ be omitted for a resource that it only references at a URI outside its API. This specification defines a number of types. The integration layer may additionally define its own types.                                                          |
+| `id`   | string    | 0 or 1      | The identifier of the resource, if known. It _MUST_ be a dereferenceable [HTTP URI](https://httpwg.org/specs/rfc9110.html#uri.schemes). Optional for resources that the integration layer does not expose at a URI of their own, such as [Suggestion Items](suggestions.md), [Keyword Values](suggestions.md), [Facet Items](facets.md) or [Facet Values](facets.md). |
+| `name` | string    | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                                   |
 
-The integration layer _MUST_ include `type` in the response body of every resource of the data model it returns, and `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
+The integration layer _MUST_ include `type` in every resource of the data model, except for a resource that it only references at a URI outside its own API. It _MUST_ include `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
 
-Not every document that the API returns is a resource of the data model. A [Queryables](advanced-search.md#queryables) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
+Not every document that this specification describes is a resource of the data model. A [Queryables](advanced-search.md#queryables) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
 
 ### Example
 
-Example of the response body of the integration layer:
+Example of how a resource is modelled:
 
 ```json
 {
@@ -89,13 +89,23 @@ Example of the response body of the integration layer:
       "name": "Painting"
     }
   ],
-  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall..."
+  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall...",
+  "isBasedOn": {
+    "id": "https://id.rijksmuseum.nl/200107928"
+  },
+  "associatedMedia": {
+    "id": "https://iiif.micr.io/PJEZO/manifest",
+    "encodingFormat": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+  }
 }
 ```
 
-The response indicates that this resource has identifier `https://example.org/v1/entities/1234`, is a `CreativeWork` and has name 'The Night Watch'.
+The example shows that:
 
-Note the `additionalType` list: every item in this list is also a resource and has the same top-level properties: `id`, `type` and `name`.
+- The resource has identifier `https://example.org/v1/entities/1234`, is a `CreativeWork` and has name 'The Night Watch'.
+- Every item in `additionalType` is also a resource and has the same top-level properties: `id`, `type` and `name`.
+- The resource in `isBasedOn` is external to the API. Its `id` is known, but its `type` and `name` are not.
+- The resource in `associatedMedia` is external to the API. Its `id` and `encodingFormat` are known, but its `type` and `name` are not.
 
 ## Collection
 
@@ -114,7 +124,7 @@ A Collection contains at least the following properties:
 | `first`               | Page       | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#page), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                                                               |
 | `first.id`            | string     | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
 | `first.type`          | string     | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string     | 1           | The name of the first page.                                                                                                                                                                                                                                                                                      |
+| `first.name`          | string     | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
 | `first.items`         | array      | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
 | `first.items[*]`      | Resource   | 1           | A [resource](resources.md#resource). A resource can be of [any type](#data-model), including `Collection` or a specialisation.                                                                                                                                                                                   |
 | `first.next`          | Page       | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
@@ -180,7 +190,7 @@ An integration layer _MAY_ expose the same collection at more than one path.
 
 ### Example
 
-Example of the response body of the integration layer's root curated collection:
+Example of how a root curated collection is modelled:
 
 ```json
 {
@@ -204,9 +214,9 @@ Example of the response body of the integration layer's root curated collection:
 }
 ```
 
-The response indicates that the root groups two further collections, 'Heritage objects' and 'Persons'.
+The example shows that the root groups two further collections, 'Heritage objects' and 'Persons'.
 
-Example of the response body when a collection is divided into pages:
+Example of how a collection divided into pages is modelled:
 
 ```json
 {
@@ -219,7 +229,6 @@ Example of the response body when a collection is divided into pages:
   "first": {
     "id": "https://example.org/v1/collections/objects?page=1",
     "type": "Page",
-    "name": "Heritage objects: page 1",
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
@@ -246,7 +255,7 @@ Example of the response body when a collection is divided into pages:
 }
 ```
 
-The response indicates that this collection consists of 195 items. It includes the first page in `first`, with its items and a link to the next page.
+The example shows that this collection consists of 195 items. It includes the first page in `first`, with its items and a link to the next page.
 
 ## Page
 
@@ -256,7 +265,7 @@ A Page contains at least the following properties:
 | ---------------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                         | string     | 1           | The identifier of the page.                                                                                                                                                                                                                                           |
 | `type`                       | string     | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                        |
-| `name`                       | string     | 1           | The name of the page.                                                                                                                                                                                                                                                 |
+| `name`                       | string     | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                          |
 | `items`                      | array      | 1           | A list of resources in the page. Empty if there are no resources.                                                                                                                                                                                                     |
 | `items[*]`                   | Resource   | 1           | A [resource](resources.md#resource). A resource can be of [any type](#data-model).                                                                                                                                                                                    |
 | `prev`                       | Page       | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                            |
@@ -379,14 +388,13 @@ If a collection uses cursor navigation, the integration layer _MUST NOT_ set `pa
 
 The examples below show the two ways in which a presentation layer can navigate through a collection.
 
-Example of the response body with page navigation:
+Example of how a page with page navigation is modelled:
 
 ```json
 {
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/collections/objects?page=3",
   "type": "Page",
-  "name": "Heritage objects: page 3",
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
@@ -422,16 +430,15 @@ Example of the response body with page navigation:
 }
 ```
 
-The response indicates that this page contains items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a collection (`partOf`). The `partOf` refers to the first page of the collection and, because the integration layer knows it, to the last page (`last`).
+The example shows that this page contains items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a collection (`partOf`). The `partOf` refers to the first page of the collection and, because the integration layer knows it, to the last page (`last`).
 
-Example of the response body with cursor navigation:
+Example of how a page with cursor navigation is modelled:
 
 ```json
 {
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/collections/objects?page=eyJpZCI6MTIzfQ",
   "type": "Page",
-  "name": "Heritage objects",
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
@@ -462,7 +469,7 @@ Example of the response body with cursor navigation:
 }
 ```
 
-This response has the same properties as the previous one, with three differences. The page is identified by a cursor instead of a number. The `partOf` property has no `pageUriTemplate`, because a presentation layer cannot build a cursor itself. It also has no `last`, because the integration layer does not know which page is last. A presentation layer can walk through the collection with `next`, but it cannot jump to the end.
+The page in this example has the same properties as the previous one, with three differences. The page is identified by a cursor instead of a number. The `partOf` property has no `pageUriTemplate`, because a presentation layer cannot build a cursor itself. It also has no `last`, because the integration layer does not know which page is last. A presentation layer can walk through the collection with `next`, but it cannot jump to the end.
 
 ## Languages
 

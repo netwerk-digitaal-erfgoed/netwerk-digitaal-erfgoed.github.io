@@ -654,7 +654,6 @@ An example of the response of the integration layer:
   "first": {
     "id": "https://example.org/v1/collections/masterpieces?search=abc&page=1",
     "type": "Page",
-    "name": "Masterpieces: page 1",
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",

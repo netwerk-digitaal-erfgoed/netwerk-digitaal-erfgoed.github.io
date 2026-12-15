@@ -7,7 +7,7 @@ sidebar_position: 4
 
 ## Introduction
 
-Every resource has a type, and the type tells a presentation layer what it is looking at. For example: a `Collection` holds resources and can be traversed, while a `CreativeWork` is a record. An integration layer uses the types of this specification where they apply, specialises them where it needs a variation of its own, and introduces new ones for the things it exposes. This page specifies how an integration layer does that, and how it publishes the types it uses.
+Every resource of the data model has a type, and the type tells a presentation layer what it is looking at. For example: a `Collection` holds resources and can be traversed, while a `CreativeWork` is a record. An integration layer uses the types of this specification where they apply, specialises them where it needs a variation of its own, and introduces new ones for the things it exposes. This page specifies how an integration layer does that, and how it publishes the types it uses.
 
 The data model of an individual type is specified with the resources it belongs to, on the pages for [Resources](resources.md), [Collections](collections.md), [Entities](entities.md), [Facets](facets.md) and [Suggestions](suggestions.md).
 
