@@ -61,13 +61,13 @@ The [Collections](collections.md), [Entities](entities.md), [Facets](facets.md) 
 
 A Resource, regardless of type, contains at least the following properties:
 
-| Name   | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                 |
-| ------ | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type` | string    | 1           | The type of the resource. This specification defines a number of types. The integration layer may additionally define its own types.                                                                                                                                                                                                                        |
-| `id`   | string    | 0 or 1      | The identifier of the resource. It _MUST_ be a dereferenceable [HTTP URI](https://httpwg.org/specs/rfc9110.html#uri.schemes). Optional for resources that the integration layer does not expose at a URI of their own, such as [Suggestion Items](suggestions.md), [Keyword Values](suggestions.md), [Facet Items](facets.md) or [Facet Values](facets.md). |
-| `name` | string    | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                         |
+| Name   | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                           |
+| ------ | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type` | string    | 0 or 1      | The type of the resource. It _MUST_ be set for a resource that the integration layer exposes in its own API. It _MAY_ be omitted for a resource that it only references at a URI outside its API. This specification defines a number of types. The integration layer may additionally define its own types.                                                          |
+| `id`   | string    | 0 or 1      | The identifier of the resource, if known. It _MUST_ be a dereferenceable [HTTP URI](https://httpwg.org/specs/rfc9110.html#uri.schemes). Optional for resources that the integration layer does not expose at a URI of their own, such as [Suggestion Items](suggestions.md), [Keyword Values](suggestions.md), [Facet Items](facets.md) or [Facet Values](facets.md). |
+| `name` | string    | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                                   |
 
-The integration layer _MUST_ include `type` in the response body of every resource of the data model it returns, and `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
+The integration layer _MUST_ include `type` in the response body of every resource of the data model it returns, except for a resource that it only references at a URI outside its own API. It _MUST_ include `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
 
 Not every document that the API returns is a resource of the data model. A [Queryables](advanced-search.md#queryables) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
 
@@ -89,13 +89,23 @@ Example of the response body of the integration layer:
       "name": "Painting"
     }
   ],
-  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall..."
+  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall...",
+  "isBasedOn": {
+    "id": "https://id.rijksmuseum.nl/200107928"
+  },
+  "associatedMedia": {
+    "id": "https://iiif.micr.io/PJEZO/manifest",
+    "encodingFormat": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+  }
 }
 ```
 
-The response indicates that this resource has identifier `https://example.org/v1/entities/1234`, is a `CreativeWork` and has name 'The Night Watch'.
+The response indicates that:
 
-Note the `additionalType` list: every item in this list is also a resource and has the same top-level properties: `id`, `type` and `name`.
+- The resource has identifier `https://example.org/v1/entities/1234`, is a `CreativeWork` and has name 'The Night Watch'.
+- Every item in `additionalType` is also a resource and has the same top-level properties: `id`, `type` and `name`.
+- The resource in `isBasedOn` is external to the API. Its `id` is known, but its `type` and `name` are not.
+- The resource in `associatedMedia` is external to the API. Its `id` and `encodingFormat` are known, but its `type` and `name` are not.
 
 ## Collection
 
