@@ -124,7 +124,7 @@ A Collection contains at least the following properties:
 | `first`               | Page       | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#page), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                                                               |
 | `first.id`            | string     | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
 | `first.type`          | string     | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string     | 1           | The name of the first page.                                                                                                                                                                                                                                                                                      |
+| `first.name`          | string     | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
 | `first.items`         | array      | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
 | `first.items[*]`      | Resource   | 1           | A [resource](resources.md#resource). A resource can be of [any type](#data-model), including `Collection` or a specialisation.                                                                                                                                                                                   |
 | `first.next`          | Page       | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
@@ -229,7 +229,6 @@ Example of how a collection divided into pages is modelled:
   "first": {
     "id": "https://example.org/v1/collections/objects?page=1",
     "type": "Page",
-    "name": "Heritage objects: page 1",
     "items": [
       {
         "id": "https://example.org/v1/entities/1234",
@@ -266,7 +265,7 @@ A Page contains at least the following properties:
 | ---------------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                         | string     | 1           | The identifier of the page.                                                                                                                                                                                                                                           |
 | `type`                       | string     | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                        |
-| `name`                       | string     | 1           | The name of the page.                                                                                                                                                                                                                                                 |
+| `name`                       | string     | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                          |
 | `items`                      | array      | 1           | A list of resources in the page. Empty if there are no resources.                                                                                                                                                                                                     |
 | `items[*]`                   | Resource   | 1           | A [resource](resources.md#resource). A resource can be of [any type](#data-model).                                                                                                                                                                                    |
 | `prev`                       | Page       | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                            |
@@ -396,7 +395,6 @@ Example of how a page with page navigation is modelled:
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/collections/objects?page=3",
   "type": "Page",
-  "name": "Heritage objects: page 3",
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
@@ -441,7 +439,6 @@ Example of how a page with cursor navigation is modelled:
   "@context": "https://example.org/v1/context.json",
   "id": "https://example.org/v1/collections/objects?page=eyJpZCI6MTIzfQ",
   "type": "Page",
-  "name": "Heritage objects",
   "items": [
     {
       "id": "https://example.org/v1/entities/1234",
