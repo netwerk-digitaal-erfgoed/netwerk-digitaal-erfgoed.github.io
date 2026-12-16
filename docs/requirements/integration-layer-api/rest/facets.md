@@ -249,14 +249,14 @@ The endpoint retrieves all facet collections of a collection. The integration la
 
 ### HTTP request
 
-`GET /{version}/{...collections}/facets`
+`GET /{version}/{collection-path}/facets`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                             |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
+| Name              | Data type | Cardinality | Description                                                                               |
+| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
@@ -346,15 +346,15 @@ The endpoint retrieves a facet collection. The integration layer _MUST_ implemen
 
 ### HTTP request
 
-`GET /{version}/{...collections}/facets/{facet}`
+`GET /{version}/{collection-path}/facets/{facet}`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                             |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
-| `facet`          | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.                             |
+| Name              | Data type | Cardinality | Description                                                                               |
+| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
+| `facet`           | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.               |
 
 ### Query parameters
 
@@ -374,50 +374,51 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                   | Data type        | Cardinality | Description                                                                                                                                                                                                                                                                                                      |
-| ---------------------- | ---------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@context`             | string           | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                      |
-| `id`                   | string           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `type`                 | string           | 1           | The type of the collection. It _MUST_ be `FacetCollection` or a specialisation.                                                                                                                                                                                                                                  |
-| `name`                 | string           | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `dimension`            | string           | 1           | The queryable of the context collection that this facet collection groups by. It _MUST_ be a property that the context collection's [Queryables resource](advanced-search.md#queryables) declares.                                                                                                               |
-| `totalItems`           | number           | 0 or 1      | The exact total number of facet items in the collection. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                                                                                                                   |
-| `estimatedTotalItems`  | number           | 0 or 1      | An estimate of the total number of facet items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`.                                                                                                                          |
-| `items`                | array            | 0 or 1      | A list of the facet items in the collection. Not set if the collection is divided into [pages](resources.md#page); the items of the first page are in `first`.                                                                                                                                                   |
-| `items[*]`             | FacetItem        | 1           | A facet item.                                                                                                                                                                                                                                                                                                    |
-| `items[*].type`        | string           | 1           | The type of the facet item. It _MUST_ be `FacetItem`.                                                                                                                                                                                                                                                            |
-| `items[*].count`       | number           | 1           | The number of occurrences of the value. If the value is a `FacetValue`, the count covers all resources that the integration layer grouped into it.                                                                                                                                                               |
-| `items[*].value`       | Resource         | 1           | The value of the facet item: an entity, a collection, or a facet value that groups several resources.                                                                                                                                                                                                            |
-| `items[*].value.type`  | string           | 1           | The type of the value of the facet item. It _MUST_ be `Resource` or a specialisation. See [Facet items](#facet-items).                                                                                                                                                                                           |
-| `items[*].value.id`    | string           | 0 or 1      | The identifier of the value. Not set if the value is a `FacetValue`; a facet value has no identity.                                                                                                                                                                                                              |
-| `items[*].value.name`  | string           | 1           | The name of the value.                                                                                                                                                                                                                                                                                           |
-| `items[*].value.value` | boolean          | 0 or 1      | The boolean value. Set only if the value is a `FacetBooleanValue`.                                                                                                                                                                                                                                               |
-| `items[*].value.min`   | string or number | 0 or 1      | The lower bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no lower bound.                                                                                                                    |
-| `items[*].value.max`   | string or number | 0 or 1      | The upper bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no upper bound.                                                                                                                    |
-| `pageUriTemplate`      | string           | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the collection is divided into pages that can be addressed by number. See [Pagination](resources.md#pagination).                                                     |
-| `first`                | FacetPage        | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [FacetPage](#endpoint-retrieve-a-page-in-a-facet-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                |
-| `first.id`             | string           | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
-| `first.type`           | string           | 1           | The type of the first page in the collection. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                      |
-| `first.name`           | string           | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
-| `first.items`          | array            | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
-| `first.items[*]`       | FacetItem        | 1           | A facet item. It has the same properties as `items[*]` of a [FacetPage](#endpoint-retrieve-a-page-in-a-facet-collection).                                                                                                                                                                                        |
-| `first.next`           | FacetPage        | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
-| `first.next.id`        | string           | 1           | The identifier of the next page.                                                                                                                                                                                                                                                                                 |
-| `first.next.type`      | string           | 1           | The type of the next page. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                                         |
-| `last`                 | FacetPage        | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page). |
-| `last.id`              | string           | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                               |
-| `last.type`            | string           | 1           | The type of the last page in the collection. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                       |
-| `partOf`               | Collection       | 1           | The collection that lists the facet collections of the context collection, including this one. See the response body of endpoint [Retrieve the facet collections of a collection](#endpoint-retrieve-the-facet-collections-of-a-collection).                                                                     |
-| `partOf.id`            | string           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `partOf.type`          | string           | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `partOf.name`          | string           | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `suggestions`          | Collection       | 0 or 1      | The list of this facet collection's suggestion collections. It _MUST_ be omitted if the facet collection does not offer suggestions. See [Suggestions](suggestions.md).                                                                                                                                          |
-| `suggestions.id`       | string           | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
-| `suggestions.type`     | string           | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
-| `suggestions.name`     | string           | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
-| `queryables`           | object           | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                            |
-| `queryables.id`        | string           | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
-| `capabilities`         | array            | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                                               |
+| Name                   | Data type        | Cardinality | Description                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------- | ---------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@context`             | string           | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                                         |
+| `id`                   | string           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                   |
+| `type`                 | string           | 1           | The type of the collection. It _MUST_ be `FacetCollection` or a specialisation.                                                                                                                                                                                                                                                                     |
+| `name`                 | string           | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                         |
+| `dimension`            | string           | 1           | The queryable of the context collection that this facet collection groups by. It _MUST_ be a property that the context collection's [Queryables resource](advanced-search.md#queryables) declares.                                                                                                                                                  |
+| `totalItems`           | number           | 0 or 1      | The exact total number of facet items in the collection. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                                                                                                                                                      |
+| `estimatedTotalItems`  | number           | 0 or 1      | An estimate of the total number of facet items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`.                                                                                                                                                             |
+| `items`                | array            | 0 or 1      | A list of the facet items in the collection. Not set if the collection is divided into [pages](resources.md#page); the items of the first page are in `first`.                                                                                                                                                                                      |
+| `items[*]`             | FacetItem        | 1           | A facet item.                                                                                                                                                                                                                                                                                                                                       |
+| `items[*].type`        | string           | 1           | The type of the facet item. It _MUST_ be `FacetItem`.                                                                                                                                                                                                                                                                                               |
+| `items[*].count`       | number           | 1           | The number of occurrences of the value. If the value is a `FacetValue`, the count covers all resources that the integration layer grouped into it.                                                                                                                                                                                                  |
+| `items[*].value`       | Resource         | 1           | The value of the facet item: an entity, a collection, or a facet value that groups several resources.                                                                                                                                                                                                                                               |
+| `items[*].value.type`  | string           | 1           | The type of the value of the facet item. It _MUST_ be `Resource` or a specialisation. See [Facet items](#facet-items).                                                                                                                                                                                                                              |
+| `items[*].value.id`    | string           | 0 or 1      | The identifier of the value. Not set if the value is a `FacetValue`; a facet value has no identity.                                                                                                                                                                                                                                                 |
+| `items[*].value.name`  | string           | 1           | The name of the value.                                                                                                                                                                                                                                                                                                                              |
+| `items[*].value.value` | boolean          | 0 or 1      | The boolean value. Set only if the value is a `FacetBooleanValue`.                                                                                                                                                                                                                                                                                  |
+| `items[*].value.min`   | string or number | 0 or 1      | The lower bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no lower bound.                                                                                                                                                       |
+| `items[*].value.max`   | string or number | 0 or 1      | The upper bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no upper bound.                                                                                                                                                       |
+| `pageUriTemplate`      | string           | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the collection is divided into pages that can be addressed by number. See [Pagination](resources.md#pagination).                                                                                        |
+| `first`                | FacetPage        | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [FacetPage](#endpoint-retrieve-a-page-in-a-facet-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                                                   |
+| `first.id`             | string           | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                                                                 |
+| `first.type`           | string           | 1           | The type of the first page in the collection. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                                                         |
+| `first.name`           | string           | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                                                                  |
+| `first.items`          | array            | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                                                             |
+| `first.items[*]`       | FacetItem        | 1           | A facet item. It has the same properties as `items[*]` of a [FacetPage](#endpoint-retrieve-a-page-in-a-facet-collection).                                                                                                                                                                                                                           |
+| `first.next`           | FacetPage        | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                                                    |
+| `first.next.id`        | string           | 1           | The identifier of the next page.                                                                                                                                                                                                                                                                                                                    |
+| `first.next.type`      | string           | 1           | The type of the next page. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                                                                            |
+| `last`                 | FacetPage        | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page).                                    |
+| `last.id`              | string           | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                                                                  |
+| `last.type`            | string           | 1           | The type of the last page in the collection. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                                                          |
+| `partOf`               | array            | 1           | The collection that lists the facet collections of the context collection, including this one. A facet collection is always part of exactly one such list, which means this array contains one entry. See the response body of endpoint [Retrieve the facet collections of a collection](#endpoint-retrieve-the-facet-collections-of-a-collection). |
+| `partOf[*]`            | Collection       | 1           | The collection that lists the facet collections of the context collection.                                                                                                                                                                                                                                                                          |
+| `partOf[*].id`         | string           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                   |
+| `partOf[*].type`       | string           | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                                                          |
+| `partOf[*].name`       | string           | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                         |
+| `suggestions`          | Collection       | 0 or 1      | The list of this facet collection's suggestion collections. It _MUST_ be omitted if the facet collection does not offer suggestions. See [Suggestions](suggestions.md).                                                                                                                                                                             |
+| `suggestions.id`       | string           | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                                                         |
+| `suggestions.type`     | string           | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                                                                |
+| `suggestions.name`     | string           | 1           | The name of the list.                                                                                                                                                                                                                                                                                                                               |
+| `queryables`           | object           | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                                                               |
+| `queryables.id`        | string           | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                                                          |
+| `capabilities`         | array            | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                                                                                  |
 
 ### Example
 
@@ -472,11 +473,13 @@ An example of the response body of the integration layer if the facet collection
       }
     }
   ],
-  "partOf": {
-    "id": "https://example.org/v1/collections/objects/facets",
-    "type": "Collection",
-    "name": "Facets"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections/objects/facets",
+      "type": "Collection",
+      "name": "Facets"
+    }
+  ]
 }
 ```
 
@@ -528,11 +531,13 @@ An example of the response body of the integration layer if the facet collection
       }
     }
   ],
-  "partOf": {
-    "id": "https://example.org/v1/collections/objects/facets",
-    "type": "Collection",
-    "name": "Facets"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections/objects/facets",
+      "type": "Collection",
+      "name": "Facets"
+    }
+  ]
 }
 ```
 
@@ -564,11 +569,13 @@ An example of the response body of the integration layer for the request above, 
       }
     }
   ],
-  "partOf": {
-    "id": "https://example.org/v1/collections/objects/facets",
-    "type": "Collection",
-    "name": "Facets"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections/objects/facets",
+      "type": "Collection",
+      "name": "Facets"
+    }
+  ]
 }
 ```
 
@@ -616,11 +623,13 @@ An example of the response body of the integration layer for the request above, 
     "id": "https://example.org/v1/collections/objects/facets/creators?page=20",
     "type": "FacetPage"
   },
-  "partOf": {
-    "id": "https://example.org/v1/collections/objects/facets",
-    "type": "Collection",
-    "name": "Facets"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections/objects/facets",
+      "type": "Collection",
+      "name": "Facets"
+    }
+  ]
 }
 ```
 
@@ -665,11 +674,13 @@ An example of the response body of the integration layer if the facet collection
       }
     }
   ],
-  "partOf": {
-    "id": "https://example.org/v1/collections/objects/facets",
-    "type": "Collection",
-    "name": "Facets"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections/objects/facets",
+      "type": "Collection",
+      "name": "Facets"
+    }
+  ]
 }
 ```
 
@@ -681,15 +692,15 @@ The endpoint retrieves a page in a facet collection. The integration layer _MUST
 
 ### HTTP request
 
-`GET /{version}/{...collections}/facets/{facet}?page={page}`
+`GET /{version}/{collection-path}/facets/{facet}?page={page}`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                             |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
-| `facet`          | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.                             |
+| Name              | Data type | Cardinality | Description                                                                               |
+| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
+| `facet`           | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.               |
 
 ### Query parameters
 

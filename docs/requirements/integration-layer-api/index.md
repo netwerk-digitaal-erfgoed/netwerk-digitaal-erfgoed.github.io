@@ -13,13 +13,22 @@ This document is for illustration and discussion only. It has no official standi
 
 ## Introduction
 
-This document defines the API specification for the exchange of heritage information between integration layers and presentation layers within the [Dutch Digital Heritage Network](https://netwerkdigitaalerfgoed.nl/) (NDE). It standardises the interface an integration layer exposes to a presentation layer, by defining the rules, data models and endpoints for the most important interactions between the two.
+This document defines the API specification for the exchange of heritage information between integration layers and presentation layers within the [Dutch Digital Heritage Network](https://netwerkdigitaalerfgoed.nl/) (NDE). It defines the rules, data models and endpoints for the most important interactions between the two.
 
-This is a **reference specification**. Each integration layer turns it into its own API specification for its own API, with its own goal.
+These interactions go in two directions. A presentation layer can request information from an integration layer. It can also provide information to an integration layer, for example user-generated content from its users. This version covers requesting information, or reading. It does not yet cover providing information, or writing; a future version will cover that as well.
 
-The API specification is divided into two sub specifications: one for [REST](/integration-layer-api/rest) and one for [GraphQL](/integration-layer-api/graphql). An integration layer can choose which sub specification it follows. At this stage the focus is on REST. The GraphQL specification has not been developed yet: its pages are a placeholder for a future version.
+This is a **reference specification**, not the specification of a single API. Each integration layer turns it into its own API specification for its own API, with its own goal.
 
-The specification helps both kinds of developer. Integration layer developers can build an integration layer API more easily, because they can follow the specification instead of designing their own. Presentation layer developers can build a presentation layer once and reuse it with any integration layer that follows the same specification, reducing the need for custom integrations.
+The specification is divided into two sub specifications: one for [REST](/integration-layer-api/rest) and one for [GraphQL](/integration-layer-api/graphql). An integration layer can choose which sub specification it follows. At this stage the focus is on REST. The GraphQL specification has not been developed yet: its pages are a placeholder for a future version. A future version may add other sub specifications if presentation layers need other API protocols.
+
+Following the specification helps both kinds of developer. Integration layer developers can build an integration layer API more easily — they can follow the specification instead of designing their own. Presentation layer developers can build a presentation layer once and reuse it with any integration layer that follows the same specification, reducing the need for custom integrations.
+
+## Design considerations
+
+The specification follows these considerations:
+
+1. **Support the goal of the NDE**. The NDE aims to make digital heritage more accessible to end users. The specification supports that goal by making it easier for presentation layers to use heritage information in their user-facing applications, and it makes specific choices for that purpose. It is not meant for use by applications that are not presentation layers, such as other integration layers, which may have different needs.
+2. **Stay agnostic and abstract**. The specification is an abstraction over the underlying data stores, query languages and technologies that integration layers use internally. It defines a standard API, but does not prescribe how an integration layer implements that API. This is crucial: integration layers differ in their data stores and software, and a presentation layer must be able to rely on the same API regardless of those choices.
 
 ## Definitions
 

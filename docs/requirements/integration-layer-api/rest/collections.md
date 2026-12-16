@@ -7,7 +7,7 @@ sidebar_position: 6
 
 ## Introduction
 
-A curated collection is a grouping of [entities](entities.md). It is the main way for a presentation layer to browse and filter the entities of an integration layer. An integration layer can include any entity of any type in a curated collection, and can create any number of curated collections, nested in any way, depending on the requirements of presentation layers. An entity can be a part of any number of collections, and of no collection at all. A collection is a selection, not a type.
+A curated collection is a grouping of [entities](entities.md). It is the main way for a presentation layer to browse and filter the entities of an integration layer. An integration layer can include any entity of any type in a curated collection, and can create any number of curated collections, which can contain each other in any way, depending on the requirements of presentation layers. A curated collection can be a part of any number of other curated collections. An entity can be a part of any number of collections, and of no collection at all. A collection is a selection, not a type.
 
 For example: an integration layer may have a collection for all entities of type 'Heritage object'. The integration layer may also have a 'Masterpieces' collection with its finest art-related entities, and a 'Paintings from the 17th century' collection; 'The Night Watch' can be a part of both. The integration layer may also have a 'Great for kids' collection with entities that are interesting for children. The integration layer decides how the entities are selected and put into a collection: entities may be hand-picked, derived by a query, or assembled by aggregating other collections.
 
@@ -72,7 +72,7 @@ Page *-- Entity : items
 
 The endpoint retrieves the root collection: the curated collection that is not a part of another collection. Its items are curated collections, entities, or a mixture of both. The integration layer _MUST_ implement this endpoint, even if the root collection is the only collection it offers: an integration layer that does not nest its collections offers its entities as the items of the root collection.
 
-The root collection is the entry point into the API: it allows a presentation layer to identify the collections and entities the integration layer offers, and their endpoint URIs. An integration layer exposes its root at URI `/{version}/collections`, so that a presentation layer can assume where the tree begins. It's up to the integration layer to define what the tree holds and how the collections are nested.
+The root collection is the entry point into the API: it allows a presentation layer to identify the collections and entities the integration layer offers, and their endpoint URIs. An integration layer exposes its root at URI `/{version}/collections`, so that a presentation layer knows where to start. It's up to the integration layer to decide which collections it offers and how they are connected.
 
 ### HTTP request
 
@@ -172,15 +172,14 @@ The endpoint retrieves a curated collection. The integration layer _MAY_ impleme
 
 ### HTTP request
 
-`GET /{version}/collections(/{...collections})/{collection}`
+`GET /{version}/collections/{collection}`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                          |
-| ---------------- | --------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                               |
-| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons` or `1111`. |
-| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.                            |
+| Name         | Data type | Cardinality | Description                                                                 |
+| ------------ | --------- | ----------- | --------------------------------------------------------------------------- |
+| `version`    | string    | 1           | The version of the API. Example: `v1`.                                      |
+| `collection` | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.   |
 
 ### Query parameters
 
@@ -222,10 +221,11 @@ The response body _MUST_ contain at least the following properties:
 | `last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page). |
 | `last.id`             | string                    | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                               |
 | `last.type`           | string                    | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                            |
-| `partOf`              | CuratedCollection         | 0 or 1      | The collection of which this collection is a part. Not set if this collection is the [root collection](#endpoint-retrieve-the-root-collection).                                                                                                                                                                  |
-| `partOf.id`           | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `partOf.type`         | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                |
-| `partOf.name`         | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `partOf`              | array                     | 0 or 1      | The collections of which this collection is a part. Not set if this collection is the [root collection](#endpoint-retrieve-the-root-collection).                                |
+| `partOf[*]`           | CuratedCollection         | 1           | A collection of which this collection is a part.                                                                                                                                 |
+| `partOf[*].id`        | string                    | 1           | The identifier of the collection.                                                                                                                                                |
+| `partOf[*].type`      | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                |
+| `partOf[*].name`      | string                    | 1           | The name of the collection.                                                                                                                                                      |
 | `capabilities`        | array                     | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                                               |
 | `facets`              | Collection                | 0 or 1      | The list of this collection's facet collections. It _MUST_ be omitted if the collection has no facet collections. See [Facets](facets.md).                                                                                                                                                                       |
 | `facets.id`           | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
@@ -251,25 +251,27 @@ An example of the response body of a collection that holds further collections:
   "totalItems": 2,
   "items": [
     {
-      "id": "https://example.org/v1/collections/persons/painters",
+      "id": "https://example.org/v1/collections/painters",
       "type": "CuratedCollection",
       "name": "Painters"
     },
     {
-      "id": "https://example.org/v1/collections/persons/writers",
+      "id": "https://example.org/v1/collections/writers",
       "type": "CuratedCollection",
       "name": "Writers"
     }
   ],
-  "partOf": {
-    "id": "https://example.org/v1/collections",
-    "type": "CuratedCollection",
-    "name": "Collections"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections",
+      "type": "CuratedCollection",
+      "name": "Collections"
+    }
+  ]
 }
 ```
 
-The response indicates that the 'Persons' collection groups two collections: one for 'Painters' and one for 'Writers'. The collection itself is a part of a parent collection, 'Collections'.
+The response indicates that the 'Persons' collection groups two collections: one for 'Painters' and one for 'Writers'. The collection itself is a part of the 'Collections' collection.
 
 An example of the response body of a collection that is divided into pages:
 
@@ -302,11 +304,13 @@ An example of the response body of a collection that is divided into pages:
     "id": "https://example.org/v1/collections/objects?page=20",
     "type": "Page"
   },
-  "partOf": {
-    "id": "https://example.org/v1/collections",
-    "type": "CuratedCollection",
-    "name": "Collections"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections",
+      "type": "CuratedCollection",
+      "name": "Collections"
+    }
+  ]
 }
 ```
 
@@ -343,11 +347,13 @@ An example of the response body of a collection with extended capabilities:
     "id": "https://example.org/v1/collections/masterpieces?page=20",
     "type": "Page"
   },
-  "partOf": {
-    "id": "https://example.org/v1/collections",
-    "type": "CuratedCollection",
-    "name": "Collections"
-  },
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections",
+      "type": "CuratedCollection",
+      "name": "Collections"
+    }
+  ],
   "capabilities": [
     "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
     "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",
@@ -378,15 +384,14 @@ The endpoint retrieves a page in a curated collection. The integration layer _MU
 
 ### HTTP request
 
-`GET /{version}/collections(/{...collections})/{collection}?page={page}`
+`GET /{version}/collections/{collection}?page={page}`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                          |
-| ---------------- | --------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                               |
-| `...collections` | string    | 0 or more   | The path identifier(s) of the collection(s) the collection is part of. Example: `persons` or `1111`. |
-| `collection`     | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.                            |
+| Name         | Data type | Cardinality | Description                                                                 |
+| ------------ | --------- | ----------- | --------------------------------------------------------------------------- |
+| `version`    | string    | 1           | The version of the API. Example: `v1`.                                      |
+| `collection` | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.   |
 
 ### Query parameters
 
