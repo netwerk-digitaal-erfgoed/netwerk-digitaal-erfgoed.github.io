@@ -7,7 +7,7 @@ sidebar_position: 7
 
 ## Introduction
 
-A simple search lets a user find items in a collection with a keyword query and a sort order. It is meant for quick, straightforward searching. The results are limited to the items of that collection. A search does not look inside its subcollections.
+A simple search lets a user find items in a collection with a keyword query and a sort order. It is meant for quick, straightforward searching. The results are limited to the items of that collection; a search does not look inside its subcollections.
 
 A simple search is optional. An integration layer _MAY_ implement it, depending on its requirements. An integration layer that needs filters, such as date ranges, geolocation or facet values, can implement an [advanced search](advanced-search.md) instead.
 
@@ -19,14 +19,14 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### HTTP request
 
-`GET /{version}/{...collections}?q={q}&orderBy={orderBy}&size={size}&page={page}`
+`GET /{version}/{collection-path}?q={q}&orderBy={orderBy}&size={size}&page={page}`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                             |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
+| Name              | Data type | Cardinality | Description                                                                               |
+| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
@@ -87,11 +87,13 @@ An example of the response of the integration layer:
     "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,value:asc&page=3",
     "type": "Page"
   },
-  "partOf": {
-    "id": "https://example.org/v1/collections",
-    "type": "CuratedCollection",
-    "name": "Collections"
-  },
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections",
+      "type": "CuratedCollection",
+      "name": "Collections"
+    }
+  ],
   "capabilities": [
     "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
     "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",

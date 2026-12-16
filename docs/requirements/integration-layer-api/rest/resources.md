@@ -133,10 +133,11 @@ A Collection contains at least the following properties:
 | `last`                | Page       | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page). |
 | `last.id`             | string     | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                               |
 | `last.type`           | string     | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                            |
-| `partOf`              | Collection | 0 or 1      | The collection of which this collection is a part. Not set if this collection is the root of a collection tree.                                                                                                                                                                                                  |
-| `partOf.id`           | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `partOf.type`         | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `partOf.name`         | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `partOf`              | array      | 0 or 1      | The collections of which this collection is a part. Not set if this collection is not a part of any other collection.                                                                                                                                                                                            |
+| `partOf[*]`           | Collection | 1           | A collection of which this collection is a part.                                                                                                                                                                                                                                                                 |
+| `partOf[*].id`        | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `partOf[*].type`      | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
+| `partOf[*].name`      | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
 | `belongsTo`           | Collection | 0 or 1      | The collection that the collections in this collection belong to, such as a list of [facet collections](facets.md) that belongs to a curated collection. Not set if this collection does not group collections of another collection.                                                                            |
 | `belongsTo.id`        | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
 | `belongsTo.type`      | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
@@ -153,40 +154,88 @@ A Collection contains at least the following properties:
 | `queryables.id`       | string     | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 | `capabilities`        | array      | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](#capability-discovery).                                                                                                           |
 
-### Collection tree
+### Graph
 
-Collections form a tree: the `items` of a collection can contain further collections. There is no separate type for a 'collection of collections': a collection that groups other collections is a collection like any other. This keeps the structure a presentation layer has to learn down to one collection type.
+Collections form a graph: collections are connected to each other by containing each other. The `items` of a collection can contain further collections, and a collection can be part of more than one collection. There is no separate type for a 'collection of collections': a collection that groups other collections is a collection like any other.
 
-Every collection tree has one root: the collection that has no `partOf`. The integration layer _MUST_ give every other collection in that tree a `partOf`. This makes the tree connected and every collection in it reachable from its root. A collection _MUST NOT_ be part of itself, directly or indirectly: the tree _MUST_ be acyclic, so that a presentation layer can traverse it without looping.
+The following diagram shows a simple collection graph. The root contains two collections that do not contain further collections themselves:
 
-An integration layer _MAY_ offer more than one collection tree. The [facet collections](facets.md#endpoint-retrieve-the-facet-collections-of-a-collection) and [suggestion collections](suggestions.md#endpoint-retrieve-the-suggestion-collections-of-a-collection) of a collection, for example, form trees of their own. Their root is not part of the collection tree of that collection — it has no `partOf` and uses `belongsTo` instead.
+```mermaid
+---
+  config:
+    class:
+      hideEmptyMembersBox: true
+---
+classDiagram
 
-A presentation layer walks a tree from its root. It requests the root, and for every item in `items` or `first.items` it recurses if the item's `type` is `Collection` or a specialisation of it, and processes the item as a resource otherwise. It does not need to know in advance whether a collection holds further collections or resources, or whether the collections it encounters are divided into pages. Every collection, including one that groups other collections, can be divided into pages, so a tree with many branches can be traversed a page at a time.
+class All["All collections"]
+class HeritageObjects["Heritage objects collection"]
+class Persons["Persons collection"]
+
+All --> HeritageObjects : contains
+All --> Persons : contains
+```
+
+<br />
+
+The next diagram shows a more complex graph. The 'Churches collection' is an example of an overlapping classification: it is part of both the 'Architecture collection' and the 'Religious heritage collection', which are collections about built works. The 'Dutch artists collection' is an example of a thematic cross-listing: it is part of both the 'Dutch persons collection' and the 'Artists collection', which are collections about persons.
+
+```mermaid
+---
+  config:
+    class:
+      hideEmptyMembersBox: true
+---
+classDiagram
+
+class All["All collections"]
+class Architecture["Architecture collection"]
+class ReligiousHeritage["Religious heritage collection"]
+class Churches["Churches collection"]
+class DutchPersons["Dutch persons collection"]
+class Artists["Artists collection"]
+class DutchArtists["Dutch artists collection"]
+
+All --> Architecture : contains
+All --> ReligiousHeritage : contains
+All --> DutchPersons : contains
+All --> Artists : contains
+Architecture --> Churches : contains
+ReligiousHeritage --> Churches : contains
+DutchPersons --> DutchArtists : contains
+Artists --> DutchArtists : contains
+```
+
+<br />
+
+Every collection graph has one root: the collection that has no `partOf`. The integration layer _MUST_ give every other collection in that graph a `partOf`. A collection's `partOf` _MUST_ list every collection that directly contains it in its `items` or on one of its pages, and no others. It does not list collections that contain it only through another collection. This makes the graph connected and every collection in it reachable from its root. A collection _MUST NOT_ be part of itself, directly or indirectly: the graph _MUST_ be acyclic — a presentation layer can traverse it without looping.
+
+An integration layer _MAY_ offer more than one collection graph. The [facet collections](facets.md#endpoint-retrieve-the-facet-collections-of-a-collection) and [suggestion collections](suggestions.md#endpoint-retrieve-the-suggestion-collections-of-a-collection) of a collection, for example, form graphs of their own. Their root is not part of the collection graph of that collection — it has no `partOf` and uses `belongsTo` instead.
+
+A presentation layer walks a graph from its root. It requests the root, and for every item in `items` or `first.items` it recurses if the item's `type` is `Collection` or a specialisation of it, and processes the item as a resource otherwise. Because a collection can appear in more than one collection, a presentation layer processes each collection only once and keeps track of the collections it has already visited. It does not need to know in advance whether a collection holds further collections or resources, or whether the collections it encounters are divided into pages. Every collection, including one that groups other collections, can be divided into pages, so a graph with many branches can be traversed a page at a time.
 
 ### Paths
 
-Every collection has a path: the URI a presentation layer uses to request it.
+Every collection has a path: the URI a presentation layer uses to request it. The path of a collection is independent of the collections it is a part of: adding, removing or changing a parent does not change its path.
 
-This specification defines the paths of some collections and the endpoints that belong to them:
+This specification defines the paths of some collections and the endpoints that belong to them. In the paths below, `{collection-path}` is the path of a collection, wherever that collection is exposed. Examples are `/{version}/collections` for the root collection, `/{version}/collections/{collection}` for another collection, and the nested path of a facet collection or suggestion collection.
 
-| Path                                                   | Resource                                      |
-| ------------------------------------------------------ | --------------------------------------------- |
-| `/{version}/collections`                               | The root of the curated collection tree.      |
-| `/{version}/collections/{...collections}/{collection}` | A curated collection.                         |
-| `/{version}/{...collections}/search`                   | The advanced search endpoint of a collection. |
-| `/{version}/{...collections}/queryables`               | The Queryables resource of a collection.      |
-| `/{version}/{...collections}/facets`                   | The facet collections of a collection.        |
-| `/{version}/{...collections}/facets/{facet}`           | One facet collection.                         |
-| `/{version}/{...collections}/suggestions`              | The suggestion collections of a collection.   |
-| `/{version}/{...collections}/suggestions/{suggestion}` | One suggestion collection.                    |
+| Path                                         | Resource or endpoint                                                                                                       |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `/{version}/collections`                     | The [root curated collection](collections.md#endpoint-retrieve-the-root-collection).                                       |
+| `/{version}/collections/{collection}`        | A [curated collection](collections.md#endpoint-retrieve-a-collection).                                                     |
+| `{collection-path}/search`                   | The [advanced search endpoint](advanced-search.md#endpoint-advanced-search) of a collection.                               |
+| `{collection-path}/queryables`               | The [Queryables resource](advanced-search.md#endpoint-queryables) of a collection.                                         |
+| `{collection-path}/facets`                   | The [facet collections](facets.md#endpoint-retrieve-the-facet-collections-of-a-collection) of a collection.                |
+| `{collection-path}/facets/{facet}`           | One [facet collection](facets.md#endpoint-retrieve-a-facet-collection).                                                    |
+| `{collection-path}/suggestions`              | The [suggestion collections](suggestions.md#endpoint-retrieve-the-suggestion-collections-of-a-collection) of a collection. |
+| `{collection-path}/suggestions/{suggestion}` | One [suggestion collection](suggestions.md#endpoint-retrieve-a-suggestion-collection).                                     |
 
-The words `collections`, `facets`, `queryables`, `suggestions` and `search` are reserved: a path identifier _MUST NOT_ be one of them. A path like `/{version}/collections/facets/facets` would otherwise match two of the paths above at once: a curated collection 'facets' inside a curated collection 'facets', and the facet collections of a curated collection 'facets'. Neither the integration layer nor a presentation layer can then say which one a URI means. A collection named `search` would in the same way be indistinguishable from the advanced search endpoint of the collection it is a part of.
+The words `collections`, `facets`, `queryables`, `suggestions` and `search` are reserved: the identifying part of a path, such as `{collection}`, `{facet}` or `{suggestion}`, _MUST NOT_ be one of them. A path like `/{version}/collections/facets` would otherwise match two of the paths above at once: the collection 'facets', and the facet collections of the root collection. Neither the integration layer nor a presentation layer can then say which one a URI means. A collection named `search` would in the same way be indistinguishable from the advanced search endpoint of the root collection.
 
 A presentation layer does not have to build these paths. It finds the facet collections, the suggestion collections and the Queryables resource of a collection in the `facets`, `suggestions` and `queryables` properties, which hold the full URI of each resource. The fixed paths tell an integration layer where to put them, and give a presentation layer a URI it can link to.
 
-An integration layer chooses the path identifiers. See [Path identifiers](#path-identifiers) for the requirements.
-
-An integration layer _MAY_ expose the same collection at more than one path.
+An integration layer chooses the identifying part of each path. See [Path identifiers](#path-identifiers) for the requirements. A collection has one path, regardless of how many collections it is a part of.
 
 ### Example
 
@@ -247,11 +296,13 @@ Example of how a collection divided into pages is modelled:
     "id": "https://example.org/v1/collections/objects?page=20",
     "type": "Page"
   },
-  "partOf": {
-    "id": "https://example.org/v1/collections",
-    "type": "Collection",
-    "name": "Collections"
-  }
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections",
+      "type": "Collection",
+      "name": "Collections"
+    }
+  ]
 }
 ```
 
@@ -527,9 +578,9 @@ A path identifier is the part of a URI that distinguishes one resource from anot
 The following requirements apply to a path identifier:
 
 1. A path identifier _MUST_ form one path segment. It _MUST NOT_ be empty, and it _MUST NOT_ be `.` or `..`.
-1. A path identifier _MUST_ percent-encode characters that are not allowed in a path segment or that would otherwise change the structure of the URI, such as a space, `/`, `?` or `#`.
+1. Characters in a path identifier that are not allowed in a path segment or that would otherwise change the structure of the URI, such as a space, `/`, `?` or `#`, _MUST_ be percent-encoded.
 1. A path identifier _MAY_ be a readable name, such as `objects` or `persons`, or an opaque identifier, such as a number (`1234`), a UUID (`01a259fd-acf5-767b-800e-2555f325e3a6`), a Nano ID (`d8fe02e4`) or a percent-encoded source identifier (`https%3A%2F%2Fid.rijksmuseum.nl%2F200107928`).
-1. A path identifier _MUST_ be unique among the resources that share the same parent path. For example, two collections under `/v1/collections` cannot both use `objects`, but a collection and an entity can both use `objects`.
+1. A path identifier _MUST_ be unique among the resources that share the same parent path in the URI. For example, two collections under `/v1/collections` cannot both use `objects`, but a collection under `/v1/collections` and an entity under `/v1/entities` can both use `objects`. This parent path is part of the URI, not a parent collection.
 1. A path identifier _MUST_ stay the same for as long as the resource exists, including when the version of the API changes. For example, `/v1/collections/objects` becomes `/v2/collections/objects`, not `/v2/collections/artworks`.
 
 Regardless of these requirements, a URI _MUST_ still be treated as an opaque string by a presentation layer. A presentation layer _MUST NOT_ rely on the pattern of a URI. The patterns help developers understand the API, not software to interact with it.

@@ -7,7 +7,7 @@ sidebar_position: 8
 
 ## Introduction
 
-An advanced search lets a user narrow down the items of a collection with filters, such as date ranges, geolocation and facet values, combined with 'and' and 'or'. It can combine these filters with a keyword query, a sort order and a page size. The results are limited to the items of that collection. A search does not look inside its subcollections.
+An advanced search lets a user narrow down the items of a collection with filters, such as date ranges, geolocation and facet values, combined with 'and' and 'or'. It can combine these filters with a keyword query, a sort order and a page size. The results are limited to the items of that collection; a search does not look inside its subcollections.
 
 An advanced search is optional. An integration layer _MAY_ implement it, depending on its requirements. A keyword search without filters is available as a [simple search](simple-search.md).
 
@@ -588,7 +588,7 @@ The endpoint searches a collection. The integration layer _MUST_ implement this 
 
 ### HTTP request
 
-`POST /{version}/{...collections}/search`
+`POST /{version}/{collection-path}/search`
 
 The endpoint uses the `POST` method. It does not use `GET`, because a query string is a poor fit for complex criteria. It has a limited length, and it must be URL-encoded, which makes the search criteria hard to read and easy to get wrong.
 
@@ -596,10 +596,10 @@ The `search` path segment of the endpoint is a verb rather than a noun. This is 
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                             |
-| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                                  |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the context collection. Example: `collections/objects` or `collections/3333`. |
+| Name              | Data type | Cardinality | Description                                                                               |
+| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
@@ -672,11 +672,13 @@ An example of the response of the integration layer:
     "id": "https://example.org/v1/collections/masterpieces?search=abc&page=3",
     "type": "Page"
   },
-  "partOf": {
-    "id": "https://example.org/v1/collections",
-    "type": "CuratedCollection",
-    "name": "Collections"
-  },
+  "partOf": [
+    {
+      "id": "https://example.org/v1/collections",
+      "type": "CuratedCollection",
+      "name": "Collections"
+    }
+  ],
   "capabilities": [
     "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
     "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",
@@ -697,14 +699,14 @@ The endpoint returns the [Queryables resource](#queryables) of a collection: a J
 
 ### HTTP request
 
-`GET /{version}/{...collections}/queryables`
+`GET /{version}/{collection-path}/queryables`
 
 ### Path parameters
 
-| Name             | Data type | Cardinality | Description                                                                                     |
-| ---------------- | --------- | ----------- | ----------------------------------------------------------------------------------------------- |
-| `version`        | string    | 1           | The version of the API. Example: `v1`.                                                          |
-| `...collections` | string    | 1 or more   | The path identifier(s) of the collection. Example: `collections/objects` or `collections/3333`. |
+| Name              | Data type | Cardinality | Description                                                                       |
+| ----------------- | --------- | ----------- | --------------------------------------------------------------------------------- |
+| `version`         | string    | 1           | The version of the API. Example: `v1`.                                            |
+| `collection-path` | string    | 1           | The path of the collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
