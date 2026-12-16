@@ -528,7 +528,17 @@ The integration layer decides which languages it supports, depending on the pres
 
 A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string such as `The Night Watch`, not an object such as `{"nl": "De Nachtwacht", "en": "The Night Watch"}`.
 
-The integration layer is responsible for representing a resource in each supported language. When it ingests data from data providers, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve only the language-independent properties, omit the untranslated property, or use a value from another language. It _MUST NOT_ make the resource unavailable in a supported language.
+The integration layer is responsible for representing a resource in each supported language. When it ingests data from data providers, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve only the language-independent properties, omit only the untranslated property, or use a value from another language. It _MUST NOT_ make the resource unavailable in a supported language.
+
+:::note To be discussed
+
+This approach needs further discussion with presentation layer developers. What language behaviour do presentation layers expect, and does this approach work for them?
+
+The advantages are predictability and simplicity. A response is in exactly one language, and every language-dependent property has a single value. A presentation layer does not have to inspect each value to find out which language it is in. It is language-aware and chooses the response language, but with a map of translations it would also have to look up the right value in every property and decide what to do when a translation is missing. The integration layer takes care of language selection, translations and fallbacks, which keeps this work on its side.
+
+The downside is that a presentation layer cannot always tell what it received. If an integration layer falls back to a value from another language, the presentation layer sees a normal string and cannot detect that the value is in a different language. It cannot explain this to users or decide to hide or mark the value. The same issue applies to language-dependent facet values, whose labels, and whose grouping of facet items by name, can differ between languages.
+
+:::
 
 The integration layer _MUST_ publish the supported languages at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
 
