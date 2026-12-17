@@ -39,7 +39,7 @@ The specification follows these considerations:
 
 This document is intended for:
 
-1. **Integration layer developers** building APIs that follows this specification.
+1. **Integration layer developers** building APIs that follow this specification.
 1. **Presentation layer developers** building generic clients that work across various integration layers.
 
 ## Conformance
@@ -55,6 +55,6 @@ The keywords _MAY_, _MUST_, _MUST NOT_, _OPTIONAL_, _RECOMMENDED_, _SHOULD_, and
 - Describe the integration with the IIIF APIs, for interacting with media objects and their metadata. For example:
   - An integration layer should be able to publish its own IIIF collection(s) with manifests from data providers
   - An integration layer should [retrieve and cache media object dimensions](https://github.com/netwerk-digitaal-erfgoed/netwerk-digitaal-erfgoed.github.io/issues/143) from IIIF info.json files from data providers so that presentation layers do not have to request these real-time
-- Describe the requirements for authentication (e.g. using API keys or IP address filtering)
+- Describe the requirements for authentication (e.g. using API keys or IP address filtering).
 
 :::
