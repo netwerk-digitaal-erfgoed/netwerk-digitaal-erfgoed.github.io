@@ -15,11 +15,11 @@ This document is for illustration and discussion only. It has no official standi
 
 This document defines the API specification for the exchange of heritage information between integration layers and presentation layers within the [Dutch Digital Heritage Network](https://netwerkdigitaalerfgoed.nl/) (NDE). It defines the rules, data models and endpoints for the most important interactions between the two.
 
-These interactions go in two directions. A presentation layer can request information from an integration layer. It can also provide information to an integration layer, for example user-generated content from its users. This version covers requesting information, or reading. It does not yet cover providing information, or writing; a future version will cover that as well.
+The interactions are based on the [Gedragsprofielen digitaal erfgoed](https://zenodo.org/records/14938780) (in Dutch), which describes how users behave in presentation layers and what this means for the functionalities those layers need to offer. They go in two directions. A presentation layer can request information from an integration layer, for example heritage information from data providers. It can also provide information to an integration layer, for example user-generated content from its users. This version covers requesting information ('reading'). It does not yet cover providing information ('writing'); a future version will cover that as well.
 
 This is a **reference specification**, not the specification of a single API. Each integration layer turns it into its own API specification for its own API, with its own goal.
 
-The specification is divided into two sub specifications: one for [REST](/integration-layer-api/rest) and one for [GraphQL](/integration-layer-api/graphql). An integration layer can choose which sub specification it follows. At this stage the focus is on REST. The GraphQL specification has not been developed yet: its pages are a placeholder for a future version. A future version may add other sub specifications if presentation layers need other API protocols.
+The specification is divided into two sub specifications: one for [REST](/integration-layer-api/rest) and one for [GraphQL](/integration-layer-api/graphql). An integration layer can choose which sub specification it follows. At this stage the focus is on REST: it is a common and well-established protocol for exchanging information, known to many developers and supported by many tools. The GraphQL specification has not been developed yet: its pages are a placeholder for a future version. A future version may add other sub specifications if presentation layers need other API protocols.
 
 Following the specification helps both kinds of developer. Integration layer developers can build an integration layer API more easily — they can follow the specification instead of designing their own. Presentation layer developers can build a presentation layer once and reuse it with any integration layer that follows the same specification, reducing the need for custom integrations.
 
@@ -27,8 +27,8 @@ Following the specification helps both kinds of developer. Integration layer dev
 
 The specification follows these considerations:
 
-1. **Support the goal of the NDE**. The NDE aims to make digital heritage more accessible to end users. The specification supports that goal by making it easier for presentation layers to use heritage information in their user-facing applications, and it makes specific choices for that purpose. It is not meant for use by applications that are not presentation layers, such as other integration layers, which may have different needs.
-2. **Stay agnostic and abstract**. The specification is an abstraction over the underlying data stores, query languages and technologies that integration layers use internally. It defines a standard API, but does not prescribe how an integration layer implements that API. This is crucial: integration layers differ in their data stores and software, and a presentation layer must be able to rely on the same API regardless of those choices.
+1. **Support the goal of the NDE**. The NDE aims to make digital heritage more accessible to end users. The specification supports that goal by making it easier for presentation layers to use heritage information in their user-facing applications. It provides functionality that presentation layers need for that, such as simple and advanced search, facets and suggestions for autocompletion. It is not meant for use by applications that are not presentation layers, such as applications that harvest or synchronise large amounts of data and need bulk exports or incremental updates.
+2. **Stay agnostic and abstract**. The specification is an abstraction over the underlying data stores, query languages and technologies that integration layers use internally. It defines a standard API, but does not prescribe how an integration layer implements that API. Integration layers differ in their data stores and software, and a presentation layer must be able to rely on the same API regardless of those choices.
 
 ## Definitions
 
@@ -39,16 +39,17 @@ The specification follows these considerations:
 
 This document is intended for:
 
-1. **Integration layer developers** building compliant APIs.
+1. **Integration layer developers** building APIs that follows this specification.
 1. **Presentation layer developers** building generic clients that work across various integration layers.
 
 ## Conformance
 
 The keywords _MAY_, _MUST_, _MUST NOT_, _OPTIONAL_, _RECOMMENDED_, _SHOULD_, and _SHOULD NOT_ are to be interpreted as described in [RFC 2119](https://www.ietf.org/rfc/rfc2119.txt), when, and only when, they appear in all capitals, as shown here.
 
-:::note To do
+## To do
 
-- Add references to the [gedragsprofielen digitaal erfgoed](https://zenodo.org/records/14938780).
+:::note
+
 - Make a clean separation between the specification of the interface and the behaviour of the integration layer (what it must or should do).
 - Include a 'Metamodel Informatiemodellering' (MIM), explaining the information model on which the API is grounded.
 - Describe the integration with the IIIF APIs, for interacting with media objects and their metadata. For example:
