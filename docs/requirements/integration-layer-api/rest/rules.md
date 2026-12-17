@@ -9,14 +9,6 @@ sidebar_position: 2
 
 An API provides an interface for presentation layers to interact with an integration layer, decoupling them from specific underlying systems and technologies. The API of an integration layer must adhere to several rules to ensure consistent and predictable interactions.
 
-## Documentation
-
-The API is as good as the accompanying documentation. The documentation of the API must be easily discoverable, searchable and publicly accessible. It is often the primary resource for developers of presentation layers during implementation.
-
-The integration layer _MUST_ provide API documentation in the form of an OpenAPI definition document which conforms to the [OpenAPI Specification](https://www.openapis.org/), version 3 or later.
-
-See [Documentation](https://logius-standaarden.github.io/API-Design-Rules/#documentation) in the API Design Rules for more information.
-
 ## Versioning
 
 The API may evolve over time. The integration layer _MUST_ version the API as follows:
@@ -46,6 +38,16 @@ The response indicates that the exact version of the API is `1.2.3`.
 
 The integration layer _MUST_ facilitate the transition between versions. For example, the integration layer _SHOULD_ publish a deprecation schedule and a changelog. See [Versioning](https://logius-standaarden.github.io/API-Design-Rules/#versioning) in the API Design Rules for more information.
 
+## Documentation
+
+The API is as good as the accompanying documentation. The documentation of the API must be easily discoverable, searchable and publicly accessible. It is often the primary resource for developers of presentation layers during implementation.
+
+The integration layer _MUST_ provide API documentation in the form of an OpenAPI definition document which conforms to the [OpenAPI Specification](https://spec.openapis.org/oas/latest.html), version 3.2 or later.
+
+The integration layer _MUST_ publish the definition in JSON. It _MAY_ also publish the definition in YAML. The integration layer _MUST_ publish the definition at the root of the API version. Each API version has its own definition. Example: `https://example.org/v1/openapi.json` for version `v1` and `https://example.org/v2/openapi.json` for version `v2`.
+
+See [Documentation](https://logius-standaarden.github.io/API-Design-Rules/#documentation) in the API Design Rules for more information.
+
 ## Status codes
 
 The integration layer _MUST_ use common HTTP status codes in its responses: `2xx` for success, `3xx` for redirects, `4xx` for errors caused by the presentation layer and `5xx` for errors caused by the integration layer.
@@ -58,11 +60,15 @@ The following table lists common status codes:
 | `304`  | The requested resource is not modified.                                         |
 | `400`  | The request is invalid.                                                         |
 | `404`  | The requested resource does not exist.                                          |
+| `405`  | The method in the request is not supported for the resource.                    |
 | `406`  | The request could not be accepted according to the content negotiation headers. |
+| `410`  | The requested resource is no longer available.                                  |
 | `415`  | The media type in the request is not supported.                                 |
 | `429`  | The server has received too many requests.                                      |
 | `500`  | A server error has occurred.                                                    |
+| `502`  | The integration layer received an invalid response from another service.      |
 | `503`  | The server is under maintenance.                                                |
+| `504`  | The integration layer did not receive a response from another service in time. |
 
 ## Media types
 
@@ -73,6 +79,7 @@ The integration layer _MUST_ use media types to enable open and extensible conte
 1. If a presentation layer does not send the `Accept` header, the integration layer _MUST_ send the content in its default media type.
 1. The integration layer _MUST_ send the media type of its response in the `Content-Type` header. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-8.3).
 1. The integration layer _MUST_ send the `Vary: Accept` header to indicate to a presentation layer that it supports content negotiation for media types. This tells a presentation layer that changing the value of the `Accept` header in a request will yield a different representation of a resource.
+1. If a request has a body, the presentation layer _MUST_ set the `Content-Type` header to the media type of the body. If the integration layer does not support that media type, it _MUST_ respond with a `415 Unsupported Media Type` status code.
 
 ## JSON and JSON-LD
 
@@ -133,7 +140,7 @@ The integration layer _MUST_ serve the API's content in one or more languages, s
 1. If the integration layer supports none of the requested languages, it _MUST_ respond with a `406 Not Acceptable` status code. The problem is the language, not the resource: a `404 Not Found` would wrongly suggest that the resource does not exist, and a `200 OK` with the resource would suggest that its content is in a language the presentation layer accepts.
 1. If a presentation layer does not send the `Accept-Language` header, it does not express a language preference. The integration layer _MUST_ send the resource in its default supported language. If it has no default language, the integration layer _MUST_ choose one supported language deterministically: every request without a language preference receives the same language for as long as the supported languages do not change.
 1. The integration layer _MUST_ send exactly one language tag in the `Content-Language` header: the response language. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-8.5). The integration layer _MUST NOT_ list multiple language tags.
-1. A response _MUST_ be in exactly one language. The integration layer _MUST NOT_ include multiple language variants of the same resource in one response. A presentation layer _MUST_ issue separate requests for different languages, with different `Accept-Language` header values.
+1. A response _MUST_ be in exactly one language. The integration layer _MUST NOT_ include the same resource in more than one language in one response. A presentation layer _MUST_ issue separate requests for different languages, with different `Accept-Language` header values.
 1. The integration layer _MUST_ send the `Vary: Accept-Language` header to indicate to a presentation layer that it supports content negotiation for languages. This informs a presentation layer that changing the value of the `Accept-Language` header in a request will yield a different, language-aware representation of a resource.
 
 Error documents are not subject to these negotiation rules. See [Error handling](#error-handling).
@@ -185,10 +192,10 @@ An example request with a regional variant of a language:
 ```http
 GET /v1/entities/1234
 Host: example.org
-Accept-Language: nl-NL, en; q=0.8
+Accept-Language: nl-NL
 ```
 
-This tells the integration layer that the presentation layer prefers Dutch as spoken in the Netherlands, otherwise English.
+This tells the integration layer that the presentation layer prefers Dutch as spoken in the Netherlands.
 
 An example of the response headers of the integration layer:
 
@@ -216,7 +223,7 @@ Content-Type: application/problem+json
 Content-Language: en
 ```
 
-The presentation layer can retry with a language that the integration layer supports.
+The response is an error, in the language of the error information (`en`). The presentation layer can retry with a language that the integration layer does support.
 
 ## Character encoding
 
@@ -292,8 +299,8 @@ An example of the response headers of the integration layer:
 
 ```http
 HTTP/1.1 200 OK
-RateLimit-Policy: "default";q=100;w=60
-RateLimit: "default";r=50;t=30
+RateLimit-Policy: "default"; q=100; w=60
+RateLimit: "default"; r=50; t=30
 ```
 
 The `RateLimit-Policy` indicates that a presentation layer may send up to 100 requests (`q=100`) per 60 seconds (`w=60`). The `RateLimit` shows 50 of those remain (`r=50`) and that they may be used within the next 30 seconds (`t=30`).
@@ -306,6 +313,27 @@ Retry-After: 120
 ```
 
 The response indicates that a presentation layer has made too many requests and that it can try again after 120 seconds.
+
+## Retries
+
+Retries are repeated requests that a presentation layer sends after a request fails or receives a temporary error response. They let a presentation layer recover from temporary problems, such as a brief network failure, a rate limit or maintenance, without showing an error to the user. The following requirements apply:
+
+1. The integration layer _SHOULD_ send the `Retry-After` header with a rate limit response (`429`) or a temporary server error response (`502`, `503`, `504`) when it knows how long the condition lasts.
+1. A presentation layer _SHOULD_ respect the `Retry-After` header when it is present and wait at least that long before retrying the request.
+1. If no `Retry-After` header is present, a presentation layer _SHOULD_ retry `429`, `502`, `503`, `504` and failed network requests with exponential backoff and jitter, with a maximum number of attempts, such as 5.
+1. A presentation layer _MUST NOT_ automatically retry a permanent client error, such as `400`, `404`, `406`, `410` or `415`. Repeating the same request will not succeed.
+1. A presentation layer _SHOULD_ retry only requests that are safe to repeat, such as `GET`, `HEAD` and `OPTIONS`. A `POST` request may change data in the integration layer or have other effects; repeating it can be unsafe.
+
+### Example
+
+An example of the response headers of the integration layer when it is temporarily unavailable:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 60
+```
+
+The response indicates that the integration layer is temporarily unavailable and that the presentation layer can try again after 60 seconds.
 
 ## Cross-Origin Resource Sharing (CORS)
 
@@ -447,7 +475,7 @@ Note that the `title` is generic (it applies to every resource) and that the `de
 
 The integration layer should be able to monitor the usage of its API and advise presentation layers in optimising their implementations. The integration layer should therefore be able to identify individual presentation layers.
 
-1. A presentation layer _SHOULD_ send the `User-Agent` header in its requests. The header value _SHOULD_ consist of the name of the system of the presentation layer, the version of its system and the URL of the owner of the presentation layer. The value _SHOULD_ look like this: `system/version (url)`, e.g. `MyApp/1.7.6 (https://mymuseum.nl)`. See the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#field.user-agent) for more information.
+1. A presentation layer _SHOULD_ send the `User-Agent` header in its requests. The header value _SHOULD_ consist of the name of the system of the presentation layer, the version of its system and the URL of the owner of the presentation layer. The value _SHOULD_ look like this: `system/version (url)`, e.g. `MyApp/1.7.6 (https://mywebsite.nl)`. See the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#field.user-agent) for more information.
 1. The integration layer _MAY_ respond with a `400 Bad Request` status code if the `User-Agent` header in the request is missing or invalid.
 
 ### Example
@@ -457,7 +485,7 @@ An example request from a presentation layer:
 ```http
 GET /v1/entities/1234
 Host: example.org
-User-Agent: MyApp/1.7.6 (https://mymuseum.nl)
+User-Agent: MyApp/1.7.6 (https://mywebsite.nl)
 ```
 
-This tells the integration layer that the request comes from system `MyApp`, version `1.7.6`, operated by a presentation layer with URL `https://mymuseum.nl`.
+This tells the integration layer that the request comes from system `MyApp`, version `1.7.6`, operated by a presentation layer with URL `https://mywebsite.nl`.
