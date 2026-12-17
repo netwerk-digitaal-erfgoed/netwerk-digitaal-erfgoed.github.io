@@ -534,9 +534,9 @@ The integration layer is responsible for representing a resource in each support
 
 This approach needs further discussion with presentation layer developers. What language behaviour do presentation layers expect, and does this approach work for them?
 
-The advantages are predictability and simplicity. A response is in exactly one language, and every language-dependent property has a single value. A presentation layer does not have to inspect each value to find out which language it is in. It is language-aware and chooses the response language, but with a map of translations it would also have to look up the right value in every property and decide what to do when a translation is missing. The integration layer takes care of language selection, translations and fallbacks, which keeps this work on its side.
+The advantages are predictability and simplicity. Predictability means that a response is in exactly one language: the response language chosen during negotiation. A presentation layer does not have to inspect individual values to detect their language or handle a mix of languages. Simplicity means that every language-dependent property has a single string value. A presentation layer can use the string directly, without interpreting an object that contains both a value and a language tag.
 
-The downside is that a presentation layer cannot always tell what it received. If an integration layer falls back to a value from another language, the presentation layer sees a normal string and cannot detect that the value is in a different language. It cannot explain this to users or decide to hide or mark the value. The same issue applies to language-dependent facet values, whose labels, and whose grouping of facet items by name, can differ between languages.
+The downside is that a presentation layer cannot always tell what it received. A presentation layer is language-aware and chooses the response language, but if the integration layer falls back to a value from another language, the presentation layer sees a normal string and cannot detect that the value is in a different language. It cannot explain this to users or decide to hide or mark the value. The same issue applies to language-dependent facet values, whose labels, and whose grouping of facet items by name, can differ between languages.
 
 :::
 

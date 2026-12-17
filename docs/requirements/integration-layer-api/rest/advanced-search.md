@@ -611,6 +611,8 @@ None.
 | -------------- | ------------------ |
 | `Content-Type` | `application/json` |
 
+If the presentation layer sends another media type, the integration layer _MUST_ respond with a `415 Unsupported Media Type` status code.
+
 ### Request body
 
 The presentation layer _MUST_ send a JSON-formatted [search object](#search-object) in the request body.
