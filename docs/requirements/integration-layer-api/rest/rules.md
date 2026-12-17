@@ -48,28 +48,6 @@ The integration layer _MUST_ publish the definition in JSON. It _MAY_ also publi
 
 See [Documentation](https://logius-standaarden.github.io/API-Design-Rules/#documentation) in the API Design Rules for more information.
 
-## Status codes
-
-The integration layer _MUST_ use common HTTP status codes in its responses: `2xx` for success, `3xx` for redirects, `4xx` for errors caused by the presentation layer and `5xx` for errors caused by the integration layer.
-
-The following table lists common status codes:
-
-| Status | Description                                                                     |
-| ------ | ------------------------------------------------------------------------------- |
-| `200`  | The request has succeeded.                                                      |
-| `304`  | The requested resource is not modified.                                         |
-| `400`  | The request is invalid.                                                         |
-| `404`  | The requested resource does not exist.                                          |
-| `405`  | The method in the request is not supported for the resource.                    |
-| `406`  | The request could not be accepted according to the content negotiation headers. |
-| `410`  | The requested resource is no longer available.                                  |
-| `415`  | The media type in the request is not supported.                                 |
-| `429`  | The server has received too many requests.                                      |
-| `500`  | A server error has occurred.                                                    |
-| `502`  | The integration layer received an invalid response from another service.      |
-| `503`  | The server is under maintenance.                                                |
-| `504`  | The integration layer did not receive a response from another service in time. |
-
 ## Media types
 
 The integration layer _MUST_ use media types to enable open and extensible content negotiation. The rules of this section apply to every response of an integration layer, whatever the media type of its content, such as JSON data, binary files or a CSV for download. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
@@ -284,56 +262,67 @@ Last-Modified: Fri, 28 Aug 2026 04:58:08 GMT
 
 The response indicates that this resource can be cached for 1 hour (`max-age=3600`) without checking the integration layer, has ETag `xyz`, and was last modified on Friday 28 August 2026.
 
-## Rate limiting
+## Status codes
 
-Rate limiting is a traffic control mechanism that caps the number of requests a presentation layer can make to the integration layer within a specific time window. It protects the integration layer's infrastructure from overload and abuse. This section lists the main requirements — see [Retry-After](https://www.rfc-editor.org/info/rfc9110/#name-retry-after) and [RateLimit header fields for HTTP](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers) for more information.
+The integration layer _MUST_ use common HTTP status codes in its responses: `2xx` for success, `3xx` for redirections and caching, `4xx` for errors caused by the presentation layer and `5xx` for errors caused by the integration layer.
 
-1. The integration layer _SHOULD_ support rate limiting. It chooses a policy that best fits its situation. For example, the integration layer may choose a rate limiting algorithm such as Token Bucket, Fixed Window Counter or Sliding Window. The integration layer may also choose a method for identifying presentation layers, for example based on IP address or the `User-Agent` header.
-1. The integration layer _SHOULD_ send the `RateLimit-Policy` and `RateLimit` headers to communicate its rate limiting policy and the current limits for a particular presentation layer.
-1. The integration layer _SHOULD_ send a `429 Too Many Requests` status code if a presentation layer has sent too many requests within the current time window.
-1. The integration layer _SHOULD_ send the `Retry-After` header if a presentation layer has sent too many requests within the current time window, to indicate how long the presentation layer ought to wait before making a new request.
+The following table lists common status codes:
+
+| Status | Description                                                                     |
+| ------ | ------------------------------------------------------------------------------- |
+| `200`  | The request has succeeded.                                                      |
+| `304`  | The requested resource is not modified.                                         |
+| `400`  | The request is invalid.                                                         |
+| `404`  | The requested resource does not exist.                                          |
+| `405`  | The method in the request is not supported for the resource.                    |
+| `406`  | The request could not be accepted according to the content negotiation headers. |
+| `410`  | The requested resource is no longer available.                                  |
+| `415`  | The media type in the request is not supported.                                 |
+| `429`  | The server has received too many requests.                                      |
+| `500`  | A server error has occurred.                                                    |
+| `502`  | The server received an invalid response from another service.                   |
+| `503`  | The server is under maintenance.                                                |
+| `504`  | The server did not receive a response from another service in time.             |
+
+## Error handling
+
+When an error occurs, the integration layer _MUST_ return an error response that meets the following requirements:
+
+1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
+1. The integration layer _MAY_ return error information in a fixed language, such as English; this information is not subject to [language negotiation](#languages). It _MUST_ set the `Content-Language` header to the language of the information. That language does not have to match the `Accept-Language` header.
+1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
+
+| Name     | Data type | Cardinality | Description                                                                                                                                                                                                                                                                               |
+| -------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status` | number    | 1           | The HTTP status code. Example: `400`, `404`, `500`.                                                                                                                                                                                                                                       |
+| `title`  | string    | 1           | A short, human-readable summary of the problem type. For example: `Resource not found` for every resource that could not be retrieved by the integration layer.                                                                                                                           |
+| `detail` | string    | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                                                                                                                                                  |
+| `type`   | string    | 0 or 1      | The identifier of the problem type. It is _RECOMMENDED_ that the integration layer sets it: it allows a presentation layer to uniquely identify the problem type instead of having to interpret the strings in `title` or `detail`. Example: `https://example.org/v1/problems/not-found`. |
 
 ### Example
 
 An example of the response headers of the integration layer:
 
 ```http
-HTTP/1.1 200 OK
-RateLimit-Policy: "default"; q=100; w=60
-RateLimit: "default"; r=50; t=30
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+Content-Language: en
 ```
 
-The `RateLimit-Policy` indicates that a presentation layer may send up to 100 requests (`q=100`) per 60 seconds (`w=60`). The `RateLimit` shows 50 of those remain (`r=50`) and that they may be used within the next 30 seconds (`t=30`).
+Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error document.
 
-An example of the response headers of the integration layer when a rate limit has been reached:
+An example of the response body of the integration layer:
 
-```http
-HTTP/1.1 429 Too Many Requests
-Retry-After: 120
+```json
+{
+  "status": 404,
+  "title": "Resource not found",
+  "detail": "No heritage object found with ID 1234",
+  "type": "https://example.org/v1/problems/not-found"
+}
 ```
 
-The response indicates that a presentation layer has made too many requests and that it can try again after 120 seconds.
-
-## Retries
-
-Retries are repeated requests that a presentation layer sends after a request fails or receives a temporary error response. They let a presentation layer recover from temporary problems, such as a brief network failure, a rate limit or maintenance, without showing an error to the user. The following requirements apply:
-
-1. The integration layer _SHOULD_ send the `Retry-After` header with a rate limit response (`429`) or a temporary server error response (`502`, `503`, `504`) when it knows how long the condition lasts.
-1. A presentation layer _SHOULD_ respect the `Retry-After` header when it is present and wait at least that long before retrying the request.
-1. If no `Retry-After` header is present, a presentation layer _SHOULD_ retry `429`, `502`, `503`, `504` and failed network requests with exponential backoff and jitter, with a maximum number of attempts, such as 5.
-1. A presentation layer _MUST NOT_ automatically retry a permanent client error, such as `400`, `404`, `406`, `410` or `415`. Repeating the same request will not succeed.
-1. A presentation layer _SHOULD_ retry only requests that are safe to repeat, such as `GET`, `HEAD` and `OPTIONS`. A `POST` request may change data in the integration layer or have other effects; repeating it can be unsafe.
-
-### Example
-
-An example of the response headers of the integration layer when it is temporarily unavailable:
-
-```http
-HTTP/1.1 503 Service Unavailable
-Retry-After: 60
-```
-
-The response indicates that the integration layer is temporarily unavailable and that the presentation layer can try again after 60 seconds.
+Note that the `title` is generic (it applies to every resource) and that the `detail` is specific (it applies to a particular resource with a particular ID).
 
 ## Cross-Origin Resource Sharing (CORS)
 
@@ -431,46 +420,6 @@ HTTP/1.1 200 OK
 Access-Control-Allow-Origin: *
 ```
 
-## Error handling
-
-When an error occurs, the integration layer _MUST_ return an error response that meets the following requirements:
-
-1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
-1. The integration layer _MAY_ return error information in a fixed language, such as English; this information is not subject to [language negotiation](#languages). It _MUST_ set the `Content-Language` header to the language of the information. That language does not have to match the `Accept-Language` header.
-1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
-
-| Name     | Data type | Cardinality | Description                                                                                                                                                                                                                                                                               |
-| -------- | --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status` | number    | 1           | The HTTP status code. Example: `400`, `404`, `500`.                                                                                                                                                                                                                                       |
-| `title`  | string    | 1           | A short, human-readable summary of the problem type. For example: `Resource not found` for every resource that could not be retrieved by the integration layer.                                                                                                                           |
-| `detail` | string    | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                                                                                                                                                  |
-| `type`   | string    | 0 or 1      | The identifier of the problem type. It is _RECOMMENDED_ that the integration layer sets it: it allows a presentation layer to uniquely identify the problem type instead of having to interpret the strings in `title` or `detail`. Example: `https://example.org/v1/problems/not-found`. |
-
-### Example
-
-An example of the response headers of the integration layer:
-
-```http
-HTTP/1.1 404 Not Found
-Content-Type: application/problem+json
-Content-Language: en
-```
-
-Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error document.
-
-An example of the response body of the integration layer:
-
-```json
-{
-  "status": 404,
-  "title": "Resource not found",
-  "detail": "No heritage object found with ID 1234",
-  "type": "https://example.org/v1/problems/not-found"
-}
-```
-
-Note that the `title` is generic (it applies to every resource) and that the `detail` is specific (it applies to a particular resource with a particular ID).
-
 ## Client identification
 
 The integration layer should be able to monitor the usage of its API and advise presentation layers in optimising their implementations. The integration layer should therefore be able to identify individual presentation layers.
@@ -489,3 +438,54 @@ User-Agent: MyApp/1.7.6 (https://mywebsite.nl)
 ```
 
 This tells the integration layer that the request comes from system `MyApp`, version `1.7.6`, operated by a presentation layer with URL `https://mywebsite.nl`.
+
+## Rate limiting
+
+Rate limiting is a traffic control mechanism that caps the number of requests a presentation layer can make to the integration layer within a specific time window. It protects the integration layer's infrastructure from overload and abuse. This section lists the main requirements — see [Retry-After](https://www.rfc-editor.org/info/rfc9110/#name-retry-after) and [RateLimit header fields for HTTP](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers) for more information.
+
+1. The integration layer _SHOULD_ support rate limiting. It chooses a policy that best fits its situation. For example, the integration layer may choose a rate limiting algorithm such as Token Bucket, Fixed Window Counter or Sliding Window. The integration layer may also choose a method for identifying presentation layers, for example based on IP address or the `User-Agent` header.
+1. The integration layer _SHOULD_ send the `RateLimit-Policy` and `RateLimit` headers to communicate its rate limiting policy and the current limits for a particular presentation layer.
+1. The integration layer _SHOULD_ send a `429 Too Many Requests` status code if a presentation layer has sent too many requests within the current time window.
+1. The integration layer _SHOULD_ send the `Retry-After` header if a presentation layer has sent too many requests within the current time window, to indicate how long the presentation layer ought to wait before making a new request.
+
+### Example
+
+An example of the response headers of the integration layer:
+
+```http
+HTTP/1.1 200 OK
+RateLimit-Policy: "default"; q=100; w=60
+RateLimit: "default"; r=50; t=30
+```
+
+The `RateLimit-Policy` indicates that a presentation layer may send up to 100 requests (`q=100`) per 60 seconds (`w=60`). The `RateLimit` shows 50 of those remain (`r=50`) and that they may be used within the next 30 seconds (`t=30`).
+
+An example of the response headers of the integration layer when a rate limit has been reached:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 120
+```
+
+The response indicates that a presentation layer has made too many requests and that it can try again after 120 seconds.
+
+## Retries
+
+Retries are repeated requests that a presentation layer sends after a request fails or receives a temporary error response. They let a presentation layer recover from temporary problems, such as a brief network failure, a rate limit or maintenance, without showing an error to the user. The following requirements apply:
+
+1. The integration layer _SHOULD_ send the `Retry-After` header with a rate limit response (`429`) or a temporary server error response (`502`, `503`, `504`) when it knows how long the condition lasts.
+1. A presentation layer _SHOULD_ respect the `Retry-After` header when it is present and wait at least that long before retrying the request.
+1. If no `Retry-After` header is present, a presentation layer _SHOULD_ retry `429`, `502`, `503`, `504` and failed network requests with exponential backoff and jitter, with a maximum number of attempts, such as 5.
+1. A presentation layer _MUST NOT_ automatically retry a permanent client error, such as `400`, `404`, `406`, `410` or `415`. Repeating the same request will not succeed.
+1. A presentation layer _SHOULD_ retry only requests that are safe to repeat, such as `GET`, `HEAD` and `OPTIONS`. A `POST` request may change data in the integration layer or have other effects; repeating it can be unsafe.
+
+### Example
+
+An example of the response headers of the integration layer when it is temporarily unavailable:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 60
+```
+
+The response indicates that the integration layer is temporarily unavailable and that the presentation layer can try again after 60 seconds.
