@@ -15,13 +15,13 @@ An integration layer may add extra functionality to a curated collection. For ex
 
 ## Data model
 
-| Name               | Description                                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Collection         | An ordered list of resources. See [Collection](resources.md#collection).                                                                 |
-| Curated Collection | An ordered list of entities or further curated collections. It may consist of pages, containing sublists of the items in the collection. |
-| Page               | An ordered sublist of the items in a curated collection. See [Page](resources.md#page).                                                  |
-| Entity             | An identifiable 'thing' relevant to heritage. See [Entities](entities.md).                                                               |
-| Resource           | A 'thing' of a certain type. See [Resources](resources.md).                                                                              |
+| Name               | Description                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Collection         | An ordered list of resources. See [Collection](resources.md#collection).                                                                                               |
+| Curated Collection | An ordered list of entities or further curated collections. It may consist of pages, containing sublists of the items in the collection. Specialisation of Collection. |
+| Page               | An ordered sublist of the items in a curated collection. See [Page](resources.md#page).                                                                                |
+| Entity             | An identifiable 'thing' relevant to heritage. See [Entities](entities.md).                                                                                             |
+| Resource           | A 'thing' of a certain type. See [Resources](resources.md).                                                                                                            |
 
 The following class diagram visualises the data model:
 
@@ -110,7 +110,7 @@ The response body _MUST_ contain at least the following properties:
 | `first`               | Page                      | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#endpoint-retrieve-a-page-in-a-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                           |
 | `first.id`            | string                    | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
 | `first.type`          | string                    | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string                    | 0 or 1           | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                                                                      |
+| `first.name`          | string                    | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
 | `first.items`         | array                     | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
 | `first.items[*]`      | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`.                                                                                                                                                                                                                                      |
 | `first.next`          | Page                      | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
@@ -139,7 +139,7 @@ An example of the response body of the integration layer:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections",
   "type": "CuratedCollection",
   "name": "Collections",
@@ -176,10 +176,10 @@ The endpoint retrieves a curated collection. The integration layer _MAY_ impleme
 
 ### Path parameters
 
-| Name         | Data type | Cardinality | Description                                                                 |
-| ------------ | --------- | ----------- | --------------------------------------------------------------------------- |
-| `version`    | string    | 1           | The version of the API. Example: `v1`.                                      |
-| `collection` | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.   |
+| Name         | Data type | Cardinality | Description                                                               |
+| ------------ | --------- | ----------- | ------------------------------------------------------------------------- |
+| `version`    | string    | 1           | The version of the API. Example: `v1`.                                    |
+| `collection` | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`. |
 
 ### Query parameters
 
@@ -212,7 +212,7 @@ The response body _MUST_ contain at least the following properties:
 | `first`               | Page                      | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#endpoint-retrieve-a-page-in-a-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                           |
 | `first.id`            | string                    | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
 | `first.type`          | string                    | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string                    | 0 or 1           | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                                                                      |
+| `first.name`          | string                    | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
 | `first.items`         | array                     | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
 | `first.items[*]`      | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`.                                                                                                                                                                                                                                      |
 | `first.next`          | Page                      | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
@@ -221,11 +221,11 @@ The response body _MUST_ contain at least the following properties:
 | `last`                | Page                      | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page). |
 | `last.id`             | string                    | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                               |
 | `last.type`           | string                    | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                            |
-| `partOf`              | array                     | 0 or 1      | The collections of which this collection is a part. Not set if this collection is the [root collection](#endpoint-retrieve-the-root-collection).                                |
-| `partOf[*]`           | CuratedCollection         | 1           | A collection of which this collection is a part.                                                                                                                                 |
-| `partOf[*].id`        | string                    | 1           | The identifier of the collection.                                                                                                                                                |
-| `partOf[*].type`      | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                |
-| `partOf[*].name`      | string                    | 1           | The name of the collection.                                                                                                                                                      |
+| `partOf`              | array                     | 0 or 1      | The collections of which this collection is a part. Not set if this collection is the [root collection](#endpoint-retrieve-the-root-collection).                                                                                                                                                                 |
+| `partOf[*]`           | CuratedCollection         | 1           | A collection of which this collection is a part.                                                                                                                                                                                                                                                                 |
+| `partOf[*].id`        | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `partOf[*].type`      | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                |
+| `partOf[*].name`      | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
 | `capabilities`        | array                     | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                                               |
 | `facets`              | Collection                | 0 or 1      | The list of this collection's facet collections. It _MUST_ be omitted if the collection has no facet collections. See [Facets](facets.md).                                                                                                                                                                       |
 | `facets.id`           | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
@@ -244,7 +244,7 @@ An example of the response body of a collection that holds further collections:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/persons",
   "type": "CuratedCollection",
   "name": "Persons",
@@ -277,7 +277,7 @@ An example of the response body of a collection that is divided into pages:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects",
   "type": "CuratedCollection",
   "name": "Heritage objects",
@@ -288,8 +288,9 @@ An example of the response body of a collection that is divided into pages:
     "type": "Page",
     "items": [
       {
+        "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
-        "type": "CreativeWork",
+        "type": ["CreativeWork"],
         "name": "The Night Watch"
         // Other properties...
       }
@@ -320,7 +321,7 @@ An example of the response body of a collection with extended capabilities:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/masterpieces",
   "type": "CuratedCollection",
   "name": "Masterpieces",
@@ -331,8 +332,9 @@ An example of the response body of a collection with extended capabilities:
     "type": "Page",
     "items": [
       {
+        "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
-        "type": "CreativeWork",
+        "type": ["CreativeWork"],
         "name": "The Night Watch"
         // Other properties...
       }
@@ -355,10 +357,10 @@ An example of the response body of a collection with extended capabilities:
     }
   ],
   "capabilities": [
-    "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v1/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/v1/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v0/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/v0/suggestions"
   ],
   "facets": {
     "id": "https://example.org/v1/collections/masterpieces/facets",
@@ -388,10 +390,10 @@ The endpoint retrieves a page in a curated collection. The integration layer _MU
 
 ### Path parameters
 
-| Name         | Data type | Cardinality | Description                                                                 |
-| ------------ | --------- | ----------- | --------------------------------------------------------------------------- |
-| `version`    | string    | 1           | The version of the API. Example: `v1`.                                      |
-| `collection` | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`.   |
+| Name         | Data type | Cardinality | Description                                                               |
+| ------------ | --------- | ----------- | ------------------------------------------------------------------------- |
+| `version`    | string    | 1           | The version of the API. Example: `v1`.                                    |
+| `collection` | string    | 1           | The path identifier of the collection. Example: `masterpieces` or `2222`. |
 
 ### Query parameters
 
@@ -416,7 +418,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`                   | string                    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                           |
 | `id`                         | string                    | 1           | The identifier of the current page.                                                                                                                                                                                                                                                                                                   |
 | `type`                       | string                    | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                                                        |
-| `name`                       | string                    | 0 or 1           | The name of the page, if the integration layer provides one.                                                                                                                                                                                                                                                                                                                 |
+| `name`                       | string                    | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                                                                                          |
 | `items`                      | array                     | 1           | A list of the items in the collection that fall on this page.                                                                                                                                                                                                                                                                         |
 | `items[*]`                   | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`. If an `Entity`: the integration layer _SHOULD_ embed all its properties; a presentation layer does not have to issue a separate request to collect them. See the response body of endpoint [Retrieve an entity](entities.md#endpoint-retrieve-an-entity). |
 | `prev`                       | Page                      | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                                                                                            |
@@ -445,13 +447,14 @@ An example of the response body:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/masterpieces?page=3",
   "type": "Page",
   "items": [
     {
+      "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/1234",
-      "type": "CreativeWork",
+      "type": ["CreativeWork"],
       "name": "The Night Watch"
       // Other properties...
     }

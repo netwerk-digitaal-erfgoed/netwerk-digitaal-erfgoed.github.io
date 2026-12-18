@@ -13,11 +13,11 @@ The API of an integration layer is centered around resources. A resource represe
 
 This specification defines resource types on several pages. This page describes the generic types from which all other resource types extend.
 
-| Name       | Description                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Resource   | A 'thing' of a certain type. All other resource types extend from it. It is the umbrella term for everything the integration layer publishes and a presentation layer can interact with. A Resource is abstract: there is no resource whose type is `Resource` — it needs a concrete type. This specification defines a number of concrete types. The integration layer may additionally [define its own types](types.md). |
-| Collection | An ordered list of resources. A Collection may contain further collections, and may consist of pages, containing sublists of the resources in the collection.                                                                                                                                                                                                                                                              |
-| Page       | An ordered sublist of resources within a Collection.                                                                                                                                                                                                                                                                                                                                                                       |
+| Name       | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resource   | A 'thing' of a certain type. All other resource types extend from it. It is the umbrella term for everything the integration layer publishes and a presentation layer can interact with. A Resource is abstract: there is no resource whose type is `Resource` — it needs a concrete type. This specification defines a number of concrete types. The integration layer may additionally [define its own types](vocabularies.md). |
+| Collection | An ordered list of resources. A Collection may contain further collections, and may consist of pages, containing sublists of the resources in the collection.                                                                                                                                                                                                                                                                     |
+| Page       | An ordered sublist of resources within a Collection.                                                                                                                                                                                                                                                                                                                                                                              |
 
 The following class diagram visualises the relationships between the resource types:
 
@@ -77,15 +77,15 @@ Example of how a resource is modelled:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
   "id": "https://example.org/v1/entities/1234",
-  "type": "CreativeWork",
+  "type": ["CreativeWork"],
   "name": "The Night Watch",
   // And then, depending on the resource, other properties, such as:
   "additionalType": [
     {
       "id": "https://example.org/v1/entities/5678",
-      "type": "DefinedTerm",
+      "type": ["DefinedTerm"],
       "name": "Painting"
     }
   ],
@@ -243,7 +243,7 @@ Example of how a root curated collection is modelled:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections",
   "type": "Collection",
   "name": "Collections",
@@ -269,7 +269,7 @@ Example of how a collection divided into pages is modelled:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects",
   "type": "Collection",
   "name": "Heritage objects",
@@ -280,8 +280,9 @@ Example of how a collection divided into pages is modelled:
     "type": "Page",
     "items": [
       {
+        "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
-        "type": "CreativeWork",
+        "type": ["CreativeWork"],
         "name": "The Night Watch"
         // Other properties...
       }
@@ -341,7 +342,7 @@ A Page contains at least the following properties:
 
 ### Pagination
 
-Pagination means splitting the items of a collection into smaller lists. Each smaller list is a Page. A Page is a resource of its own: it has its own identifier, and a presentation layer requests it like any other resource.
+Pagination means splitting the items of a collection into smaller lists. Each smaller list is a Page.
 
 An integration layer needs pagination when its collections are large. A single collection may contain hundreds of thousands of items. It is impractical to return all of them in one response: the response takes long to build and long to download, and a presentation layer usually shows only a few items at a time. With pagination, the integration layer returns a small number of items per response, and the presentation layer asks for more only when it needs more.
 
@@ -443,13 +444,14 @@ Example of how a page with page navigation is modelled:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects?page=3",
   "type": "Page",
   "items": [
     {
+      "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/1234",
-      "type": "CreativeWork",
+      "type": ["CreativeWork"],
       "name": "The Night Watch"
       // Other properties...
     }
@@ -487,13 +489,14 @@ Example of how a page with cursor navigation is modelled:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects?page=eyJpZCI6MTIzfQ",
   "type": "Page",
   "items": [
     {
+      "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/1234",
-      "type": "CreativeWork",
+      "type": ["CreativeWork"],
       "name": "The Night Watch"
       // Other properties...
     }
@@ -564,10 +567,10 @@ This specification defines the following capabilities:
 
 | Capability URI                                                      | Description                                                                                |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `https://docs.nde.nl/integration-layer-api/rest/v1/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
-| `https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
-| `https://docs.nde.nl/integration-layer-api/rest/v1/facets`          | The collection supports [facets](facets.md).                                               |
-| `https://docs.nde.nl/integration-layer-api/rest/v1/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
+| `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
+| `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
+| `https://docs.nde.nl/integration-layer-api/rest/v0/facets`          | The collection supports [facets](facets.md).                                               |
+| `https://docs.nde.nl/integration-layer-api/rest/v0/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
 Capabilities are a property of a single collection. For example, a simple search or advanced search applies to the items of the collection that offers it and does not descend into its subcollections. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
 

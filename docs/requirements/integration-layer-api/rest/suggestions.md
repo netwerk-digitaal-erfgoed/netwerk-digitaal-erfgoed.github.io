@@ -183,7 +183,7 @@ An example of the response body of the integration layer:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/suggestions",
   "type": "Collection",
   "name": "Suggestions",
@@ -291,7 +291,7 @@ An example of the response body of the integration layer:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/suggestions/combinations?q=mil",
   "type": "SuggestionCollection",
   "name": "Keyword and entity suggestions",
@@ -310,8 +310,9 @@ An example of the response body of the integration layer:
       "type": "SuggestionItem",
       "relevance": 92,
       "value": {
+        "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/5678",
-        "type": "CreativeWork",
+        "type": ["CreativeWork"],
         "name": "Windmill at Wijk bij Duurstede"
         // Other properties...
       }
