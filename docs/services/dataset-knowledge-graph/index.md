@@ -511,7 +511,7 @@ Remember that the report covers the validated *sample* only (`samples-per-class`
 ## Access
 
 - **Datastory** for visual aggregate insights across all datasets: [datastories.demo.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph](https://datastories.demo.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph/index.html).
-- **SPARQL endpoint** for direct queries: `https://sparql.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph`.
+- **SPARQL endpoint** for direct queries: [sparql.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph](https://sparql.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph). Opened in a browser, the same URL shows a query editor; SPARQL clients get results.
 - **Query UI** with autocompletion and these sample queries: [qlever.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph](https://qlever.netwerkdigitaalerfgoed.nl/dataset-knowledge-graph).
 
 ### Dataset description
