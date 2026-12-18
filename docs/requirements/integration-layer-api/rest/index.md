@@ -11,13 +11,13 @@ This specification defines how integration layers and presentation layers exchan
 
 ## Version
 
-This is **version 0.12.0** of the specification.
+This is **version 0.13.0** of the specification.
 
 It is the **initial development** version, version zero. Breaking changes are introduced within the same major version, following [semantic versioning for version zero](https://semver.org/#spec-item-4).
 
-## Design considerations
+## Design principles
 
-The specification follows these considerations:
+The specification follows these principles:
 
 1. **Use standard REST patterns**. The specification leverages common RESTful practices to simplify API development and consumption.
 2. **Adhere to Dutch government rules**. The specification adheres to the [REST API Design Rules](https://gitdocumentatie.logius.nl/publicatie/api/adr/2.2.2/) of the Dutch government to improve developer experience and interoperability.
@@ -30,16 +30,14 @@ Various examples in this specification illustrate how the rules, data models and
 - The examples assume an integration layer API lives at `https://example.org/` and uses version `1`. A real integration layer uses its own domain and may use a different version.
 - Path identifiers in the examples are readable slugs, such as `painters` in `https://example.org/v1/collections/painters`. This makes the examples easier to understand. A real integration layer may use other path identifiers, such as UUIDs.
 
-<br />
+## To do
 
-:::note To do
+:::note
 
-- Explain that the API specification uses discovery patterns; it makes API implementations dynamic and self-documenting. This is essential for a generic, extensible specification that can be used by all sorts of integration layers.
 - Specify the root endpoint of the API, e.g. `/v1`.
   - This endpoint allows presentation layers to discover the entry points of the API (e.g. `/v1/entities`, `/v1/collections`) and its `availableLanguages`
   - Refer to the version of the NDE API reference specification that the API implements (e.g. `"conformsTo": "https://docs.nde.nl/integration-layer-api/rest/v1"`)
   - Draw inspiration from [OGC API](https://docs.ogc.org/is/19-072/19-072.html#_65d42b57-7d32-4f4e-963b-ba0d4f190f27)?
 - Add support for OGC API's [conformance declaration](advanced-search.md#conformance) endpoint, to discover the CQL2 operators of the integration layer.
-- Specify how an integration layer can extend the capabilities of its API using the patterns in the specification, e.g. with custom functionality or resources. Add examples.
 
 :::

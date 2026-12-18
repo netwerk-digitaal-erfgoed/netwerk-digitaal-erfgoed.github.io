@@ -23,17 +23,18 @@ The specification is divided into two sub specifications: one for [REST](/integr
 
 Following the specification helps both kinds of developer. Integration layer developers can build an integration layer API more easily — they can follow the specification instead of designing their own. Presentation layer developers can build a presentation layer once and reuse it with any integration layer that follows the same specification, reducing the need for custom integrations.
 
-## Design considerations
-
-The specification follows these considerations:
-
-1. **Support the goal of the NDE**. The NDE aims to make digital heritage more accessible to end users. The specification supports that goal by making it easier for presentation layers to use heritage information in their user-facing applications. It provides functionality that presentation layers need for that, such as simple and advanced search, facets and suggestions for autocompletion. It is not meant for use by applications that are not presentation layers, such as applications that harvest or synchronise large amounts of data and need bulk exports or incremental updates.
-2. **Stay agnostic and abstract**. The specification is an abstraction over the underlying data stores, query languages and technologies that integration layers use internally. It defines a standard API, but does not prescribe how an integration layer implements that API. Integration layers differ in their data stores and software, and a presentation layer must be able to rely on the same API regardless of those choices.
-
 ## Definitions
 
 1. An **integration layer** integrates heritage information from multiple data providers and exposes it through an API for use by one or more presentation layers.
 2. A **presentation layer** uses heritage information from integration layers and makes it accessible to end users, e.g. via websites or mobile apps.
+
+## Design principles
+
+The specification follows these principles:
+
+1. **Make heritage information easy to use in presentation layers**. The NDE wants digital heritage to be more accessible to end users. To support that goal, the specification helps presentation layers use heritage information more easily in their user-facing applications. It defines functionality that presentation layers need, such as simple and advanced search, facets and suggestions for autocompletion. It is not meant for use by applications that are not presentation layers, such as applications that harvest or synchronise large amounts of data and need bulk exports or incremental updates.
+2. **Stay agnostic about the implementation**. The specification is an abstraction over the underlying data stores, query languages and technologies that integration layers use internally. It defines a standard API, but does not prescribe how an integration layer implements that API. Integration layers differ in their data stores and software, and a presentation layer must be able to rely on the same API regardless of those choices.
+3. **Support different levels of complexity**. The specification is meant for both straightforward integration and presentation layers with a few functions, small amounts of data and standard vocabularies, and complex integration and presentation layers with rich functions, large amounts of data and custom vocabularies. Functionality such as search, facets and suggestions is optional, which means an integration layer can implement only what it needs and add more later.
 
 ## Audience
 
