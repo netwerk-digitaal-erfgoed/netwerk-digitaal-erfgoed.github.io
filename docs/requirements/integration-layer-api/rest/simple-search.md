@@ -11,7 +11,7 @@ A simple search lets a user find items in a collection with a keyword query and 
 
 A simple search is optional. An integration layer _MAY_ implement it, depending on its requirements. An integration layer that needs filters, such as date ranges, geolocation or facet values, can implement an [advanced search](advanced-search.md) instead.
 
-A collection that supports a simple search advertises the `https://docs.nde.nl/integration-layer-api/rest/v1/simple-search` capability.
+A collection that supports a simple search advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search` capability.
 
 ## Endpoint: Simple search
 
@@ -60,7 +60,7 @@ An example of the response of the integration layer:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,value:asc",
   "type": "CuratedCollection",
   "name": "Masterpieces",
@@ -71,8 +71,9 @@ An example of the response of the integration layer:
     "type": "Page",
     "items": [
       {
+        "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
-        "type": "CreativeWork",
+        "type": ["CreativeWork"],
         "name": "The Night Watch"
         // Other properties...
       }
@@ -95,10 +96,10 @@ An example of the response of the integration layer:
     }
   ],
   "capabilities": [
-    "https://docs.nde.nl/integration-layer-api/rest/v1/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v1/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v1/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/v1/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search",
+    "https://docs.nde.nl/integration-layer-api/rest/v0/facets",
+    "https://docs.nde.nl/integration-layer-api/rest/v0/suggestions"
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
@@ -121,13 +122,14 @@ An example of the response of the integration layer:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,value:asc&page=2",
   "type": "Page",
   "items": [
     {
+      "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/5678",
-      "type": "CreativeWork",
+      "type": ["CreativeWork"],
       "name": "The Milkmaid"
       // Other properties...
     }

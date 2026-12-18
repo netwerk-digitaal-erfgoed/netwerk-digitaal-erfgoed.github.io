@@ -13,7 +13,7 @@ Entities are what every integration layer is about. They are the heritage inform
 
 ## Data model
 
-An entity is a specialisation of a [Resource](resources.md#resource): it has an `id`, a `type` and a `name`. An entity is abstract: there is no entity whose type is `Entity`. Every entity has one of the concrete types that an integration layer defines, published as part of its [type vocabulary](types.md).
+An entity is a specialisation of a [Resource](resources.md#resource): it has an `id`, a `type` and a `name`. An entity is abstract: there is no entity whose type is `Entity`. Every entity has one of the concrete types that an integration layer defines, published as part of its [entity vocabulary](vocabularies.md).
 
 The following class diagram visualises how entity types relate to a Resource and to each other. It shows two examples of the concrete types an integration layer can define, 'Heritage object' and 'Person':
 
@@ -78,7 +78,7 @@ An integration layer chooses the data model of its entities. It decides which en
 1. The integration layer _MUST_ publish the **URI** of the entity of the data provider. A presentation layer can then show the URI to its users so that they can access the original information. It also allows a presentation layer to request the original information, in addition to the information that the integration layer provides.
 1. The integration layer _MUST_ publish information about the **licence** of an entity, at least its URI and name, if provided by the data provider. A presentation layer can then show the conditions under which the information may be used.
 
-The integration layer decides which properties in its data model express these requirements. The integration layer _MUST_ publish those choices in its [type vocabulary](types.md) and JSON-LD context.
+The integration layer decides which properties in its data model express these requirements. The integration layer _MUST_ publish those choices in its [entity vocabulary](vocabularies.md).
 
 ## Recommended data models
 
@@ -163,9 +163,9 @@ The response body depends on the data model of the entity. An example:
 
 ```json
 {
-  "@context": "https://example.org/v1/context.json",
+  "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
   "id": "https://example.org/v1/entities/1234",
-  "type": "CreativeWork",
+  "type": ["CreativeWork"],
   "name": "The Night Watch",
   "additionalType": [
     {
@@ -179,7 +179,7 @@ The response body depends on the data model of the entity. An example:
   "creator": [
     {
       "id": "https://example.org/v1/entities/5678",
-      "type": "Person",
+      "type": ["Person"],
       "name": "Rembrandt"
     }
   ],
