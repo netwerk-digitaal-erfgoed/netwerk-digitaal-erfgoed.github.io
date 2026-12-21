@@ -23,7 +23,7 @@ The core vocabulary is versioned together with the API specification. Version `v
 
 The specification defines **entity vocabularies** for modelling [entities](entities.md): identifiable things relevant to heritage, such as a painting, a person or a place. An entity vocabulary depends on the information that an integration layer is about. That information may differ between integration layers. For example, an integration layer about archival documents may need a different entity vocabulary than an integration layer about works of art.
 
-The specification currently focuses on one **basic entity vocabulary**, based on the [Schema.org Application Profile for NDE](https://docs.nde.nl/schema-profile/). Other, more specialised entity vocabularies may follow. The basic entity vocabulary is optional. An integration layer _MAY_ use it if it serves its information and its presentation layers. An integration layer _MAY_ also define its [own entity vocabulary](#custom-vocabulary) instead.
+The specification defines one **basic entity vocabulary**, based on the [Schema.org Application Profile for NDE](https://docs.nde.nl/schema-profile/). Other, more specialised entity vocabularies may follow. The basic entity vocabulary is optional. An integration layer _MAY_ use it if it serves its information and its presentation layers. An integration layer _MAY_ also define its [own entity vocabulary](#custom-vocabulary) instead.
 
 The basic entity vocabulary is versioned together with the API specification. Version `v0` of the vocabulary is published as a JSON-LD context at `https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json`. A new major version gets its own context URI with the matching version.
 
