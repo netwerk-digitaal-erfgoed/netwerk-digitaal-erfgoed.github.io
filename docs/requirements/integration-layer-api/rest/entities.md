@@ -130,7 +130,7 @@ REST developers may expect endpoints per entity type, such as `/v1/persons/{pers
 - **The type of an entity can change.** A data provider may reclassify an entity, or the integration layer may add a type. For example, an entity recorded as a `Place` may later be described as a `City`. If the type were in the URI, changing it would either change the entity's URI or leave the URI describing the entity incorrectly. Its URI must stay the same through such a change.
 - **Every integration layer chooses its own entity types.** The specification does not define entity types. One integration layer may expose persons and places, while another exposes only works of art. It cannot define endpoints for types that each layer decides on its own.
 
-The specification also does not define endpoints that list entities by type, such as `/v1/persons` or `/v1/places`. The same reasons apply as for entity URIs: an entity can have several types, its type can change, and each integration layer chooses its own entity types. Integration layers can group entities of a type in a curated collection, such as a 'Persons' collection.
+The specification also does not define endpoints that list entities by type, such as `/v1/persons` or `/v1/places`. The same reasons apply as for entity URIs: an entity can have several types, its type can change, and each integration layer chooses its own entity types. Integration layers can group entities of a type in a [curated collection](collections.md), such as a 'Persons' collection.
 
 ### Internal storage and lookup
 
