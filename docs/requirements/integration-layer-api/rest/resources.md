@@ -69,7 +69,7 @@ A Resource, regardless of type, contains at least the following properties:
 
 The integration layer _MUST_ include `type` in every resource of the data model, except for a resource that it only references at a URI outside its own API. It _MUST_ include `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
 
-Not every document that this specification describes is a resource of the data model. A [Queryables](advanced-search.md#queryables) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
+Not every document that this specification describes is a resource of the data model. A [Queryables](queryables-sortables.md#queryables) or [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
 
 ### Example
 
@@ -150,8 +150,10 @@ A Collection contains at least the following properties:
 | `suggestions.id`      | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
 | `suggestions.type`    | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
 | `suggestions.name`    | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `queryables`          | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](advanced-search.md#queryables).                                                            |
+| `queryables`          | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection supports filtering its items by properties. See [Queryables](queryables-sortables.md#queryables).                                                        |
 | `queryables.id`       | string     | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
+| `sortables`           | object     | 0 or 1      | The Sortables resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties. See [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection).                 |
+| `sortables.id`        | string     | 1           | The identifier of the Sortables resource.                                                                                                                                                                                                                                                                        |
 | `capabilities`        | array      | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](#capability-discovery).                                                                                                           |
 
 ### Graph
@@ -225,15 +227,16 @@ This specification defines the paths of some collections and the endpoints that 
 | `/{version}/collections`                     | The [root curated collection](collections.md#endpoint-retrieve-the-root-collection).                                       |
 | `/{version}/collections/{collection}`        | A [curated collection](collections.md#endpoint-retrieve-a-collection).                                                     |
 | `{collection-path}/search`                   | The [advanced search endpoint](advanced-search.md#endpoint-advanced-search) of a collection.                               |
-| `{collection-path}/queryables`               | The [Queryables resource](advanced-search.md#endpoint-queryables) of a collection.                                         |
+| `{collection-path}/queryables`               | The [Queryables resource](queryables-sortables.md#endpoint-retrieve-the-queryables-of-a-collection) of a collection.       |
+| `{collection-path}/sortables`                | The [Sortables resource](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection) of a collection.         |
 | `{collection-path}/facets`                   | The [facet collections](facets.md#endpoint-retrieve-the-facet-collections-of-a-collection) of a collection.                |
 | `{collection-path}/facets/{facet}`           | One [facet collection](facets.md#endpoint-retrieve-a-facet-collection).                                                    |
 | `{collection-path}/suggestions`              | The [suggestion collections](suggestions.md#endpoint-retrieve-the-suggestion-collections-of-a-collection) of a collection. |
 | `{collection-path}/suggestions/{suggestion}` | One [suggestion collection](suggestions.md#endpoint-retrieve-a-suggestion-collection).                                     |
 
-The words `collections`, `facets`, `queryables`, `suggestions` and `search` are reserved: the identifying part of a path, such as `{collection}`, `{facet}` or `{suggestion}`, _MUST NOT_ be one of them. A path like `/{version}/collections/facets` would otherwise match two of the paths above at once: the collection 'facets', and the facet collections of the root collection. Neither the integration layer nor a presentation layer can then say which one a URI means. A collection named `search` would in the same way be indistinguishable from the advanced search endpoint of the root collection.
+The words `collections`, `facets`, `queryables`, `sortables`, `suggestions` and `search` are reserved: the identifying part of a path, such as `{collection}`, `{facet}` or `{suggestion}`, _MUST NOT_ be one of them. A path like `/{version}/collections/facets` would otherwise match two of the paths above at once: the collection 'facets', and the facet collections of the root collection. Neither the integration layer nor a presentation layer can then say which one a URI means. A collection named `search` would in the same way be indistinguishable from the advanced search endpoint of the root collection.
 
-A presentation layer does not have to build these paths. It finds the facet collections, the suggestion collections and the Queryables resource of a collection in the `facets`, `suggestions` and `queryables` properties, which hold the full URI of each resource. The fixed paths tell an integration layer where to put them, and give a presentation layer a URI it can link to.
+A presentation layer does not have to build these paths. It finds the facet collections, the suggestion collections, the Queryables resource and the Sortables resource of a collection in the `facets`, `suggestions`, `queryables` and `sortables` properties, which hold the full URI of each resource. The fixed paths tell an integration layer where to put them, and give a presentation layer a URI it can link to.
 
 An integration layer chooses the identifying part of each path. See [Path identifiers](#path-identifiers) for the requirements. A collection has one path, regardless of how many collections it is a part of.
 
@@ -428,7 +431,7 @@ Expanding the template with `3` gives `https://example.org/v1/collections/object
 https://example.org/v1/collections/objects?q=rembrandt{&page}
 ```
 
-Expanding this template with `3` gives `https://example.org/v1/collections/objects?q=rembrandt&page=3`. Because the integration layer builds the template, it contains every parameter that selects the result set, such as `q`, `orderBy`, `size`, `search` and `context`. A presentation layer _MUST NOT_ add or change any other parameter: it only fills in the page number. That way it cannot lose a filter or a sort order while navigating.
+Expanding this template with `3` gives `https://example.org/v1/collections/objects?q=rembrandt&page=3`. Because the integration layer builds the template, it contains every parameter that selects the result set, such as `q`, `sortby`, `size`, `search` and `context`. A presentation layer _MUST NOT_ add or change any other parameter: it only fills in the page number. That way it cannot lose a filter or a sort order while navigating.
 
 The value of the `page` variable is the number of the page. A presentation layer expands the template when it wants a specific page whose number it already knows, such as the page that a user selected or the page it calculated from an item offset. Only when it starts from a page URI that it did not build itself, such as a bookmark or an external link, does it read the `page` query parameter of that URI to learn the number.
 
@@ -576,7 +579,7 @@ Capabilities are a property of a single collection. For example, a simple search
 
 The `capabilities` property tells a presentation layer that a collection supports a feature. It does not tell it how to use that feature; the endpoints and query parameters of the collection do.
 
-Some capabilities come with a property that points to another resource. The `facets` property of a collection points to its list of facet collections; see [Facets](facets.md). The `suggestions` property points to its list of suggestion collections; see [Suggestions](suggestions.md). The `queryables` property points to its Queryables resource; see [Queryables](advanced-search.md#queryables).
+Some capabilities come with a property that points to another resource. The `facets` property of a collection points to its list of facet collections; see [Facets](facets.md). The `suggestions` property points to its list of suggestion collections; see [Suggestions](suggestions.md). The `queryables` property points to its Queryables resource; see [Queryables](queryables-sortables.md#queryables). The `sortables` property points to its Sortables resource; see [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection).
 
 :::note To be discussed
 

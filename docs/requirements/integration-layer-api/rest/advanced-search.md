@@ -11,7 +11,7 @@ An advanced search lets a user narrow down the items of a collection with filter
 
 An advanced search is optional. An integration layer _MAY_ implement it, depending on its requirements. A keyword search without filters is available as a [simple search](simple-search.md).
 
-A collection that supports an advanced search advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability. It also exposes a [Queryables resource](#queryables), which lists the properties that a filter may use.
+A collection that supports an advanced search advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability. It also exposes a [Queryables resource](queryables-sortables.md#queryables), which lists the properties that a filter may use, and a [Sortables resource](queryables-sortables.md#sortables), which lists the properties that items may be sorted on.
 
 ## Search object
 
@@ -21,30 +21,23 @@ The search object is an abstraction over query languages that developers may alr
 
 A search object has the following properties:
 
-| Name                  | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| --------------------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`                   | string    | 0 or 1      | A keyword query. It has the same meaning as the `q` query parameter of a [simple search](simple-search.md#endpoint-simple-search). When the search object also has a `filter`, an item _MUST_ match both.                                                                                                                                                                                                                                     |
-| `orderBy`             | array     | 0 or 1      | An ordered list of sort criteria. The criteria apply in array order. If absent, the integration layer defines the order. It has the same meaning as the `orderBy` query parameter of a [simple search](simple-search.md#endpoint-simple-search).                                                                                                                                                                                              |
-| `orderBy[*]`          | object    | 1           | A sort criterion.                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `orderBy[*].property` | string    | 1           | The property to sort on. It _MUST_ be one of the properties that the collection supports for sorting. Which properties a collection supports, and what they mean, is documented with that collection.                                                                                                                                                                                                                                         |
-| `orderBy[*].order`    | string    | 1           | The direction of the sort. It _MUST_ be `asc` or `desc`.                                                                                                                                                                                                                                                                                                                                                                                      |
-| `size`                | number    | 0 or 1      | The maximum number of items to retrieve. It has the same meaning as the `size` query parameter of a [simple search](simple-search.md#endpoint-simple-search).                                                                                                                                                                                                                                                                                 |
-| `filter`              | object    | 0 or 1      | A CQL2 filter expression. See [Filters](#filters).                                                                                                                                                                                                                                                                                                                                                                                            |
-| `context`             | string    | 0 or 1      | An identifier for an [advanced search](#endpoint-advanced-search) of the context collection. It is used only by [facet collections](facets.md) and [suggestion collections](suggestions.md), to select the items on which their own items are based. The presentation layer _MUST_ pass an identifier that identifies an advanced search of that context collection; otherwise the integration layer _MUST_ respond with a `400` status code. |
+| Name        | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`         | string    | 0 or 1      | A keyword query. It has the same meaning as the `q` query parameter of a [simple search](simple-search.md#endpoint-simple-search). When the search object also has a `filter`, an item _MUST_ match both.                                                                                                                                                                                                                                     |
+| `sortby`    | array     | 0 or 1      | An ordered list of sort criteria. The criteria apply in array order. If absent, the integration layer defines the order. It has the same meaning as the `sortby` query parameter of a [simple search](simple-search.md#endpoint-simple-search).                                                                                                                                                                                               |
+| `sortby[*]` | string    | 1           | A sort criterion. It _MUST_ be a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending.                                                                                                                                                                                                      |
+| `size`      | number    | 0 or 1      | The maximum number of items to retrieve. It has the same meaning as the `size` query parameter of a [simple search](simple-search.md#endpoint-simple-search).                                                                                                                                                                                                                                                                                 |
+| `filter`    | object    | 0 or 1      | A CQL2 filter expression. See [Filters](#filters).                                                                                                                                                                                                                                                                                                                                                                                            |
+| `context`   | string    | 0 or 1      | An identifier for an [advanced search](#endpoint-advanced-search) of the context collection. It is used only by [facet collections](facets.md) and [suggestion collections](suggestions.md), to select the items on which their own items are based. The presentation layer _MUST_ pass an identifier that identifies an advanced search of that context collection; otherwise the integration layer _MUST_ respond with a `400` status code. |
 
-`q` and `filter` are complementary. `q` is a keyword query: it matches text across a set of properties that the integration layer defines, and it produces the relevance score that an `orderBy` criterion can use. `filter` is a boolean condition over the properties that the Queryables resource declares; it selects items but does not affect their relevance. An integration layer _MUST_ combine them with a logical AND: an item is included only if it matches the keyword query and satisfies the filter.
+`q` and `filter` are complementary. `q` is a keyword query: it matches text across a set of properties that the integration layer defines, and it produces the relevance score that a `sortby` criterion can use. `filter` is a boolean condition over the properties that the Queryables resource declares; it selects items but does not affect their relevance. An integration layer _MUST_ combine them with a logical AND: an item is included only if it matches the keyword query and satisfies the filter.
 
 An example of a search object:
 
 ```json
 {
   "q": "rembrandt",
-  "orderBy": [
-    {
-      "property": "relevance",
-      "order": "desc"
-    }
-  ],
+  "sortby": ["-relevance"],
   "size": 20
 }
 ```
@@ -53,35 +46,29 @@ The example searches the collection for items that match the keyword query `remb
 
 If the search object is invalid, the integration layer _MUST_ respond with a `400` status code. See [Filter expressions](#filter-expressions) for the validation of a filter.
 
-:::note To be discussed
-
-Add support for OGC API's [`/sortables`](https://docs.ogc.org/is/23-058r2/23-058r2.html#rc_sortables) endpoint, to discover the properties that may be used to sort the items in a collection?
-
-:::
-
 ## Filters
 
 A presentation layer can narrow down the items of a collection with filters. Filters are part of a [search object](#search-object). A presentation layer sends filters in the `filter` property of a search object to the advanced search endpoint.
 
 This specification uses the [Common Query Language (CQL2)](https://docs.ogc.org/is/21-065r2/21-065r2.html) for filters, in its JSON encoding. It has a [JSON Schema](https://schemas.opengis.net/cql2/1.0/cql2.json) which integration layers and presentation layers can use to validate a filter before executing or sending it. It also has an ecosystem of programming libraries for building, parsing and validating filters. An integration layer translates a CQL2 filter to the native query language of its data store.
 
-Which filters a collection supports is described in two places. The [conformance declaration](#conformance) of the API lists the CQL2 operators that the API supports. The [Queryables resource](#queryables) of the collection lists the properties that a filter may use. Together they determine what a presentation layer can filter on.
+Which filters a collection supports is described in two places. The [conformance declaration](#conformance) of the API lists the CQL2 operators that the API supports. The [Queryables resource](queryables-sortables.md#queryables) of the collection lists the properties that a filter may use. Together they determine what a presentation layer can filter on.
 
 This specification describes the following filter types:
 
-| Filter type | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Example                                                              |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| String      | Matches text with `=`, `in` or `like`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Name starts with "Rem"                                               |
-| Number      | Compares numbers with `=`, `in`, `>`, `>=`, `<`, `<=` or `between`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Number of pages is at least 300                                      |
-| Date        | Compares dates with `=`, `in`, `>`, `>=`, `<` or `<=`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Date of creation is between 1900 and 1950                            |
-| Boolean     | Compares a boolean with `=` or `in`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Item has an image                                                    |
-| Geolocation | Matches a location with a spatial operator such as `s_within`, using a geometry such as a bounding box or polygon.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Location of creation is inside a bounding box around Delft           |
-| Facet       | Matches the dimension of one of the collection's facet collections with `=`, `in`, `a_contains` or `not a_overlaps`, depending on the dimension's type. A facet filter uses the [dimension](facets.md#dimension) of a facet collection: the queryable that the facet collection groups by. A presentation layer translates a selected facet item into a filter on that dimension. It uses the item's `id` or `name` as the value. For a range value, it uses its `min` and `max` as the bounds of the range; for a boolean value, it uses its `value` as the operand. The dimension _MUST_ be a property that the collection's [Queryables resource](#queryables) declares. | Creator is "Rembrandt" or "Vincent van Gogh", and Type is "Painting" |
-| Set         | Matches all or none of a set of values with `a_contains` or `not a_overlaps`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Creator includes both "Rembrandt" and "Vincent van Gogh"             |
+| Filter type | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Example                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| String      | Matches text with `=`, `in` or `like`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Name starts with "Rem"                                               |
+| Number      | Compares numbers with `=`, `in`, `>`, `>=`, `<`, `<=` or `between`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Number of pages is at least 300                                      |
+| Date        | Compares dates with `=`, `in`, `>`, `>=`, `<` or `<=`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Date of creation is between 1900 and 1950                            |
+| Boolean     | Compares a boolean with `=` or `in`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Item has an image                                                    |
+| Geolocation | Matches a location with a spatial operator such as `s_within`, using a geometry such as a bounding box or polygon.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Location of creation is inside a bounding box around Delft           |
+| Facet       | Matches the dimension of one of the collection's facet collections with `=`, `in`, `a_contains` or `not a_overlaps`, depending on the dimension's type. A facet filter uses the [dimension](facets.md#dimension) of a facet collection: the queryable that the facet collection groups by. A presentation layer translates a selected facet item into a filter on that dimension. It uses the item's `id` or `name` as the value. For a range value, it uses its `min` and `max` as the bounds of the range; for a boolean value, it uses its `value` as the operand. The dimension _MUST_ be a property that the collection's [Queryables resource](queryables-sortables.md#queryables) declares. | Creator is "Rembrandt" or "Vincent van Gogh", and Type is "Painting" |
+| Set         | Matches all or none of a set of values with `a_contains` or `not a_overlaps`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Creator includes both "Rembrandt" and "Vincent van Gogh"             |
 
 All filter types use the same CQL2 syntax. They differ only in the operators that apply and in the type of the operands that those operators expect.
 
-A presentation layer _MUST_ only use operators that the API's [conformance declaration](#conformance) covers and properties that the collection's [Queryables resource](#queryables) declares. Ignoring an unsupported filter would silently give the presentation layer more items than it asked for.
+A presentation layer _MUST_ only use operators that the API's [conformance declaration](#conformance) covers and properties that the collection's [Queryables resource](queryables-sortables.md#queryables) declares. Ignoring an unsupported filter would silently give the presentation layer more items than it asked for.
 
 ### Conformance
 
@@ -118,7 +105,7 @@ The `filter` property holds one CQL2 expression. An expression is a JSON object.
 
 Put in the `filter` property of a search object, it matches items that have the creator with ID `https://example.org/v1/entities/1234`.
 
-The integration layer _MUST_ validate the expression against the CQL2 JSON Schema, against the operators in the API's [conformance declaration](#conformance), and against the properties in the collection's [Queryables resource](#queryables). If the expression is invalid or contains an unsupported operator or property, the integration layer _MUST_ respond with a `400` status code.
+The integration layer _MUST_ validate the expression against the CQL2 JSON Schema, against the operators in the API's [conformance declaration](#conformance), and against the properties in the collection's [Queryables resource](queryables-sortables.md#queryables). If the expression is invalid or contains an unsupported operator or property, the integration layer _MUST_ respond with a `400` status code.
 
 ### Operators
 
@@ -136,7 +123,7 @@ CQL2 supports various operators. The table underneath lists examples of operator
 | `a_overlaps`              | Multi-valued property         | Shares at least one value. Use `not a_overlaps` for 'contains none'.                    |
 | `s_within`                | Location                      | Is inside a bounding box or polygon.                                                    |
 
-Operator support is the same for every collection: it follows from the conformance declaration, not from a capability of a collection. Property support differs per collection and is described by the collection's [Queryables resource](#queryables).
+Operator support is the same for every collection: it follows from the conformance declaration, not from a capability of a collection. Property support differs per collection and is described by the collection's [Queryables resource](queryables-sortables.md#queryables).
 
 ### Examples
 
@@ -547,16 +534,6 @@ CQL2 is independent of the data store of an integration layer. The table below s
 | `s_within` with `Polygon` | `geo_shape` with a polygon                   | `property:(...)` polygon with the corners                                    | `ST_Within` with `ST_GeomFromGeoJSON` |
 | `casei`, `accenti`        | depends on the analyzer or normalizer        | case-insensitive by default                                                  | `ILIKE` or `lower()`                  |
 
-## Queryables
-
-A Queryables resource describes the properties of a collection that a [filter](#filters) may refer to. It is a machine-readable list of property names and their data types. With it, a presentation layer can build a filter without guessing which properties exist.
-
-A Queryables resource is a JSON Schema document, not a resource of the [data model](resources.md). A collection refers to it with a `queryables` property that holds its identifier.
-
-The resource follows the [Queryables requirements class](https://docs.ogc.org/is/19-079r2/19-079r2.html). That standard defines the resource, its media type and the shape of its response.
-
-A Queryables resource describes properties, not operators. Which CQL2 operators the API supports is declared once, in the API's [conformance declaration](#conformance). The integration layer _MUST_ expose the Queryables resource of a collection that advertises the [advanced search](#endpoint-advanced-search) capability.
-
 ## Search identifier
 
 An advanced search needs an identifier. The identifier identifies the initial search request, the `POST` request in which the presentation layer sends the search criteria. A presentation layer cannot repeat those criteria in later requests: it retrieves pages and facets with `GET` requests, which have no request body. The identifier lets the presentation layer refer to the same search in those requests.
@@ -578,7 +555,7 @@ The integration layer _MUST_ bind an identifier to the collection and to the sea
 
 The integration layer _MUST_ include the identifier in every URI that navigates the search results: the `id` of the page, `prev.id`, `next.id`, `partOf.id`, `partOf.pageUriTemplate`, `partOf.first.id` and `partOf.last.id`. It _MUST_ also include it in the `id`, `first.id`, `first.next.id`, `last.id` and `pageUriTemplate` of the filtered collection.
 
-The `search` parameter and the simple search parameters (`q`, `orderBy`, `size`) are mutually exclusive. A presentation layer _MUST NOT_ combine them in one request. If it does, the integration layer _MUST_ respond with a `400` status code.
+The `search` parameter and the simple search parameters (`q`, `sortby`, `size`) are mutually exclusive. A presentation layer _MUST NOT_ combine them in one request. If it does, the integration layer _MUST_ respond with a `400` status code.
 
 A [facet collection](facets.md) and a [suggestion collection](suggestions.md) can also use the `context` parameter. It holds the identifier of an advanced search of the collection's context collection. It is independent of the `search` parameter: `search` refers to an advanced search of the collection itself, while `context` refers to an advanced search of its context collection. See the search context of [facet collections](facets.md#search-context) and [suggestion collections](suggestions.md#search-context).
 
@@ -619,7 +596,7 @@ The presentation layer _MUST_ send a JSON-formatted [search object](#search-obje
 
 ### Response body
 
-The response is the filtered `Collection`. If the collection is divided into pages, it includes the first page in `first`; otherwise it includes all matching items in `items`. The response URIs contain the [search identifier](#search-identifier).
+The response body has the properties of a [Collection](collections.md#endpoint-retrieve-a-collection) when the collection is not divided into pages, or of a [Page](collections.md#endpoint-retrieve-a-page-in-a-collection) when it is. No additional properties are defined. The response URIs contain the [search identifier](#search-identifier).
 
 ### Example
 
@@ -632,12 +609,7 @@ Content-Type: application/json
 
 {
   "q": "rembrandt",
-  "orderBy": [
-    {
-      "property": "relevance",
-      "order": "asc"
-    }
-  ]
+  "sortby": ["relevance"]
 }
 ```
 
@@ -690,103 +662,14 @@ An example of the response of the integration layer:
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
+  },
+  "sortables": {
+    "id": "https://example.org/v1/collections/masterpieces/sortables"
   }
 }
 ```
 
 The response indicates that the advanced search has 42 results, that the collection includes its first page in `first`, and that the next page is page 2. The `search` parameter in the URIs of properties `id`, `first.id`, `first.next.id`, `last.id` and `pageUriTemplate` is an identifier for a search object.
-
-## Endpoint: Queryables
-
-The endpoint returns the [Queryables resource](#queryables) of a collection: a JSON Schema document that lists the properties a filter may use, with their data types. A presentation layer requests it before it builds a filter. The integration layer _MUST_ implement this endpoint for every collection that supports advanced search.
-
-### HTTP request
-
-`GET /{version}/{collection-path}/queryables`
-
-### Path parameters
-
-| Name              | Data type | Cardinality | Description                                                                       |
-| ----------------- | --------- | ----------- | --------------------------------------------------------------------------------- |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                            |
-| `collection-path` | string    | 1           | The path of the collection. Example: `collections/objects` or `collections/3333`. |
-
-### Query parameters
-
-None.
-
-### Request body
-
-None.
-
-### Response headers
-
-| Name           | Value                     |
-| -------------- | ------------------------- |
-| `Content-Type` | `application/schema+json` |
-
-### Response body
-
-The integration layer _MUST_ return a [JSON Schema](https://json-schema.org/draft/2020-12) document as the body. It describes one object: the collection's properties. The following requirements apply:
-
-- `$schema` _MUST_ be `https://json-schema.org/draft/2020-12/schema`.
-- `$id` _MUST_ be the URI of the Queryables resource, without query parameters.
-- `type` _MUST_ be `object`.
-- `properties` _MUST_ contain one entry for every property that a filter may use. The key of an entry is the property name that a presentation layer puts in a CQL2 `property` reference.
-- `title` and `description` _SHOULD_ describe the resource and each property, in plain language.
-- A property _MUST_ have a `type`, such as `string`, `number`, `integer`, `boolean` or `array`, with `items` for an array. A property _MAY_ add constraints, such as `enum`, `minimum` or `maximum`.
-- A date or date-time property _MUST_ have `type` `string` and `format` `date` or `date-time`.
-- A geolocation property _MUST NOT_ have a `type` or `$ref`. It _MUST_ have a `format` that starts with `geometry-`, such as `geometry-point` or `geometry-polygon`.
-- `additionalProperties` determines what happens with a property that is not declared. If it is `false`, the integration layer _MUST_ respond with a `400` status code when a filter uses another property. If it is `true` or omitted, another property is allowed and evaluates to `null` when the item has no such value.
-
-A property name is an opaque reference. The integration layer decides how it maps to its data model. That matters for nested data: CQL2 has no syntax for a path into a nested object; every filterable value needs its own name. For example, an item with a nested `creator.name` can expose a queryable `creatorName` next to its top-level `name`.
-
-### Example
-
-Example of the response body of the Queryables resource of a collection of heritage objects:
-
-```json
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/v1/collections/objects/queryables",
-  "type": "object",
-  "title": "Heritage objects",
-  "description": "The properties of heritage objects that can be used in a filter",
-  "properties": {
-    "name": {
-      "title": "Name",
-      "description": "The name of the heritage object",
-      "type": "string"
-    },
-    "dateCreated": {
-      "title": "Date of creation",
-      "description": "The date on which the object was created",
-      "type": "string",
-      "format": "date"
-    },
-    "hasImage": {
-      "title": "Has image",
-      "description": "Whether the object has an image",
-      "type": "boolean"
-    },
-    "creator": {
-      "title": "Creator",
-      "description": "The identifiers of the creators of the object",
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "locationCreated": {
-      "title": "Location of creation",
-      "description": "The place where the object was created",
-      "format": "geometry-point"
-    }
-  }
-}
-```
-
-The response indicates that a filter on this collection may use five properties. `name` is a string, `dateCreated` is a date, `hasImage` is a boolean, `creator` is an array of identifiers and `locationCreated` is a point geometry.
 
 ## Anatomy of an advanced search
 
@@ -795,10 +678,10 @@ An advanced search takes several requests. A presentation layer starts the searc
 The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow, but the identifier still appears in the URIs of the collection.
 
 1. **Check the capability.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability.
-2. **Retrieve the Queryables.** The presentation layer requests the collection's [Queryables resource](#queryables) to learn which properties a filter may use.
+2. **Retrieve the Queryables and Sortables.** The presentation layer requests the collection's [Queryables resource](queryables-sortables.md#queryables) to learn which properties a filter may use, and, if it sorts on a property, its [Sortables resource](queryables-sortables.md#sortables) to learn which properties may be sorted on.
 3. **Submit the search.** A presentation layer sends a `POST` request with a [search object](#search-object) to the search endpoint of the collection, using the properties that the Queryables resource declares and the operators that the API's [conformance declaration](#conformance) lists. The integration layer runs the search and returns the filtered `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. It gives the search an identifier and includes it as the `search` parameter in every URI that refers to the search.
 4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`. If the collection has a [`pageUriTemplate`](resources.md#collection), it can also expand that template with a page number to go straight to a page. It passes the `search` parameter unchanged. It does not send the search object again: the identifier already refers to it.
-5. **Retrieve facets (optional).** A presentation layer requests each [facet collection](facets.md) separately, with the `context` parameter set to the identifier of the advanced search of the collection. It can set `size` and `orderBy` per request; every facet can therefore show its own number of items in its own order. The facet items and their counts then cover only the items that match the search. The `search` parameter of the facet collection refers to an advanced search of the facet collection itself, not to the context collection.
+5. **Retrieve facets (optional).** A presentation layer requests each [facet collection](facets.md) separately, with the `context` parameter set to the identifier of the advanced search of the collection. It can set `size` and `sortby` per request; every facet can therefore show its own number of items in its own order. The facet items and their counts then cover only the items that match the search. The `search` parameter of the facet collection refers to an advanced search of the facet collection itself, not to the context collection.
 6. **Start another search.** A new search is a new `POST` request with a new search object. It gets its own identifier. An identifier is bound to its collection and its search object; it cannot be used for another collection or another search.
 
 Steps 1 and 2 are discovery, not part of the search itself. Their results change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them for later searches; the [caching](rules.md#caching) headers of the responses determine for how long.
@@ -814,9 +697,11 @@ sequenceDiagram
     PL->>IL: GET /v1/collections/objects
     IL-->>PL: Collection with `advanced-search` capability
 
-    Note over PL,IL: 2. Retrieve the Queryables
+    Note over PL,IL: 2. Retrieve the Queryables and Sortables
     PL->>IL: GET /v1/collections/objects/queryables
     IL-->>PL: JSON Schema with the filterable properties
+    PL->>IL: GET /v1/collections/objects/sortables
+    IL-->>PL: JSON Schema with the sortable properties
 
     Note over PL,IL: 3. Submit the search
     PL->>IL: POST /v1/collections/objects/search<br/>Search object
