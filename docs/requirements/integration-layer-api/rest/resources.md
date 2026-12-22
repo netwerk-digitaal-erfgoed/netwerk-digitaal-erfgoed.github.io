@@ -363,7 +363,7 @@ A page has three properties that point to its place in the collection:
 
 If a collection is divided into pages, the integration layer _MUST_ include the first page in `first`, with that page's items and, if there is one, its `next` link. This allows a presentation layer to retrieve the first page from the collection response, without a second request. The number of items and their order are determined by the collection, but can be changed by the presentation layer.
 
-In a collection response, only `first` contains items. `last` is a reference, and the `prev` and `next` links of a page are references too. With these properties, a presentation layer walks through a collection. It requests the collection and retrieves the first page from `first`. It then follows `first.next` until there is no `next` left, which means it has reached the end. It goes back with `prev`, or it jumps to the end with the collection's `last`.
+In a collection response, only `first` contains items. `last` is a reference, and the `prev` and `next` links of a page are references too. With these properties, a presentation layer walks through a collection. It requests the collection and retrieves the first page from `first`. It then follows `first.next` until there is no `next` left; at that point it has reached the end. It goes back with `prev`, or it jumps to the end with the collection's `last`.
 
 A collection that is empty is not divided into pages: it has no `first`, and its `items` is empty.
 
@@ -557,7 +557,7 @@ This indicates that every resource is available in Dutch and English.
 
 A collection or page response without a search or filter contains the same resources in every language. The integration layer _MUST NOT_ omit a resource from `items` because one of its properties has no value in the response language. The integration layer _MUST_ ensure that `totalItems` and `estimatedTotalItems` count the same resources in every language, and that the number of pages, `first` and `last` describe the same set.
 
-When a request searches or filters a collection, the response contains only the matching items. Text matching _MAY_ be language-dependent: a query may match a name in one language and not in another. The integration layer decides how it matches text, which means it may match in the response language, in another language, or in all supported languages. The same search or filter can therefore return different items and a different `totalItems` per language. The language used for matching does not change the response language: the integration layer may match a resource by its English name and return its Dutch representation, or the other way around.
+When a request searches or filters a collection, the response contains only the matching items. Text matching _MAY_ be language-dependent: a query may match a name in one language and not in another. The integration layer decides how it matches text; it may match in the response language, in another language, or in all supported languages. The same search or filter can therefore return different items and a different `totalItems` per language. The language used for matching does not change the response language: the integration layer may match a resource by its English name and return its Dutch representation, or the other way around.
 
 ## Capability discovery
 
