@@ -19,7 +19,7 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### HTTP request
 
-`GET /{version}/{collection-path}?q={q}&orderBy={orderBy}&size={size}&page={page}`
+`GET /{version}/{collection-path}?q={q}&sortby={sortby}&size={size}&page={page}`
 
 ### Path parameters
 
@@ -30,12 +30,12 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### Query parameters
 
-| Name      | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                            |
-| --------- | --------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`       | string    | 0 or 1      | A keyword query for filtering the items. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                    |
-| `orderBy` | string    | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is `property` or `property:order`, where `property` is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), and `order` is `asc` or `desc`. Example: `relevance:desc,name:asc`. |
-| `size`    | number    | 0 or 1      | The maximum number of items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                  |
-| `page`    | string    | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                             |
+| Name     | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                         |
+| -------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`      | string    | 0 or 1      | A keyword query for filtering the items. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                                 |
+| `sortby` | string    | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. Example: `-relevance,name`. |
+| `size`   | number    | 0 or 1      | The maximum number of items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                               |
+| `page`   | string    | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                          |
 
 ### Request body
 
@@ -50,7 +50,7 @@ The response depends on the endpoint that the request addresses. A request to a 
 An example request from a presentation layer:
 
 ```http
-GET /v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc
+GET /v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name
 Host: example.org
 ```
 
@@ -61,13 +61,13 @@ An example of the response of the integration layer:
 ```json
 {
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
-  "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc",
+  "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name",
   "type": "CuratedCollection",
   "name": "Masterpieces",
   "totalItems": 42,
-  "pageUriTemplate": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc{&page}",
+  "pageUriTemplate": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name{&page}",
   "first": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=1",
+    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=1",
     "type": "Page",
     "items": [
       {
@@ -80,12 +80,12 @@ An example of the response of the integration layer:
       // Other items...
     ],
     "next": {
-      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=2",
+      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=2",
       "type": "Page"
     }
   },
   "last": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=3",
+    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=3",
     "type": "Page"
   },
   "partOf": [
@@ -115,7 +115,7 @@ The response indicates that the simple search has 42 results, that the collectio
 An example request from a presentation layer for a page in the same search:
 
 ```http
-GET /v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=2
+GET /v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=2
 Host: example.org
 ```
 
@@ -126,7 +126,7 @@ An example of the response of the integration layer:
 ```json
 {
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
-  "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=2",
+  "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=2",
   "type": "Page",
   "items": [
     {
@@ -139,25 +139,25 @@ An example of the response of the integration layer:
     // Other items...
   ],
   "prev": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=1",
+    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=1",
     "type": "Page"
   },
   "next": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=3",
+    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=3",
     "type": "Page"
   },
   "partOf": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc",
+    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name",
     "type": "CuratedCollection",
     "name": "Masterpieces",
     "totalItems": 42,
-    "pageUriTemplate": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc{&page}",
+    "pageUriTemplate": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name{&page}",
     "first": {
-      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=1",
+      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=1",
       "type": "Page"
     },
     "last": {
-      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&orderBy=relevance:desc,name:asc&page=3",
+      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=3",
       "type": "Page"
     }
   }
