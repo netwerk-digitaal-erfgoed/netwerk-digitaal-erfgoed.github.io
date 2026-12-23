@@ -28,6 +28,10 @@ The resource follows the [Sortables requirements class](https://docs.ogc.org/is/
 
 The `sortby` parameter and its syntax follow the [Sorting requirements class](https://docs.ogc.org/DRAFTS/24-030.html) of the _OGC API - Features - Part 8: Sorting draft_.
 
+## Languages
+
+Queryables and Sortables resources contain literals meant to help developers of presentation layers understand the properties; they are not end user content. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header indicates in which language the literals are written.
+
 ## Endpoint: Retrieve the queryables of a collection
 
 The endpoint returns the [Queryables resource](#queryables) of a collection: a JSON Schema document that lists the properties a filter may use. A presentation layer requests it before it builds a filter. It can cache the response according to its [caching headers](rules.md#caching) and reuse it for later requests. The integration layer _MUST_ implement this endpoint for every collection that publishes a `queryables` property in its response. Conversely, a collection that implements this endpoint _MUST_ publish its `queryables` property.

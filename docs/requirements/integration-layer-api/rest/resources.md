@@ -69,7 +69,7 @@ A Resource, regardless of type, contains at least the following properties:
 
 The integration layer _MUST_ include `type` in every resource of the data model, except for a resource that it only references at a URI outside its own API. It _MUST_ include `id` and `name` when they are known. The combination of these properties allow a presentation layer to identify a resource.
 
-Not every document that this specification describes is a resource of the data model. A [Queryables](queryables-sortables.md#queryables) or [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection) resource is a JSON Schema document, and an [error](rules.md#error-handling) is a Problem Details document. Those documents follow their own standard, which defines their properties and their media type.
+Not every resource or response described in this specification is a resource of the data model. A [Queryables](queryables-sortables.md#queryables) or [Sortables](queryables-sortables.md#sortables) resource returns a JSON Schema document, and an [error response](rules.md#error-handling) contains a Problem Details document. Those documents follow their own standards, which define their properties and their media type.
 
 ### Example
 
@@ -546,7 +546,7 @@ The downside is that a presentation layer cannot always tell what it received. A
 
 :::
 
-The integration layer _MUST_ publish the supported languages at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
+The integration layer _MUST_ publish the languages of the resources of the data model at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
 
 ```json
 {
@@ -554,7 +554,7 @@ The integration layer _MUST_ publish the supported languages at the API root in 
 }
 ```
 
-This indicates that every resource is available in Dutch and English.
+This indicates that every resource of the data model is available in Dutch and English. Developer-focused content, such as [error responses](rules.md#error-handling), and [Queryables](queryables-sortables.md#queryables) and [Sortables](queryables-sortables.md#sortables) resources, is not subject to language negotiation and may support a different set of languages; see [Languages](rules.md#languages).
 
 ### Items
 

@@ -11,7 +11,7 @@ This specification defines how integration layers and presentation layers exchan
 
 ## Version
 
-This is **version 0.14.0** of the specification.
+This is **version 0.14.1** of the specification.
 
 It is the **initial development** version, version zero. Breaking changes are introduced within the same major version, following [semantic versioning for version zero](https://semver.org/#spec-item-4).
 
@@ -29,6 +29,7 @@ Various examples in this specification illustrate how the rules, data models and
 
 - The examples assume an integration layer API lives at `https://example.org/` and uses version `1`. A real integration layer uses its own domain and may use a different version.
 - Path identifiers in the examples are readable slugs, such as `painters` in `https://example.org/v1/collections/painters`. This makes the examples easier to understand. A real integration layer may use other path identifiers, such as UUIDs.
+- Text in the examples is in English for understandability by the readers of this specification. The content that an integration layer actually serves depends on the heritage information it makes accessible, for example in Dutch.
 
 ## To do
 

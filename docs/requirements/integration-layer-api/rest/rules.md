@@ -121,7 +121,7 @@ The integration layer _MUST_ serve the API's content in one or more languages, s
 1. A response _MUST_ be in exactly one language. The integration layer _MUST NOT_ include the same resource in more than one language in one response. A presentation layer _MUST_ issue separate requests for different languages, with different `Accept-Language` header values.
 1. The integration layer _MUST_ send the `Vary: Accept-Language` header to indicate to a presentation layer that it supports content negotiation for languages. This informs a presentation layer that changing the value of the `Accept-Language` header in a request will yield a different, language-aware representation of a resource.
 
-Error documents are not subject to these negotiation rules. See [Error handling](#error-handling).
+[Error responses](#error-handling) and [Queryables and sortables](queryables-sortables.md) resources contain developer-focused content, not end user content, and are not subject to these language negotiation rules; they may support a different set of languages.
 
 ### Example
 
@@ -289,7 +289,7 @@ The following table lists common status codes:
 When an error occurs, the integration layer _MUST_ return an error response that meets the following requirements:
 
 1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
-1. The integration layer _MAY_ return error information in a fixed language, such as English; this information is not subject to [language negotiation](#languages). It _MUST_ set the `Content-Language` header to the language of the information. That language does not have to match the `Accept-Language` header.
+1. Error responses contain literals meant to help developers of presentation layers understand the error; they are not end user content. The integration layer _MUST_ return error responses in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch.
 1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
 
 | Name     | Data type | Cardinality | Description                                                                                                                                                                                                                                                                               |
@@ -298,6 +298,8 @@ When an error occurs, the integration layer _MUST_ return an error response that
 | `title`  | string    | 1           | A short, human-readable summary of the problem type. For example: `Resource not found` for every resource that could not be retrieved by the integration layer.                                                                                                                           |
 | `detail` | string    | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                                                                                                                                                  |
 | `type`   | string    | 0 or 1      | The identifier of the problem type. It is _RECOMMENDED_ that the integration layer sets it: it allows a presentation layer to uniquely identify the problem type instead of having to interpret the strings in `title` or `detail`. Example: `https://example.org/v1/problems/not-found`. |
+
+Error responses are not subject to [language negotiation](#languages) because the `Accept-Language` header of the request describes the language of the requested resource for end users, not the language of the error information for developers. The `Content-Language` header indicates in which language the literals are written.
 
 ### Example
 
@@ -309,7 +311,7 @@ Content-Type: application/problem+json
 Content-Language: en
 ```
 
-Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error document.
+Note that the integration layer has responded with the `application/problem+json` media type, even though the presentation layer may not have listed it in its `Accept` header. This is allowed by the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/#field.accept). The `Content-Language` header names the language of the error response.
 
 An example of the response body of the integration layer:
 
