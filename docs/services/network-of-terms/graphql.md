@@ -480,6 +480,7 @@ hierarchies already looks for it. `place` holds only what SKOS cannot state.
 | Goudse straten | name, coordinates |
 | Adamlink: straten in Amsterdam | name, coordinates |
 | Adamlink: historische adressen in Amsterdam | name, coordinates |
+| Wikidata (lookup only) | name, coordinates, country, classes as `additionalType` |
 
 - `name` is the place’s name without the qualifier a source adds to tell places with the
   same name apart: ‘Hoorn’ where the `prefLabel` reads ‘Hoorn (Z-H)’.
@@ -493,6 +494,10 @@ hierarchies already looks for it. `place` holds only what SKOS cannot state.
   for a ring road far from it. Most streets in Gouda that have disappeared have none.
 - An Amsterdam address with several points, which a few have, gets one of them.
 - Coordinates out of range, such as a latitude above 90, are left out.
+- Wikidata counts an item as a place when it has coordinates on Earth, so a battle or a
+  public sculpture with coordinates gets a `place` too. Where an item has several
+  coordinates, one of them is returned. Places in the Netherlands get `NL` from the Kingdom
+  of the Netherlands, since Wikidata keeps the code there.
 
 ### Persons
 
@@ -650,6 +655,7 @@ A term that denotes an organization carries an `organization` field, `null` like
 | Brabantse personen & organisaties | types, founding and dissolution dates, locations, descriptions |
 | Indisch Erfgoed Thesaurus | founding and dissolution dates, locations |
 | WO2-thesaurus | founding and dissolution dates, locations |
+| Wikidata (lookup only) | classes as types, founding and dissolution dates, headquarters as locations, parent organizations |
 
 For example, from RKDartists:
 
@@ -720,6 +726,10 @@ query {
   organization’s existence: RKD has Société Céramique active in Maastricht from 1850,
   under its predecessors, and under its own name from 1863. Use `foundingDate` and
   `dissolutionDate` for that, which the KB states and RKD does not.
+- Wikidata counts an item as an organization when it states a headquarters, a parent
+  organization or a legal form. An organization that states none of these gets no
+  `organization`. A museum or university with coordinates gets both `place` and
+  `organization`.
 
 :::note Only what SKOS cannot express
 
