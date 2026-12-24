@@ -172,12 +172,13 @@ None.
 
 The response body _MUST_ contain at least the properties underneath. Additional properties depend on the data model of the entity, defined by the integration layer.
 
-| Name       | Data type | Cardinality | Description                                                                 |
-| ---------- | --------- | ----------- | --------------------------------------------------------------------------- |
-| `@context` | string    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs. |
-| `id`       | string    | 1           | The identifier of the entity.                                               |
-| `type`     | string    | 1           | The type of the entity.                                                     |
-| `name`     | string    | 1           | The name of the entity.                                                     |
+| Name       | Data type | Cardinality | Description                                                                                                                                                              |
+| ---------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@context` | string    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                              |
+| `id`       | string    | 1           | The identifier of the entity.                                                                                                                                            |
+| `type`     | array     | 1           | The types of the entity. It _MUST_ contain at least one type. It _MUST_ be an array, even when the entity has only one type, for predictable use by presentation layers. |
+| `type[*]`  | string    | 1           | A type of the entity.                                                                                                                                                    |
+| `name`     | string    | 1           | The name of the entity.                                                                                                                                                  |
 
 ### Example
 
@@ -206,6 +207,13 @@ The response body depends on the data model of the entity. An example:
     }
   ],
   "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall...",
+  "isBasedOn": {
+    "id": "https://id.rijksmuseum.nl/200107928"
+  },
+  "associatedMedia": {
+    "id": "https://iiif.micr.io/PJEZO/manifest",
+    "encodingFormat": "application/ld+json;profile=\"http://iiif.io/api/presentation/3/context.json\""
+  },
   "dateCreated": "1642",
   "creator": [
     {
