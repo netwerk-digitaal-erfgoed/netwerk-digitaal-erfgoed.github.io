@@ -609,11 +609,11 @@ Content-Type: application/json
 
 {
   "q": "rembrandt",
-  "sortby": ["relevance"]
+  "sortby": ["-relevance"]
 }
 ```
 
-This tells the integration layer that the presentation layer is searching for resources in the 'Masterpieces' collection that match the keyword 'rembrandt' and that matching resources must be ordered by relevance, ascending.
+This tells the integration layer that the presentation layer is searching for resources in the 'Masterpieces' collection that match the keyword 'rembrandt' and that matching resources must be ordered by relevance, descending.
 
 An example of the response of the integration layer:
 
@@ -673,13 +673,13 @@ The response indicates that the advanced search has 42 results, that the collect
 
 ## Anatomy of an advanced search
 
-An advanced search takes several requests. A presentation layer starts the search with one request and then uses the search identifier that the response contains to retrieve further results.
+An advanced search works in a few steps. A presentation layer starts the search with one request and then uses the search identifier from the response to retrieve further results.
 
 The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow, but the identifier still appears in the URIs of the collection.
 
-1. **Check the capability.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability.
-2. **Retrieve the Queryables and Sortables.** The presentation layer requests the collection's [Queryables resource](queryables-sortables.md#queryables) to learn which properties a filter may use, and, if it sorts on a property, its [Sortables resource](queryables-sortables.md#sortables) to learn which properties may be sorted on.
-3. **Submit the search.** A presentation layer sends a `POST` request with a [search object](#search-object) to the search endpoint of the collection, using the properties that the Queryables resource declares and the operators that the API's [conformance declaration](#conformance) lists. The integration layer runs the search and returns the filtered `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. It gives the search an identifier and includes it as the `search` parameter in every URI that refers to the search.
+1. **Discover the capabilities.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability. Its response also contains the `queryables` property, which points to the collection's [Queryables resource](queryables-sortables.md#queryables), and the `sortables` property, which points to the collection's [Sortables resource](queryables-sortables.md#sortables).
+2. **Retrieve the Queryables and Sortables.** The presentation layer requests the Queryables resource to learn which properties a filter may use, and its Sortables resource to learn which properties may be sorted on.
+3. **Send the search request.** A presentation layer sends a `POST` request with a [search object](#search-object) to the search endpoint of the collection, using the properties that the Queryables resource declares and the operators that the API's [conformance declaration](#conformance) lists, and using the property names that the Sortables resource declares. The integration layer runs the search and returns the matching `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. It gives the search an identifier and includes it as the `search` parameter in every URI that refers to the search.
 4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`. If the collection has a [`pageUriTemplate`](resources.md#collection), it can also expand that template with a page number to go straight to a page. It passes the `search` parameter unchanged. It does not send the search object again: the identifier already refers to it.
 5. **Retrieve facets (optional).** A presentation layer requests each [facet collection](facets.md) separately, with the `context` parameter set to the identifier of the advanced search of the collection. It can set `size` and `sortby` per request; every facet can therefore show its own number of items in its own order. The facet items and their counts then cover only the items that match the search. The `search` parameter of the facet collection refers to an advanced search of the facet collection itself, not to the context collection.
 6. **Start another search.** A new search is a new `POST` request with a new search object. It gets its own identifier. An identifier is bound to its collection and its search object; it cannot be used for another collection or another search.
@@ -693,30 +693,30 @@ sequenceDiagram
     participant PL as Presentation layer
     participant IL as Integration layer
 
-    Note over PL,IL: 1. Check the capability
-    PL->>IL: GET /v1/collections/objects
-    IL-->>PL: Collection with `advanced-search` capability
+    Note over PL,IL: 1. Discover the capabilities
+    PL->>IL: GET /v1/collections/masterpieces
+    IL-->>PL: Collection with `advanced-search` capability and `sortables` and `queryables` links
 
     Note over PL,IL: 2. Retrieve the Queryables and Sortables
-    PL->>IL: GET /v1/collections/objects/queryables
-    IL-->>PL: JSON Schema with the filterable properties
-    PL->>IL: GET /v1/collections/objects/sortables
+    PL->>IL: GET /v1/collections/masterpieces/queryables
+    IL-->>PL: JSON Schema with the queryable properties
+    PL->>IL: GET /v1/collections/masterpieces/sortables
     IL-->>PL: JSON Schema with the sortable properties
 
-    Note over PL,IL: 3. Submit the search
-    PL->>IL: POST /v1/collections/objects/search<br/>Search object
+    Note over PL,IL: 3. Send the search request
+    PL->>IL: POST /v1/collections/masterpieces/search<br/>Search object
     Note over IL: Run the search and give it an identifier
-    IL-->>PL: Collection with `search=abc` in its URIs, including the first page
+    IL-->>PL: Collection with matching items, including the first page, and `search=abc` in its URIs
 
     Note over PL,IL: 4. Retrieve further results
-    PL->>IL: GET /v1/collections/objects?search=abc&page=2
+    PL->>IL: GET /v1/collections/masterpieces?search=abc&page=2
     IL-->>PL: Page 2 with `search=abc` in its URIs
 
     Note over PL,IL: 5. Retrieve facets
-    PL->>IL: GET /v1/collections/objects/facets/creators?context=abc
+    PL->>IL: GET /v1/collections/masterpieces/facets/creators?context=abc
     IL-->>PL: Facet collection for the search results
 
     Note over PL,IL: 6. Start another search
-    PL->>IL: POST /v1/collections/objects/search<br/>A new search object
+    PL->>IL: POST /v1/collections/masterpieces/search<br/>A new search object
     IL-->>PL: Collection with `search=def` in its URIs
 ```
