@@ -541,7 +541,7 @@ The downside is that a presentation layer cannot always tell what it received. A
 
 :::
 
-The integration layer _MUST_ publish the languages of the resources of the data model at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
+The integration layer _MUST_ publish the languages it supports for content intended for end users at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
 
 ```json
 {
@@ -549,7 +549,7 @@ The integration layer _MUST_ publish the languages of the resources of the data 
 }
 ```
 
-This indicates that the integration layer supports Dutch and English for content intended for end users. Developer-focused content, such as [error responses](rules.md#error-handling), and [Queryables](queryables-sortables.md#queryables) and [Sortables](queryables-sortables.md#sortables) resources, is not subject to language negotiation and uses a fixed language, which may differ from the languages available for content intended for end users; see [Languages](rules.md#languages).
+This indicates that the integration layer supports Dutch and English for that content. Developer-focused content, such as [error responses](rules.md#error-handling), and [Queryables](queryables-sortables.md#queryables) and [Sortables](queryables-sortables.md#sortables) resources, is not subject to language negotiation and uses a fixed language, which may differ from the languages published in `availableLanguages`; see [Languages](rules.md#languages).
 
 ### Items
 
