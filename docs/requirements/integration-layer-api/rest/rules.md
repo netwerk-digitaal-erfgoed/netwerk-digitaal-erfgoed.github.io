@@ -111,7 +111,7 @@ Both responses carry the same body. A JSON-LD-aware presentation layer interpret
 
 ## Languages
 
-The integration layer _MUST_ serve the API's content in one or more languages, such as Dutch or English. The integration layer must allow presentation layers to request content in a preferred language, even if the integration layer only supports one language. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
+The integration layer _MUST_ serve content intended for end users in one or more languages, such as Dutch or English. The integration layer must allow presentation layers to request content in a preferred language, even if the integration layer only supports one language. This section lists the main requirements — see the [HTTP Semantics](https://www.rfc-editor.org/info/rfc9110/) for more information.
 
 1. A presentation layer _MAY_ send the `Accept-Language` header in its request to indicate which language it prefers. Its value _MUST_ conform to the [HTTP semantics](https://www.rfc-editor.org/info/rfc9110/#section-12.5.4). For example, the value may contain a specific language tag (e.g. `nl`), a list of language tags (e.g. `nl, en`) or any language (`*`).
 1. The integration layer _MUST_ negotiate the response language from the `Accept-Language` header. It _MUST_ match the language ranges in that header to the languages it supports, case-insensitively and using the basic filtering rules of [RFC 4647](https://www.rfc-editor.org/rfc/rfc4647.html), with lookup fallback. A range matches a supported tag that equals it or extends it with a subtag; `nl`, for example, matches `nl` and `nl-NL`. If the range does not match a supported tag, it falls back to its general language; `nl-NL` then matches `nl`. For each supported language, the most specific matching range determines its quality value and whether it is acceptable. The integration layer _MUST_ select the supported language with the highest quality value, and _SHOULD_ prefer an exact match when a range matches several tags. If several languages have the same highest quality value, the integration layer _MUST_ select one deterministically.
@@ -121,7 +121,7 @@ The integration layer _MUST_ serve the API's content in one or more languages, s
 1. A response _MUST_ be in exactly one language. The integration layer _MUST NOT_ include the same resource in more than one language in one response. A presentation layer _MUST_ issue separate requests for different languages, with different `Accept-Language` header values.
 1. The integration layer _MUST_ send the `Vary: Accept-Language` header to indicate to a presentation layer that it supports content negotiation for languages. This informs a presentation layer that changing the value of the `Accept-Language` header in a request will yield a different, language-aware representation of a resource.
 
-[Error responses](#error-handling) and [Queryables and sortables](queryables-sortables.md) resources contain developer-focused content, not end user content, and are not subject to these language negotiation rules; they may support a different set of languages.
+[Error responses](#error-handling) and [Queryables and sortables](queryables-sortables.md) resources contain developer-focused content, not content intended for end users, and are not subject to these language negotiation rules; they use a fixed language.
 
 ### Example
 
