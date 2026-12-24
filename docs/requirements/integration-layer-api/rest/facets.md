@@ -253,10 +253,10 @@ The endpoint retrieves all facet collections of a collection. The integration la
 
 ### Path parameters
 
-| Name              | Data type | Cardinality | Description                                                                               |
-| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
-| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
+| Name              | Value type | Cardinality | Description                                                                               |
+| ----------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string     | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string     | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
@@ -270,7 +270,7 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                  | Data type       | Cardinality | Description                                                                                                                                                                 |
+| Name                  | Value type      | Cardinality | Description                                                                                                                                                                 |
 | --------------------- | --------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@context`            | string          | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                 |
 | `id`                  | string          | 1           | The identifier of the collection.                                                                                                                                           |
@@ -350,21 +350,21 @@ The endpoint retrieves a facet collection. The integration layer _MUST_ implemen
 
 ### Path parameters
 
-| Name              | Data type | Cardinality | Description                                                                               |
-| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
-| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
-| `facet`           | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.               |
+| Name              | Value type | Cardinality | Description                                                                               |
+| ----------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string     | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string     | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
+| `facet`           | string     | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.               |
 
 ### Query parameters
 
-| Name      | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                               |
-| --------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`       | string    | 0 or 1      | A keyword query for filtering the facet items by their value. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                  |
-| `size`    | number    | 0 or 1      | The maximum number of facet items to retrieve. Minimum: 1. Default: 10. Maximum: defined by the integration layer (e.g. 100).                                                                                                                                                                                                                             |
-| `sortby`  | string    | 0 or 1      | The sorting order of the facet items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), such as `count` or `value`, optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. |
-| `search`  | string    | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of this facet collection. It filters and sorts the facet items. Mutually exclusive with `q`, `size` and `sortby`.                                                                                                                                                     |
-| `context` | string    | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of the context collection. It selects the items on which the facet items are based. See the [search context](#search-context).                                                                                                                                        |
+| Name      | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`       | string     | 0 or 1      | A keyword query for filtering the facet items by their value. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                  |
+| `size`    | number     | 0 or 1      | The maximum number of facet items to retrieve. Minimum: 1. Default: 10. Maximum: defined by the integration layer (e.g. 100).                                                                                                                                                                                                                             |
+| `sortby`  | string     | 0 or 1      | The sorting order of the facet items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), such as `count` or `value`, optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. |
+| `search`  | string     | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of this facet collection. It filters and sorts the facet items. Mutually exclusive with `q`, `size` and `sortby`.                                                                                                                                                     |
+| `context` | string     | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of the context collection. It selects the items on which the facet items are based. See the [search context](#search-context).                                                                                                                                        |
 
 ### Request body
 
@@ -374,7 +374,7 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                      | Data type        | Cardinality | Description                                                                                                                                                                                                                                                                                                                                       |
+| Name                      | Value type       | Cardinality | Description                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------- | ---------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@context`                | string           | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                                       |
 | `id`                      | string           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                 |
@@ -704,22 +704,22 @@ The endpoint retrieves a page in a facet collection. The integration layer _MUST
 
 ### Path parameters
 
-| Name              | Data type | Cardinality | Description                                                                               |
-| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
-| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
-| `facet`           | string    | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.               |
+| Name              | Value type | Cardinality | Description                                                                               |
+| ----------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string     | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string     | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
+| `facet`           | string     | 1           | The path identifier of the facet collection. Example: `creators` or `5555`.               |
 
 ### Query parameters
 
-| Name      | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                               |
-| --------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `page`    | string    | 1           | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                                                                 |
-| `q`       | string    | 0 or 1      | A keyword query for filtering the facet items by their value. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                  |
-| `size`    | number    | 0 or 1      | The maximum number of facet items to retrieve. Minimum: 1. Default: 10. Maximum: defined by the integration layer (e.g. 100).                                                                                                                                                                                                                             |
-| `sortby`  | string    | 0 or 1      | The sorting order of the facet items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), such as `count` or `value`, optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. |
-| `search`  | string    | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of this facet collection. It filters and sorts the facet items. Mutually exclusive with `q`, `size` and `sortby`.                                                                                                                                                     |
-| `context` | string    | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of the context collection. It selects the items on which the facet items are based. See the [search context](#search-context).                                                                                                                                        |
+| Name      | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`    | string     | 1           | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                                                                 |
+| `q`       | string     | 0 or 1      | A keyword query for filtering the facet items by their value. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                  |
+| `size`    | number     | 0 or 1      | The maximum number of facet items to retrieve. Minimum: 1. Default: 10. Maximum: defined by the integration layer (e.g. 100).                                                                                                                                                                                                                             |
+| `sortby`  | string     | 0 or 1      | The sorting order of the facet items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), such as `count` or `value`, optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. |
+| `search`  | string     | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of this facet collection. It filters and sorts the facet items. Mutually exclusive with `q`, `size` and `sortby`.                                                                                                                                                     |
+| `context` | string     | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of the context collection. It selects the items on which the facet items are based. See the [search context](#search-context).                                                                                                                                        |
 
 ### Request body
 
@@ -729,7 +729,7 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                         | Data type        | Cardinality | Description                                                                                                                                                                                                                  |
+| Name                         | Value type       | Cardinality | Description                                                                                                                                                                                                                  |
 | ---------------------------- | ---------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@context`                   | string           | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                  |
 | `id`                         | string           | 1           | The identifier of the current page.                                                                                                                                                                                          |

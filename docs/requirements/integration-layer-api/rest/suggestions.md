@@ -129,10 +129,10 @@ The endpoint retrieves all suggestion collections of a collection. The integrati
 
 ### Path parameters
 
-| Name              | Data type | Cardinality | Description                                                                                                  |
-| ----------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                                       |
-| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
+| Name              | Value type | Cardinality | Description                                                                                                  |
+| ----------------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
+| `version`         | string     | 1           | The version of the API. Example: `v1`.                                                                       |
+| `collection-path` | string     | 1           | The path of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
 
 ### Query parameters
 
@@ -146,7 +146,7 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                     | Data type            | Cardinality | Description                                                                                                                                                                      |
+| Name                     | Value type           | Cardinality | Description                                                                                                                                                                      |
 | ------------------------ | -------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@context`               | string               | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                      |
 | `id`                     | string               | 1           | The identifier of the collection.                                                                                                                                                |
@@ -228,20 +228,20 @@ The endpoint retrieves the suggestion items of a suggestion collection that matc
 
 ### Path parameters
 
-| Name              | Data type | Cardinality | Description                                                                                                  |
-| ----------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                                       |
-| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
-| `suggestion`      | string    | 1           | The path identifier of the suggestion collection. Example: `keywords` or `6666`.                             |
+| Name              | Value type | Cardinality | Description                                                                                                  |
+| ----------------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
+| `version`         | string     | 1           | The version of the API. Example: `v1`.                                                                       |
+| `collection-path` | string     | 1           | The path of the context collection. Example: `collections/objects` or `collections/objects/facets/creators`. |
+| `suggestion`      | string     | 1           | The path identifier of the suggestion collection. Example: `keywords` or `6666`.                             |
 
 ### Query parameters
 
-| Name      | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                        |
-| --------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `q`       | string    | 1           | A keyword query for filtering the suggestion items. The integration layer defines the minimum and maximum length and how the query is matched, e.g. by using prefix or infix search.                                                                                                                                                                               |
-| `size`    | number    | 0 or 1      | The maximum number of suggestion items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                                   |
-| `sortby`  | string    | 0 or 1      | The sorting order of the suggestion items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), such as `relevance` or `value`, optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. |
-| `context` | string    | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of the context collection. It selects the items on which the suggestion items are based. See the [search context](#search-context).                                                                                                                                            |
+| Name      | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `q`       | string     | 1           | A keyword query for filtering the suggestion items. The integration layer defines the minimum and maximum length and how the query is matched, e.g. by using prefix or infix search.                                                                                                                                                                               |
+| `size`    | number     | 0 or 1      | The maximum number of suggestion items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                                   |
+| `sortby`  | string     | 0 or 1      | The sorting order of the suggestion items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), such as `relevance` or `value`, optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. |
+| `context` | string     | 0 or 1      | An identifier for an [advanced search](advanced-search.md#endpoint-advanced-search) of the context collection. It selects the items on which the suggestion items are based. See the [search context](#search-context).                                                                                                                                            |
 
 ### Request body
 
@@ -251,7 +251,7 @@ None.
 
 The response body _MUST_ contain at least the following properties:
 
-| Name                  | Data type      | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                 |
+| Name                  | Value type     | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                 |
 | --------------------- | -------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@context`            | string         | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                                                 |
 | `id`                  | string         | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                           |

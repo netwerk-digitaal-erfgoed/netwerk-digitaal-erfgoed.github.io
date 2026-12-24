@@ -23,19 +23,19 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### Path parameters
 
-| Name              | Data type | Cardinality | Description                                                                               |
-| ----------------- | --------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `version`         | string    | 1           | The version of the API. Example: `v1`.                                                    |
-| `collection-path` | string    | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
+| Name              | Value type | Cardinality | Description                                                                               |
+| ----------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `version`         | string     | 1           | The version of the API. Example: `v1`.                                                    |
+| `collection-path` | string     | 1           | The path of the context collection. Example: `collections/objects` or `collections/3333`. |
 
 ### Query parameters
 
-| Name     | Data type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                         |
-| -------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`      | string    | 0 or 1      | A keyword query for filtering the items. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                                 |
-| `sortby` | string    | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. Example: `-relevance,name`. |
-| `size`   | number    | 0 or 1      | The maximum number of items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                               |
-| `page`   | string    | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                          |
+| Name     | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                         |
+| -------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`      | string     | 0 or 1      | A keyword query for filtering the items. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                                 |
+| `sortby` | string     | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. Example: `-relevance,name`. |
+| `size`   | number     | 0 or 1      | The maximum number of items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                               |
+| `page`   | string     | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                          |
 
 ### Request body
 

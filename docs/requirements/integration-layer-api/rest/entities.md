@@ -155,10 +155,10 @@ The endpoint retrieves one entity by its URI. The integration layer _MUST_ imple
 
 ### Path parameters
 
-| Name      | Data type | Cardinality | Description                                         |
-| --------- | --------- | ----------- | --------------------------------------------------- |
-| `version` | string    | 1           | The version of the API. Example: `v1`.              |
-| `entity`  | string    | 1           | The path identifier of the entity. Example: `1234`. |
+| Name      | Value type | Cardinality | Description                                         |
+| --------- | ---------- | ----------- | --------------------------------------------------- |
+| `version` | string     | 1           | The version of the API. Example: `v1`.              |
+| `entity`  | string     | 1           | The path identifier of the entity. Example: `1234`. |
 
 ### Query parameters
 
@@ -172,13 +172,13 @@ None.
 
 The response body _MUST_ contain at least the properties underneath. Additional properties depend on the data model of the entity, defined by the integration layer.
 
-| Name       | Data type | Cardinality | Description                                                                                                                                                              |
-| ---------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@context` | string    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                              |
-| `id`       | string    | 1           | The identifier of the entity.                                                                                                                                            |
-| `type`     | array     | 1           | The types of the entity. It _MUST_ contain at least one type. It _MUST_ be an array, even when the entity has only one type, for predictable use by presentation layers. |
-| `type[*]`  | string    | 1           | A type of the entity.                                                                                                                                                    |
-| `name`     | string    | 1           | The name of the entity.                                                                                                                                                  |
+| Name       | Value type | Cardinality | Description                                                                                                                                                              |
+| ---------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@context` | string     | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                              |
+| `id`       | string     | 1           | The identifier of the entity.                                                                                                                                            |
+| `type`     | array      | 1           | The types of the entity. It _MUST_ contain at least one type. It _MUST_ be an array, even when the entity has only one type, for predictable use by presentation layers. |
+| `type[*]`  | string     | 1           | A type of the entity.                                                                                                                                                    |
+| `name`     | string     | 1           | The name of the entity.                                                                                                                                                  |
 
 ### Example
 
