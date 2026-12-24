@@ -113,9 +113,9 @@ FacetItem --> Resource : value
 
 The integration layer determines which facet collections to support. For example, an integration layer that exposes information about:
 
-1. **paintings** defines the facet collection 'Technique', to categorise the techniques used for creating the works of art;
-1. **military personnel** defines the facet collection 'Military rank', to categorise the ranks of the persons;
-1. **cars** defines the facet collection 'Colour', to categorise the primary colours of the cars.
+- **paintings** defines the facet collection 'Technique', to categorise the techniques used for creating the works of art;
+- **military personnel** defines the facet collection 'Military rank', to categorise the ranks of the persons;
+- **cars** defines the facet collection 'Colour', to categorise the primary colours of the cars.
 
 The following table lists some common facet collections:
 

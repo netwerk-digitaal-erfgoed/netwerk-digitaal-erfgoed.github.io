@@ -51,10 +51,10 @@ An entity can be of any type. An integration layer decides which types are relev
 
 For example, an integration layer that exposes information about:
 
-1. **all sorts of heritage objects** where the exact type does not matter, defines the generic entity type 'Heritage object';
-1. **books** and **cars** defines the specific entity types 'Book' and 'Car';
-1. **historical places** defines the specific entity types 'City', 'Town' and 'Hamlet';
-1. **datasets** with heritage information defines the specific entity types 'Dataset' and 'Distribution'.
+- **all sorts of heritage objects** where the exact type does not matter, defines the generic entity type 'Heritage object';
+- **books** and **cars** defines the specific entity types 'Book' and 'Car';
+- **historical places** defines the specific entity types 'City', 'Town' and 'Hamlet';
+- **datasets** with heritage information defines the specific entity types 'Dataset' and 'Distribution'.
 
 The following table provides examples of common entity types:
 
@@ -136,12 +136,12 @@ The specification also does not define endpoints that list entities by type, suc
 
 The URI does not contain the entity type. The integration layer therefore resolves `{entity}` to the right entity through its own storage and lookup strategy. It can choose from several strategies, for example:
 
-1. **Store all entities together.** Keep all entities in one table, one document collection or one search index, regardless of their type. The integration layer looks up `{entity}` directly. This is the simplest option when the number of entities is manageable and queries are simple.
-2. **Store entities by type.** Keep separate tables, collections or indexes for types such as persons, places and objects when that makes lookups faster or simpler. The integration layer routes `{entity}` to the right store, for example by:
-   - including a stable routing hint in generated path identifiers such as `person-1234` and `place-9012`, which map to the persons and places stores. The hint identifies the store, not the entity's current type, and stays unchanged if the entity's type changes; or
-   - keeping a lookup index that records which store holds each entity, for example by mapping `{entity}` to an entity type or directly to the store name.
-3. **Store shared and type-specific properties separately.** Keep the common properties of all entities in one table and type-specific properties in separate tables, linked by the same identifier. The entity still has one `{entity}` and one lookup.
-4. **Sharding or partitioning by identifier.** When one logical store becomes too large for one server, split it into several parts. For example, the integration layer may distribute the store over four servers, numbered 0 to 3. To choose a server, it applies a fixed rule to `{entity}`, such as using the first character or a hash value. For example, the rule may assign `person-1234` to server 2, so every lookup of that entity goes to server 2. The entity type is not needed for this routing.
+- **Store all entities together.** Keep all entities in one table, one document collection or one search index, regardless of their type. The integration layer looks up `{entity}` directly. This is the simplest option when the number of entities is manageable and queries are simple.
+- **Store entities by type.** Keep separate tables, collections or indexes for types such as persons, places and objects when that makes lookups faster or simpler. The integration layer routes `{entity}` to the right store, for example by:
+  - including a stable routing hint in generated path identifiers such as `person-1234` and `place-9012`, which map to the persons and places stores. The hint identifies the store, not the entity's current type, and stays unchanged if the entity's type changes; or
+  - keeping a lookup index that records which store holds each entity, for example by mapping `{entity}` to an entity type or directly to the store name.
+- **Store shared and type-specific properties separately.** Keep the common properties of all entities in one table and type-specific properties in separate tables, linked by the same identifier. The entity still has one `{entity}` and one lookup.
+- **Sharding or partitioning by identifier.** When one logical store becomes too large for one server, split it into several parts. For example, the integration layer may distribute the store over four servers, numbered 0 to 3. To choose a server, it applies a fixed rule to `{entity}`, such as using the first character or a hash value. For example, the rule may assign `person-1234` to server 2, so every lookup of that entity goes to server 2. The entity type is not needed for this routing.
 
 In all strategies, `{entity}` remains globally unique and stable. Presentation layers do not need to know the chosen strategy; they follow the entity URI from collection items and entity properties.aa
 
