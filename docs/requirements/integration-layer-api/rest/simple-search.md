@@ -30,12 +30,12 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### Query parameters
 
-| Name     | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                         |
-| -------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`      | string     | 0 or 1      | A keyword query for filtering the items. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                                 |
-| `sortby` | string     | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. Example: `-relevance,name`. |
-| `size`   | number     | 0 or 1      | The maximum number of items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                               |
-| `page`   | string     | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                          |
+| Name     | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                          |
+| -------- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`      | string     | 0 or 1      | A keyword query for filtering the items. The integration layer defines the minimum and maximum length and how the query is matched.                                                                                                                                                                                                                  |
+| `sortby` | string     | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. Example: `dateCreated,name`. |
+| `size`   | number     | 0 or 1      | The maximum number of items to retrieve. The minimum is 1. The integration layer defines the maximum.                                                                                                                                                                                                                                                |
+| `page`   | string     | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                           |
 
 ### Request body
 
@@ -50,24 +50,24 @@ The response depends on the endpoint that the request addresses. A request to a 
 An example request from a presentation layer:
 
 ```http
-GET /v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name
+GET /v1/collections/objects?q=rembrandt&sortby=dateCreated,name
 Host: example.org
 ```
 
-This tells the integration layer that the presentation layer is searching for resources in the 'Masterpieces' collection that match the keyword 'rembrandt' and that matching resources must be ordered by relevance, descending, and then by name, ascending.
+This tells the integration layer that the presentation layer is searching for resources in the 'Heritage objects' collection that match the keyword 'rembrandt' and that matching resources must be ordered by date of creation, ascending, and then by name, ascending.
 
 An example of the response of the integration layer:
 
 ```json
 {
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
-  "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name",
+  "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name",
   "type": "CuratedCollection",
-  "name": "Masterpieces",
+  "name": "Heritage objects",
   "totalItems": 42,
-  "pageUriTemplate": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name{&page}",
+  "pageUriTemplate": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name{&page}",
   "first": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=1",
+    "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=1",
     "type": "Page",
     "items": [
       {
@@ -80,12 +80,12 @@ An example of the response of the integration layer:
       // Other items...
     ],
     "next": {
-      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=2",
+      "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=2",
       "type": "Page"
     }
   },
   "last": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=3",
+    "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=3",
     "type": "Page"
   },
   "partOf": [
@@ -96,16 +96,10 @@ An example of the response of the integration layer:
     }
   ],
   "capabilities": [
-    "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search"
   ],
-  "queryables": {
-    "id": "https://example.org/v1/collections/masterpieces/queryables"
-  },
   "sortables": {
-    "id": "https://example.org/v1/collections/masterpieces/sortables"
+    "id": "https://example.org/v1/collections/objects/sortables"
   }
 }
 ```
@@ -115,7 +109,7 @@ The response indicates that the simple search has 42 results, that the collectio
 An example request from a presentation layer for a page in the same search:
 
 ```http
-GET /v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=2
+GET /v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=2
 Host: example.org
 ```
 
@@ -126,7 +120,7 @@ An example of the response of the integration layer:
 ```json
 {
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
-  "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=2",
+  "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=2",
   "type": "Page",
   "items": [
     {
@@ -139,25 +133,25 @@ An example of the response of the integration layer:
     // Other items...
   ],
   "prev": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=1",
+    "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=1",
     "type": "Page"
   },
   "next": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=3",
+    "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=3",
     "type": "Page"
   },
   "partOf": {
-    "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name",
+    "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name",
     "type": "CuratedCollection",
-    "name": "Masterpieces",
+    "name": "Heritage objects",
     "totalItems": 42,
-    "pageUriTemplate": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name{&page}",
+    "pageUriTemplate": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name{&page}",
     "first": {
-      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=1",
+      "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=1",
       "type": "Page"
     },
     "last": {
-      "id": "https://example.org/v1/collections/masterpieces?q=rembrandt&sortby=-relevance,name&page=3",
+      "id": "https://example.org/v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=3",
       "type": "Page"
     }
   }
@@ -165,3 +159,41 @@ An example of the response of the integration layer:
 ```
 
 The response indicates that this is page 2 of the simple search, with a previous page and a next page. Its `partOf` is the filtered collection.
+
+## Anatomy of a simple search
+
+A simple search works in a few steps. A presentation layer first discovers which properties the collection may be sorted on, then uses those properties in the search request, and follows page URIs to retrieve further results.
+
+The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow.
+
+1. **Discover the capabilities.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search` capability. Its response also contains the `sortables` property, which points to the collection's [Sortables resource](queryables-sortables.md#sortables).
+2. **Retrieve the Sortables.** The presentation layer requests the Sortables resource to learn which properties the items may be sorted on. It builds every `sortby` parameter value from the property names that the Sortables resource declares.
+3. **Send the search request.** The presentation layer sends a `GET` request to the collection with `q` and, if it wants a specific order, `sortby`. It may also set `size`. The integration layer returns the matching `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. Every URI in the response that refers to the search keeps the same `q`, `sortby` and `size` parameters.
+4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`, or expands `pageUriTemplate` with a page number. It sends the same `q`, `sortby` and `size` values, so the pages keep the same order.
+5. **Start another search.** A new search is a new `GET` request to the collection, which may use another `q`, another `sortby` built from the Sortables resource or another `size`.
+
+Steps 1 and 2 are discovery, not part of the search itself. Their results change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them for later searches; the [caching](rules.md#caching) headers of the responses determine for how long.
+
+The following sequence diagram shows the requests for this paginated example:
+
+```mermaid
+sequenceDiagram
+    participant PL as Presentation layer
+    participant IL as Integration layer
+
+    Note over PL,IL: 1. Discover the capabilities
+    PL->>IL: GET /v1/collections/objects
+    IL-->>PL: Collection with the `simple-search` capability and `sortables` link
+
+    Note over PL,IL: 2. Retrieve the Sortables
+    PL->>IL: GET /v1/collections/objects/sortables
+    IL-->>PL: JSON Schema with the sortable properties
+
+    Note over PL,IL: 3. Send the search request
+    PL->>IL: GET /v1/collections/objects?q=rembrandt&sortby=dateCreated,name
+    IL-->>PL: Collection with matching items, including the first page
+
+    Note over PL,IL: 4. Retrieve further results
+    PL->>IL: GET /v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=2
+    IL-->>PL: Page 2 of the same results
+```
