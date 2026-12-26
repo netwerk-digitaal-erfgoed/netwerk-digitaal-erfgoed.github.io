@@ -206,7 +206,7 @@ The response body depends on the data model of the entity. An example:
       "name": "Painting"
     }
   ],
-  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall...",
+  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall (...)",
   "isBasedOn": {
     "id": "https://id.rijksmuseum.nl/200107928"
   },
