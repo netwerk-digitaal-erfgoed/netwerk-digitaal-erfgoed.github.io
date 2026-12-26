@@ -622,7 +622,7 @@ An example of the response of the integration layer:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/masterpieces?search=abc",
   "type": "CuratedCollection",
-  "name": "Masterpieces",
+  "name": { "en": ["Masterpieces"] },
   "totalItems": 42,
   "pageUriTemplate": "https://example.org/v1/collections/masterpieces?search=abc{&page}",
   "first": {
@@ -633,7 +633,7 @@ An example of the response of the integration layer:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
         "type": ["CreativeWork"],
-        "name": "The Night Watch"
+        "name": { "en": ["The Night Watch"] }
         // Other properties...
       }
       // Other items...
@@ -651,7 +651,7 @@ An example of the response of the integration layer:
     {
       "id": "https://example.org/v1/collections",
       "type": "CuratedCollection",
-      "name": "Collections"
+      "name": { "en": ["Collections"] }
     }
   ],
   "capabilities": [
