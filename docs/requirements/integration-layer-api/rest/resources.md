@@ -9,6 +9,24 @@ sidebar_position: 3
 
 The API of an integration layer is centered around resources. A resource represents a 'thing' of a certain type. It can correspond to anything — from a physical object (e.g. a building or a person) to an abstract concept (e.g. a collection or a type of art work).
 
+## Languages
+
+The integration layer makes information accessible through its resources. Data providers supply this information. The information may be multilingual, and translations may be complete or missing. For example, the name of 'The Night Watch' may be available in Dutch and English, while its description may be available only in Dutch; the available languages can differ per property. The specification therefore needs a sound way to handle multiple languages, property-specific language differences and missing translations.
+
+The integration layer _MUST_ serve content intended for end users in one or more languages. It _MAY_ choose which languages it supports, depending on the presentation layers it serves. Whichever languages it chooses, a resource keeps the same identity in every supported language: a resource is determined by its identity, not by the language in which it is described. A resource remains the same resource whether its name is in Dutch or English. The integration layer _MUST_ make every resource available in every language it supports. Changing the response language changes how that resource is represented, not whether it exists. A user who browses in Dutch still finds a resource whose literals are available only in English. The integration layer may leave the English literals out of the response, but not the resource.
+
+The integration layer negotiates the response language from the `Accept-Language` header, using the [language negotiation rules](rules.md#languages). It represents each resource in every supported language using the information that its data providers supply. The integration layer _MUST_ use the response language for a property when literals in that language are available. If a data provider does not provide a translation for a property, the integration layer _MAY_ omit that property, or choose a fallback language and use a literal from that language. A response _MAY_ therefore contain literals in more than one language. The presentation layer can see which language it received, including when the literal is a fallback. If a resource has no literals available in the response language, the integration layer _MAY_ serve only its language-independent properties.
+
+The integration layer _MUST_ publish the languages it supports for content intended for end users at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
+
+```json
+{
+  "availableLanguages": ["nl", "en"]
+}
+```
+
+This indicates that the integration layer supports Dutch and English for that content. Developer-focused content, such as [error responses](rules.md#error-handling), is not subject to language negotiation and uses a fixed language, which may differ from the languages published in `availableLanguages`.
+
 ## Data model
 
 This specification defines resource types on several pages. This page describes the generic types from which all other resource types extend.
@@ -55,7 +73,52 @@ Page --> Page : previous, next
 Page *-- Resource : items
 ```
 
+<br />
+
 The [Collections](collections.md), [Entities](entities.md), [Facets](facets.md) and [Suggestions](suggestions.md) pages define the resource types that specialise them.
+
+### Language maps
+
+A resource has properties. Some of these properties contain literals. These literals may be in a specific language, such as Dutch or English. A property that contains such literals is a _language-aware property_. It must be clear which language each literal is in, because a presentation layer needs this to determine how to display the literal and provide a sound user experience.
+
+This specification uses a [JSON-LD language map](https://www.w3.org/TR/json-ld/#language-maps) for this: an object that maps [BCP 47 language tags](https://www.rfc-editor.org/rfc/rfc5646.html) to arrays of literals. For example:
+
+```json
+"name": {"en": ["The Night Watch"]}
+```
+
+This example indicates that the name of this resource is available in English (`en`), and that the name is 'The Night Watch'.
+
+A resource may also have a property with two or more literals. For example:
+
+```json
+"alternateName": {
+  "en": [
+    "The company of Captain Frans Banninck Cocq and Lieutenant Willem van Ruytenburch (...)",
+    "Officers and other civic guardsmen of District II in Amsterdam (...)"
+  ]
+}
+```
+
+This example indicates that the alternate name of this resource is available in English (`en`), and that their are two name variations.
+
+A language map _MUST_ contain at least one language tag. Each language tag _MUST_ map to a non-empty array of literals. Each literal is in the language of its key. A language-aware property that can hold only one value _MUST_ contain exactly one literal for each language tag. A language-aware property that may hold multiple values _MAY_ contain several literals for each language tag. A language map _MAY_ contain more than one language.
+
+The integration layer normally includes the response language when literals are available in it. Otherwise, the map includes a fallback language when the integration layer chooses one. For example, if a presentation layer requests English and receives only a Dutch literal for the name, it can see that the literal is a fallback:
+
+```json
+"name": {"nl": ["De Nachtwacht"]}
+```
+
+This shows that the name is in Dutch. The presentation layer can mark the literal as Dutch, show it with a language indicator, or hide it. A presentation layer _MUST_ determine the language of each literal from its language map and _MUST NOT_ assume that every literal is in the response language. See [Languages](#languages) for how the integration layer selects languages and fallbacks.
+
+#### Design considerations
+
+These design considerations guide the choice of language maps:
+
+- **Alignment with IIIF.** Language maps follow the [language-map design of the IIIF Presentation API](https://iiif.io/api/presentation/3.0/#44-language-of-property-values), a well-established standard in the cultural heritage sector.
+- **Future multilingual responses without a breaking change.** Multilinguality means serving language-aware properties in several languages in the same response, not just one. The specification needs a way to model this if it later serves such responses. Language maps already provide that model: adding another language only adds a language tag and keeps the same shape. The current specification does not require this; most maps contain one language.
+- **No collision with vocabulary properties.** Language maps associate literals with language tags instead of vocabulary property names. They therefore do not reserve common property names such as `value` or `language` in the [vocabulary an integration layer defines for its entities](vocabularies.md#entity-vocabulary). Integration layers remain free to define those names as ordinary properties.
 
 ## Resource
 
@@ -65,7 +128,7 @@ A Resource, regardless of type, contains at least the following properties:
 | ------ | --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `type` | string or array | 0 or 1      | The type of the resource. For a resource defined by this specification, such as a [Collection](resources.md#collection) or [Page](resources.md#page), it _MUST_ be a string. For an [Entity](entities.md), it _MUST_ be an array of strings. It _MUST_ be set for a resource that the integration layer exposes in its own API. It _MAY_ be omitted for a resource that it only references at a URI outside its API. This specification defines a number of types. The integration layer may additionally define its own types. |
 | `id`   | string          | 0 or 1      | The identifier of the resource, if known. It _MUST_ be a dereferenceable [HTTP URI](https://httpwg.org/specs/rfc9110.html#uri.schemes). Optional for resources that the integration layer does not expose at a URI of their own, such as [Suggestion Items](suggestions.md), [Keyword Values](suggestions.md), [Facet Items](facets.md) or [Facet Values](facets.md).                                                                                                                                                           |
-| `name` | string          | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `name` | Language map    | 0 or 1      | The name of the resource, if known.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 The integration layer includes these properties to let a presentation layer identify a resource: `id` identifies it unambiguously, `type` describes what kind of resource it is, and `name` gives it a human-readable label.
 
@@ -80,16 +143,20 @@ The following example shows how an integration layer may model a resource:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
   "id": "https://example.org/v1/entities/1234",
   "type": ["CreativeWork"],
-  "name": "The Night Watch",
+  "name": { "en": ["The Night Watch"] },
   // And then, depending on the resource, other properties, such as:
   "additionalType": [
     {
       "id": "https://example.org/v1/entities/5678",
       "type": ["DefinedTerm"],
-      "name": "Painting"
+      "name": { "en": ["Painting"] }
     }
   ],
-  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall...",
+  "description": {
+    "en": [
+      "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall (...)"
+    ]
+  },
   "isBasedOn": {
     "id": "https://id.rijksmuseum.nl/200107928"
   }
@@ -106,50 +173,50 @@ The example shows that:
 
 A Collection contains at least the following properties:
 
-| Name                  | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                      |
-| --------------------- | ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                  | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `type`                | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `name`                | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `totalItems`          | number     | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. The property _MAY_ be omitted by the integration layer if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                   |
-| `estimatedTotalItems` | number     | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. The property _MAY_ be omitted by the integration layer if it has no estimate. Mutually exclusive with `totalItems`.                                                                                   |
-| `items`               | array      | 0 or 1      | A list of the items in the collection. Not set if the Collection is divided into [pages](resources.md#page); the items of the first page are in `first`.                                                                                                                                                         |
-| `items[*]`            | Resource   | 1           | A [Resource](resources.md#resource). A resource can be of [any type](#data-model), including `Collection` or a specialisation.                                                                                                                                                                                   |
-| `pageUriTemplate`     | string     | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the collection is divided into pages that can be addressed by number. See [Pagination](#pagination).                                                                 |
-| `first`               | Page       | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#page), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                                                               |
-| `first.id`            | string     | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
-| `first.type`          | string     | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string     | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
-| `first.items`         | array      | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
-| `first.items[*]`      | Resource   | 1           | A [Resource](resources.md#resource). A resource can be of [any type](#data-model), including `Collection` or a specialisation.                                                                                                                                                                                   |
-| `first.next`          | Page       | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
-| `first.next.id`       | string     | 1           | The identifier of the next page.                                                                                                                                                                                                                                                                                 |
-| `first.next.type`     | string     | 1           | The type of the next page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                              |
-| `last`                | Page       | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page). |
-| `last.id`             | string     | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                               |
-| `last.type`           | string     | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                            |
-| `partOf`              | array      | 0 or 1      | The collections of which this collection is a part. Not set if this collection is not a part of any other collection.                                                                                                                                                                                            |
-| `partOf[*]`           | Collection | 1           | A collection of which this collection is a part.                                                                                                                                                                                                                                                                 |
-| `partOf[*].id`        | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `partOf[*].type`      | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `partOf[*].name`      | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `belongsTo`           | Collection | 0 or 1      | The collection that the collections in this collection belong to, such as a list of [facet collections](facets.md) that belongs to a curated collection. Not set if this collection does not group collections of another collection.                                                                            |
-| `belongsTo.id`        | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `belongsTo.type`      | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `belongsTo.name`      | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `facets`              | Collection | 0 or 1      | The collection of this collection's facet collections. Not set if the collection does not offer facets, or if the collection is a facet collection: a facet collection _MUST NOT_ offer facets itself. See [Facets](facets.md).                                                                                  |
-| `facets.id`           | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `facets.type`         | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `facets.name`         | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `suggestions`         | Collection | 0 or 1      | The collection of this collection's suggestion collections. Not set if the collection does not offer suggestions, or if the collection is a suggestion collection: a suggestion collection _MUST NOT_ offer suggestions itself. See [Suggestions](suggestions.md).                                               |
-| `suggestions.id`      | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
-| `suggestions.type`    | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
-| `suggestions.name`    | string     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
-| `queryables`          | object     | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection supports filtering its items by properties. See [Queryables](queryables-sortables.md#queryables).                                                        |
-| `queryables.id`       | string     | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
-| `sortables`           | object     | 0 or 1      | The Sortables resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties. See [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection).                 |
-| `sortables.id`        | string     | 1           | The identifier of the Sortables resource.                                                                                                                                                                                                                                                                        |
-| `capabilities`        | array      | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](#capability-discovery).                                                                                                           |
+| Name                  | Value type   | Cardinality | Description                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | string       | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `type`                | string       | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
+| `name`                | Language map | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `totalItems`          | number       | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. The property _MAY_ be omitted by the integration layer if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                   |
+| `estimatedTotalItems` | number       | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. The property _MAY_ be omitted by the integration layer if it has no estimate. Mutually exclusive with `totalItems`.                                                                                   |
+| `items`               | array        | 0 or 1      | A list of the items in the collection. Not set if the Collection is divided into [pages](resources.md#page); the items of the first page are in `first`.                                                                                                                                                         |
+| `items[*]`            | Resource     | 1           | A [Resource](resources.md#resource). A resource can be of [any type](#data-model), including `Collection` or a specialisation.                                                                                                                                                                                   |
+| `pageUriTemplate`     | string       | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the collection is divided into pages that can be addressed by number. See [Pagination](#pagination).                                                                 |
+| `first`               | Page         | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#page), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                                                               |
+| `first.id`            | string       | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
+| `first.type`          | string       | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
+| `first.name`          | Language map | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
+| `first.items`         | array        | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
+| `first.items[*]`      | Resource     | 1           | A [Resource](resources.md#resource). A resource can be of [any type](#data-model), including `Collection` or a specialisation.                                                                                                                                                                                   |
+| `first.next`          | Page         | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
+| `first.next.id`       | string       | 1           | The identifier of the next page.                                                                                                                                                                                                                                                                                 |
+| `first.next.type`     | string       | 1           | The type of the next page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                              |
+| `last`                | Page         | 0 or 1      | The last page in the collection. Not set if the collection is empty, if the last page is the same as the first page, if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)), or if the collection is not divided into [pages](resources.md#page). |
+| `last.id`             | string       | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                                                               |
+| `last.type`           | string       | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                            |
+| `partOf`              | array        | 0 or 1      | The collections of which this collection is a part. Not set if this collection is not a part of any other collection.                                                                                                                                                                                            |
+| `partOf[*]`           | Collection   | 1           | A collection of which this collection is a part.                                                                                                                                                                                                                                                                 |
+| `partOf[*].id`        | string       | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `partOf[*].type`      | string       | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
+| `partOf[*].name`      | Language map | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `belongsTo`           | Collection   | 0 or 1      | The collection that the collections in this collection belong to, such as a list of [facet collections](facets.md) that belongs to a curated collection. Not set if this collection does not group collections of another collection.                                                                            |
+| `belongsTo.id`        | string       | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `belongsTo.type`      | string       | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
+| `belongsTo.name`      | Language map | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `facets`              | Collection   | 0 or 1      | The collection of this collection's facet collections. Not set if the collection does not offer facets, or if the collection is a facet collection: a facet collection _MUST NOT_ offer facets itself. See [Facets](facets.md).                                                                                  |
+| `facets.id`           | string       | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `facets.type`         | string       | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
+| `facets.name`         | Language map | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `suggestions`         | Collection   | 0 or 1      | The collection of this collection's suggestion collections. Not set if the collection does not offer suggestions, or if the collection is a suggestion collection: a suggestion collection _MUST NOT_ offer suggestions itself. See [Suggestions](suggestions.md).                                               |
+| `suggestions.id`      | string       | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
+| `suggestions.type`    | string       | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                       |
+| `suggestions.name`    | Language map | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `queryables`          | object       | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection supports filtering its items by properties. See [Queryables](queryables-sortables.md#queryables).                                                        |
+| `queryables.id`       | string       | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
+| `sortables`           | object       | 0 or 1      | The Sortables resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties. See [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection).                 |
+| `sortables.id`        | string       | 1           | The identifier of the Sortables resource.                                                                                                                                                                                                                                                                        |
+| `capabilities`        | array        | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](#capability-discovery).                                                                                                           |
 
 ### Graph
 
@@ -244,18 +311,18 @@ Example of how a root curated collection is modelled:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections",
   "type": "Collection",
-  "name": "Collections",
+  "name": { "en": ["Collections"] },
   "totalItems": 2,
   "items": [
     {
       "id": "https://example.org/v1/collections/objects",
       "type": "Collection",
-      "name": "Heritage objects"
+      "name": { "en": ["Heritage objects"] }
     },
     {
       "id": "https://example.org/v1/collections/persons",
       "type": "Collection",
-      "name": "Persons"
+      "name": { "en": ["Persons"] }
     }
   ]
 }
@@ -270,7 +337,7 @@ Example of how a collection divided into pages is modelled:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects",
   "type": "Collection",
-  "name": "Heritage objects",
+  "name": { "en": ["Heritage objects"] },
   "totalItems": 195,
   "pageUriTemplate": "https://example.org/v1/collections/objects{?page}",
   "first": {
@@ -281,7 +348,7 @@ Example of how a collection divided into pages is modelled:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
         "type": ["CreativeWork"],
-        "name": "The Night Watch"
+        "name": { "en": ["The Night Watch"] }
         // Other properties...
       }
       // Other items...
@@ -299,7 +366,7 @@ Example of how a collection divided into pages is modelled:
     {
       "id": "https://example.org/v1/collections",
       "type": "Collection",
-      "name": "Collections"
+      "name": { "en": ["Collections"] }
     }
   ]
 }
@@ -311,32 +378,32 @@ The example shows that this collection consists of 195 items. It includes the fi
 
 A Page contains at least the following properties:
 
-| Name                         | Value type | Cardinality | Description                                                                                                                                                                                                                                                           |
-| ---------------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                         | string     | 1           | The identifier of the page.                                                                                                                                                                                                                                           |
-| `type`                       | string     | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                        |
-| `name`                       | string     | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                          |
-| `items`                      | array      | 1           | A list of resources in the page. Empty if there are no resources.                                                                                                                                                                                                     |
-| `items[*]`                   | Resource   | 1           | A [Resource](resources.md#resource). A resource can be of [any type](#data-model).                                                                                                                                                                                    |
-| `prev`                       | Page       | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                            |
-| `prev.id`                    | string     | 1           | The identifier of the previous page in the collection.                                                                                                                                                                                                                |
-| `prev.type`                  | string     | 1           | The type of the previous page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                             |
-| `next`                       | Page       | 0 or 1      | The next page in the collection. Not set if there is no next page.                                                                                                                                                                                                    |
-| `next.id`                    | string     | 1           | The identifier of the next page in the collection.                                                                                                                                                                                                                    |
-| `next.type`                  | string     | 1           | The type of the next page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                 |
-| `partOf`                     | Collection | 0 or 1      | The collection to which the items contained by the page belong. It _MUST_ be set unless the page is embedded in the `first` property of its collection: the collection that contains it is the collection it belongs to.                                              |
-| `partOf.id`                  | string     | 1           | The identifier of the collection.                                                                                                                                                                                                                                     |
-| `partOf.type`                | string     | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                            |
-| `partOf.name`                | string     | 1           | The name of the collection.                                                                                                                                                                                                                                           |
-| `partOf.totalItems`          | number     | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. The property _MAY_ be omitted by the integration layer if the exact total is too costly to calculate. Mutually exclusive with `partOf.estimatedTotalItems`. |
-| `partOf.estimatedTotalItems` | number     | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. The property _MAY_ be omitted by the integration layer if it has no estimate. Mutually exclusive with `partOf.totalItems`.                                 |
-| `partOf.pageUriTemplate`     | string     | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the pages can be addressed by number. See [Pagination](#pagination).                                                      |
-| `partOf.first`               | Page       | 1           | The first page in the collection.                                                                                                                                                                                                                                     |
-| `partOf.first.id`            | string     | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                   |
-| `partOf.first.type`          | string     | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                |
-| `partOf.last`                | Page       | 0 or 1      | The last page in the collection. Not set if the last page is the same as the first page, or if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)).                                                    |
-| `partOf.last.id`             | string     | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                    |
-| `partOf.last.type`           | string     | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                 |
+| Name                         | Value type   | Cardinality | Description                                                                                                                                                                                                                                                           |
+| ---------------------------- | ------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                         | string       | 1           | The identifier of the page.                                                                                                                                                                                                                                           |
+| `type`                       | string       | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                        |
+| `name`                       | Language map | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                          |
+| `items`                      | array        | 1           | A list of resources in the page. Empty if there are no resources.                                                                                                                                                                                                     |
+| `items[*]`                   | Resource     | 1           | A [Resource](resources.md#resource). A resource can be of [any type](#data-model).                                                                                                                                                                                    |
+| `prev`                       | Page         | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                            |
+| `prev.id`                    | string       | 1           | The identifier of the previous page in the collection.                                                                                                                                                                                                                |
+| `prev.type`                  | string       | 1           | The type of the previous page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                             |
+| `next`                       | Page         | 0 or 1      | The next page in the collection. Not set if there is no next page.                                                                                                                                                                                                    |
+| `next.id`                    | string       | 1           | The identifier of the next page in the collection.                                                                                                                                                                                                                    |
+| `next.type`                  | string       | 1           | The type of the next page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                 |
+| `partOf`                     | Collection   | 0 or 1      | The collection to which the items contained by the page belong. It _MUST_ be set unless the page is embedded in the `first` property of its collection: the collection that contains it is the collection it belongs to.                                              |
+| `partOf.id`                  | string       | 1           | The identifier of the collection.                                                                                                                                                                                                                                     |
+| `partOf.type`                | string       | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                            |
+| `partOf.name`                | Language map | 1           | The name of the collection.                                                                                                                                                                                                                                           |
+| `partOf.totalItems`          | number       | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. The property _MAY_ be omitted by the integration layer if the exact total is too costly to calculate. Mutually exclusive with `partOf.estimatedTotalItems`. |
+| `partOf.estimatedTotalItems` | number       | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. The property _MAY_ be omitted by the integration layer if it has no estimate. Mutually exclusive with `partOf.totalItems`.                                 |
+| `partOf.pageUriTemplate`     | string       | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the pages can be addressed by number. See [Pagination](#pagination).                                                      |
+| `partOf.first`               | Page         | 1           | The first page in the collection.                                                                                                                                                                                                                                     |
+| `partOf.first.id`            | string       | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                   |
+| `partOf.first.type`          | string       | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                |
+| `partOf.last`                | Page         | 0 or 1      | The last page in the collection. Not set if the last page is the same as the first page, or if the last page is unknown (e.g. in case of [cursor navigation](resources.md#page-navigation-and-cursor-navigation)).                                                    |
+| `partOf.last.id`             | string       | 1           | The identifier of the last page in the collection.                                                                                                                                                                                                                    |
+| `partOf.last.type`           | string       | 1           | The type of the last page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                 |
 
 ### Pagination
 
@@ -450,7 +517,7 @@ Example of how a page with page navigation is modelled:
       "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/1234",
       "type": ["CreativeWork"],
-      "name": "The Night Watch"
+      "name": { "en": ["The Night Watch"] }
       // Other properties...
     }
     // Other items...
@@ -466,7 +533,7 @@ Example of how a page with page navigation is modelled:
   "partOf": {
     "id": "https://example.org/v1/collections/objects",
     "type": "Collection",
-    "name": "Heritage objects",
+    "name": { "en": ["Heritage objects"] },
     "totalItems": 195,
     "pageUriTemplate": "https://example.org/v1/collections/objects{?page}",
     "first": {
@@ -495,7 +562,7 @@ Example of how a page with cursor navigation is modelled:
       "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/1234",
       "type": ["CreativeWork"],
-      "name": "The Night Watch"
+      "name": { "en": ["The Night Watch"] }
       // Other properties...
     }
     // Other items...
@@ -511,7 +578,7 @@ Example of how a page with cursor navigation is modelled:
   "partOf": {
     "id": "https://example.org/v1/collections/objects",
     "type": "Collection",
-    "name": "Heritage objects",
+    "name": { "en": ["Heritage objects"] },
     "totalItems": 195,
     "first": {
       "id": "https://example.org/v1/collections/objects?page=eyJpZCI6MX0",
@@ -523,35 +590,7 @@ Example of how a page with cursor navigation is modelled:
 
 The page in this example has the same properties as the previous one, with three differences. The page is identified by a cursor instead of a number. The `partOf` property has no `pageUriTemplate`, because a presentation layer cannot build a cursor itself. It also has no `last`, because the integration layer does not know which page is last. A presentation layer can walk through the collection with `next`, but it cannot jump to the end.
 
-## Languages
-
-The integration layer decides which languages it supports, depending on the presentation layers it serves. Every resource is available in every supported language: the set is the same for all resources, and the integration layer _MUST NOT_ make a resource available in only some of them. A resource is determined by its identity, not by the language of its literals. For example, a resource with a given `id` is the same resource whether its name is in Dutch or English. Changing the response language changes how that resource is represented, not whether it exists. A user who browses in Dutch still finds a resource whose text is available only in English. The integration layer may leave the English text out of the response, but not the resource.
-
-A response is in exactly one language: the response language selected [during negotiation](rules.md#languages). A language-dependent property has one value in the response, not one value per language. For example, `name` is a string such as `The Night Watch`, not an object such as `{"nl": "De Nachtwacht", "en": "The Night Watch"}`.
-
-The integration layer is responsible for representing a resource in each supported language. When it ingests data from data providers, it _MUST_ make sure that such a representation exists. If a data provider does not provide a translation for a language-dependent property, the integration layer _MAY_ serve only the language-independent properties, omit only the untranslated property, or use a value from another language. It _MUST NOT_ make the resource unavailable in a supported language.
-
-:::note To be discussed
-
-This approach needs further discussion with presentation layer developers. What language behaviour do presentation layers expect, and does this approach work for them?
-
-The advantages are predictability and simplicity. Predictability means that a response is in exactly one language: the response language chosen during negotiation. A presentation layer does not have to inspect individual values to detect their language or handle a mix of languages. Simplicity means that every language-dependent property has a single string value. A presentation layer can use the string directly, without interpreting an object that contains both a value and a language tag.
-
-The downside is that a presentation layer cannot always tell what it received. A presentation layer is language-aware and chooses the response language, but if the integration layer falls back to a value from another language, the presentation layer sees a normal string and cannot detect that the value is in a different language. It cannot explain this to users or decide to hide or mark the value. The same issue applies to language-dependent facet values, whose labels, and whose grouping of facet items by name, can differ between languages.
-
-:::
-
-The integration layer _MUST_ publish the languages it supports for content intended for end users at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
-
-```json
-{
-  "availableLanguages": ["nl", "en"]
-}
-```
-
-This indicates that the integration layer supports Dutch and English for that content. Developer-focused content, such as [error responses](rules.md#error-handling), and [Queryables](queryables-sortables.md#queryables) and [Sortables](queryables-sortables.md#sortables) resources, is not subject to language negotiation and uses a fixed language, which may differ from the languages published in `availableLanguages`; see [Languages](rules.md#languages).
-
-### Items
+## Items in different languages {#items}
 
 A collection or page response without a search or filter contains the same resources in every language. The integration layer _MUST NOT_ omit a resource from `items` because one of its properties has no value in the response language. The integration layer _MUST_ ensure that `totalItems` and `estimatedTotalItems` count the same resources in every language, and that the number of pages, `first` and `last` describe the same set.
 
