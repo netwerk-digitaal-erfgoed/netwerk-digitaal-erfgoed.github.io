@@ -344,7 +344,7 @@ Retrieving suggestions works in a few steps. A presentation layer first discover
    - **If an `Entity`**, the presentation layer can show it straight away because the suggestion response embeds its properties. It can also [retrieve the entity](entities.md#endpoint-retrieve-an-entity) to request its full details.
    - **If a `FacetValue`**, the presentation layer uses it in a [facet filter](advanced-search.md#filters) on the [dimension](facets.md#dimension) of the facet collection, the same way as a facet item's value.
 
-The capabilities, the list of suggestion collections and, if needed, the Sortables resources are discovery, not part of the retrieval itself. They change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them; the [caching](rules.md#caching) headers of the responses determine for how long.
+Steps 1, 2 and 3 are discovery, not part of the retrieval itself. They change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them; the [caching](rules.md#caching) headers of the responses determine for how long.
 
 The following sequence diagram shows the requests for this example, where the presentation layer sorts the suggestion items and the user selects a keyword to search:
 
