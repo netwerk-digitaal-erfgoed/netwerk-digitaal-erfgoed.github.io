@@ -151,20 +151,20 @@ The response body _MUST_ contain at least the following properties:
 | `@context`               | string               | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                      |
 | `id`                     | string               | 1           | The identifier of the collection.                                                                                                                                                |
 | `type`                   | string               | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                       |
-| `name`                   | string               | 1           | The name of the collection.                                                                                                                                                      |
+| `name`                   | Language map         | 1           | The name of the collection.                                                                                                                                                      |
 | `totalItems`             | number               | 0 or 1      | The exact total number of suggestion collections. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                          |
 | `estimatedTotalItems`    | number               | 0 or 1      | An estimate of the total number of suggestion collections. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`. |
 | `items`                  | array                | 1           | A list of the suggestion collections of the context collection.                                                                                                                  |
 | `items[*]`               | SuggestionCollection | 1           | A suggestion collection.                                                                                                                                                         |
 | `items[*].id`            | string               | 1           | The identifier of the suggestion collection.                                                                                                                                     |
 | `items[*].type`          | string               | 1           | The type of the suggestion collection. It _MUST_ be `SuggestionCollection` or a specialisation.                                                                                  |
-| `items[*].name`          | string               | 1           | The name of the suggestion collection.                                                                                                                                           |
+| `items[*].name`          | Language map         | 1           | The name of the suggestion collection.                                                                                                                                           |
 | `items[*].valueTypes`    | array                | 1           | The resource types that the `value` of a suggestion item in the suggestion collection points to.                                                                                 |
 | `items[*].valueTypes[*]` | string               | 1           | A type of resource, such as `KeywordValue` or `CreativeWork`. The type also covers the specialisations of that type, e.g. `Entity` covers `CreativeWork` and `Person`.           |
 | `belongsTo`              | Collection           | 1           | The context collection that this is the list of suggestion collections for.                                                                                                      |
 | `belongsTo.id`           | string               | 1           | The identifier of the context collection.                                                                                                                                        |
 | `belongsTo.type`         | string               | 1           | The type of the context collection. It _MUST_ be `Collection` or a specialisation.                                                                                               |
-| `belongsTo.name`         | string               | 1           | The name of the context collection.                                                                                                                                              |
+| `belongsTo.name`         | Language map         | 1           | The name of the context collection.                                                                                                                                              |
 
 The integration layer _MUST NOT_ divide this collection into pages. The response body therefore does not contain `first` or `last`.
 
@@ -186,32 +186,32 @@ An example of the response body of the integration layer:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/suggestions",
   "type": "Collection",
-  "name": "Suggestions",
+  "name": { "en": ["Suggestions"] },
   "totalItems": 3,
   "items": [
     {
       "id": "https://example.org/v1/collections/objects/suggestions/keywords",
       "type": "SuggestionCollection",
-      "name": "Keyword suggestions",
+      "name": { "en": ["Keyword suggestions"] },
       "valueTypes": ["KeywordValue"]
     },
     {
       "id": "https://example.org/v1/collections/objects/suggestions/entities",
       "type": "SuggestionCollection",
-      "name": "Entity suggestions",
+      "name": { "en": ["Entity suggestions"] },
       "valueTypes": ["Entity"]
     },
     {
       "id": "https://example.org/v1/collections/objects/suggestions/combinations",
       "type": "SuggestionCollection",
-      "name": "Keyword and entity suggestions",
+      "name": { "en": ["Keyword and entity suggestions"] },
       "valueTypes": ["KeywordValue", "Entity"]
     }
   ],
   "belongsTo": {
     "id": "https://example.org/v1/collections/objects",
     "type": "CuratedCollection",
-    "name": "Objects"
+    "name": { "en": ["Objects"] }
   }
 }
 ```
@@ -256,7 +256,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`                | string          | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                                                 |
 | `id`                      | string          | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                           |
 | `type`                    | string          | 1           | The type of the collection. It _MUST_ be `SuggestionCollection` or a specialisation.                                                                                                                                                                                                                                                                        |
-| `name`                    | string          | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                                 |
+| `name`                    | Language map    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                                 |
 | `valueTypes`              | array           | 1           | A list of resource types that the `value` of a suggestion item in the collection points to.                                                                                                                                                                                                                                                                 |
 | `valueTypes[*]`           | string          | 1           | A type of resource, such as `KeywordValue` or `CreativeWork`. The type also covers the specialisations of that type, e.g. `Entity` covers `CreativeWork` and `Person` .                                                                                                                                                                                     |
 | `totalItems`              | number          | 1           | The exact total number of suggestion items in the collection.                                                                                                                                                                                                                                                                                               |
@@ -268,14 +268,14 @@ The response body _MUST_ contain at least the following properties:
 | `items[*].value.id`       | string          | 0 or 1      | The identifier of the value. Not set if the value has no identity, such as a `KeywordValue` or `FacetValue`.                                                                                                                                                                                                                                                |
 | `items[*].value.type`     | string or array | 1           | The type of the value. For an `Entity`, it _MUST_ be an array of strings. For another resource, it _MUST_ be a string. Each type _MUST_ be one of the `valueTypes` of the collection or a specialisation of one.                                                                                                                                            |
 | `items[*].value.@context` | string          | 0 or 1      | The JSON-LD context of the entity vocabulary of the value. Set only if the value is an Entity.                                                                                                                                                                                                                                                              |
-| `items[*].value.name`     | string          | 1           | The name of the value.                                                                                                                                                                                                                                                                                                                                      |
+| `items[*].value.name`     | Language map    | 1           | The name of the value.                                                                                                                                                                                                                                                                                                                                      |
 | `sortables`               | object          | 0 or 1      | The Sortables resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties. See [Sortables](queryables-sortables.md#sortables).                                                                                                  |
 | `sortables.id`            | string          | 1           | The identifier of the Sortables resource.                                                                                                                                                                                                                                                                                                                   |
 | `partOf`                  | array           | 1           | The collection that lists the suggestion collections of a collection, including this one. A suggestion collection is always part of exactly one such list; this array therefore contains one entry. See the response body of endpoint [Retrieve the suggestion collections of a collection](#endpoint-retrieve-the-suggestion-collections-of-a-collection). |
 | `partOf[*]`               | Collection      | 1           | The collection that lists the suggestion collections of a collection.                                                                                                                                                                                                                                                                                       |
 | `partOf[*].id`            | string          | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                           |
 | `partOf[*].type`          | string          | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                                                                  |
-| `partOf[*].name`          | string          | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                                 |
+| `partOf[*].name`          | Language map    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                                 |
 
 The integration layer _MUST NOT_ divide this collection into pages. The response body therefore does not contain `first` or `last`.
 
@@ -297,7 +297,7 @@ An example of the response body of the integration layer:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/suggestions/combinations?q=mil",
   "type": "SuggestionCollection",
-  "name": "Keyword and entity suggestions",
+  "name": { "en": ["Keyword and entity suggestions"] },
   "valueTypes": ["KeywordValue", "Entity"],
   "totalItems": 2,
   "items": [
@@ -306,7 +306,7 @@ An example of the response body of the integration layer:
       "relevance": 98,
       "value": {
         "type": "KeywordValue",
-        "name": "mill"
+        "name": { "en": ["mill"] }
       }
     },
     {
@@ -316,7 +316,7 @@ An example of the response body of the integration layer:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/5678",
         "type": ["CreativeWork"],
-        "name": "Windmill at Wijk bij Duurstede"
+        "name": { "en": ["Windmill at Wijk bij Duurstede"] }
         // Other properties...
       }
     }
@@ -325,7 +325,7 @@ An example of the response body of the integration layer:
     {
       "id": "https://example.org/v1/collections/objects/suggestions",
       "type": "Collection",
-      "name": "Suggestions"
+      "name": { "en": ["Suggestions"] }
     }
   ]
 }
