@@ -150,20 +150,16 @@ The integration layer _MUST_ make the value of a facet item usable in a filter o
 
 ## Facet items
 
-A facet item points to a value. The value is a resource, and it _MUST_ be an [Entity](entities.md), a [Collection](resources.md#collection) or a `FacetValue`. Every value has a `name`, but not every value has an `id`. That is what tells the kinds apart.
+A facet item points to a value: an [Entity](entities.md), a [Collection](resources.md#collection) or a `FacetValue`. Every value has a `name`, but only an Entity or a Collection has an `id`; a `FacetValue` does not.
 
-A resource with an `id` stands for one single thing. For example, an entity has an `id`, and that `id` belongs to one thing only. The `count` of the facet item is the number of occurrences of that one thing. In a 'Creator' facet, the entity 'Jan de Vries' with the ID `https://example.org/v1/entities/1234` has a `count` of 12: twelve heritage objects have this person as their creator.
+An integration layer _MAY_ choose how a facet item's value represents the resources behind it:
 
-A `FacetValue` does not have an `id`: it does not stand for one single thing but for several. The integration layer groups them because they have the same name in the response language. The `count` of the facet item is the total number of occurrences of all of them together.
+- **A resource with an `id`.** It stands for one single thing. The facet therefore has a separate item for every resource, even when several resources have the same name. Each item has its own `id` and its own `count`. In a 'Creator' facet, the entity 'Jan de Vries' with the ID `https://example.org/v1/entities/1234` has a `count` of 12: twelve heritage objects have this person as their creator. If three different persons are all called 'Jan de Vries', the facet has three items named 'Jan de Vries', each with its own `id` and `count`; a user sees the same name three times.
+- **A `FacetValue`.** It does not have an `id` and stands for several resources that share a name in the response language. The facet groups them into one item. Its `count` is the total number of occurrences of all of them together. If the same 'Creator' facet uses a `FacetValue` for the three persons called 'Jan de Vries', it has one item named 'Jan de Vries' without an `id`, and its `count` is the sum of their occurrences.
 
-This difference matters when several resources have the same name. In a 'Creator' facet, three different persons can all be called 'Jan de Vries'. An integration layer has two choices:
+An integration layer _MAY_ make this choice for each facet collection separately.
 
-- **Use an entity for every person.** The facet has three items. All three items have the name 'Jan de Vries'. Every item has its own `id` and its own `count`. A user sees the same name three times.
-- **Use one `FacetValue` for the name.** The facet has one item, called 'Jan de Vries'. The item has no `id`. Its `count` is the sum of the occurrences of the three persons together.
-
-An integration layer can make this choice for each facet collection separately.
-
-Grouping by name has a consequence for languages. The integration layer groups resources by their name in the response language. Because a name can differ per language, the same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. This is an exception to the rule for unfiltered collections in [Items](resources.md#items): a facet collection's `totalItems` counts facet items, not resources. Every resource is still available in every language, though; only its grouping differs.
+Grouping by name has a consequence for languages. The integration layer groups resources by their name in the response language, and a name can differ per language. The same resources can therefore form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. This is an exception to the rule for unfiltered collections in [Items](resources.md#items): a facet collection's `totalItems` counts facet items, not resources. Every resource is still available in every language, though; only its grouping differs.
 
 The integration layer _MUST_ use the same kind of value for all items in a facet collection. This makes sure a presentation layer can present every item in the same way. A 'Creator' facet therefore uses either entities or `FacetValue`s, not a mixture of the two.
 
