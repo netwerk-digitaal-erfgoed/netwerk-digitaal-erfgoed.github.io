@@ -27,7 +27,7 @@ Facets are optional. An integration layer _MAY_ implement them, depending on its
 | Facet Page               | An ordered sublist of facet items within a Facet Collection. Specialisation of Page.                                                                                                                                                                                                                          |
 | Facet Item               | A selectable option within a Facet Collection or Facet Page, pointing to a resource. Specialisation of Resource.                                                                                                                                                                                              |
 | Resource                 | A 'thing' of a certain type. Every value of a facet item is a resource. See [Resources](resources.md).                                                                                                                                                                                                        |
-| Facet Value              | A value of a facet item, e.g. a value with the name 'Jan de Vries'. An integration layer uses a Facet Value to group several resources that have the same name into one facet item. It has no identity of its own.                                                                                            |
+| Facet Value              | A value of a facet item, e.g. a value with the name 'Jan de Vries'. An integration layer uses a Facet Value to group several resources that have the same name in the response language into one facet item. It has no identity of its own.                                                                   |
 | Facet Boolean Value      | A value of a facet item that represents a boolean, such as whether an item has an image. It has a `name` and a `value` that is either `true` or `false`. Specialisation of Facet Value.                                                                                                                       |
 | Facet Range Value        | A value of a facet item that covers a range, such as the years 1900 to 1950 or an age from 30 to 40. It has a `name`, a lower bound `min` and an upper bound `max`. It has no form of its own: a range value is either a Facet Date Range Value or a Facet Number Range Value. Specialisation of Facet Value. |
 | Facet Date Range Value   | A range of dates, such as the years 1900 to 1950. Its `min` and `max` are dates in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). Specialisation of Facet Range Value.                                                                                                                                   |
@@ -154,7 +154,7 @@ A facet item points to a value. The value is a resource, and it _MUST_ be an [En
 
 A resource with an `id` stands for one single thing. For example, an entity has an `id`, and that `id` belongs to one thing only. The `count` of the facet item is the number of occurrences of that one thing. In a 'Creator' facet, the entity 'Jan de Vries' with the ID `https://example.org/v1/entities/1234` has a `count` of 12: twelve heritage objects have this person as their creator.
 
-A `FacetValue` does not have an `id`: it does not stand for one single thing but for several. All of them have the same name. The `count` of the facet item is the total number of occurrences of all of them together.
+A `FacetValue` does not have an `id`: it does not stand for one single thing but for several. The integration layer groups them because they have the same name in the response language. The `count` of the facet item is the total number of occurrences of all of them together.
 
 This difference matters when several resources have the same name. In a 'Creator' facet, three different persons can all be called 'Jan de Vries'. An integration layer has two choices:
 
@@ -163,7 +163,7 @@ This difference matters when several resources have the same name. In a 'Creator
 
 An integration layer can make this choice for each facet collection separately.
 
-Grouping by name has a consequence for languages. A name can differ per language. The same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. This is an exception to the rule for unfiltered collections in [Items](resources.md#items): a facet collection's `totalItems` counts facet items, not resources. Every resource is still available in every language, though; only its grouping differs.
+Grouping by name has a consequence for languages. The integration layer groups resources by their name in the response language. Because a name can differ per language, the same resources can form different facet items in different languages: the number of facet items, and therefore `totalItems`, can differ per language, and an item can have a different `count`. This is an exception to the rule for unfiltered collections in [Items](resources.md#items): a facet collection's `totalItems` counts facet items, not resources. Every resource is still available in every language, though; only its grouping differs.
 
 The integration layer _MUST_ use the same kind of value for all items in a facet collection. This makes sure a presentation layer can present every item in the same way. A 'Creator' facet therefore uses either entities or `FacetValue`s, not a mixture of the two.
 
@@ -183,7 +183,7 @@ A facet item with a `FacetNumberRangeValue` looks like this:
   "count": 23,
   "value": {
     "type": "FacetNumberRangeValue",
-    "name": "30–39",
+    "name": { "en": ["30–39"] },
     "min": 30,
     "max": 40
   }
@@ -194,7 +194,7 @@ The integration layer _MUST_ include the lower bound and exclude the upper bound
 
 The integration layer _MUST NOT_ mix range values of different types in one facet collection, for example `FacetDateRangeValue`s together with `FacetNumberRangeValue`s. This makes sure a presentation layer can display the range values correctly. The integration layer _MAY_ return the range values of a facet collection in any order. If the client does not ask for a particular order, the integration layer _SHOULD_ return them from the lowest to the highest, so that a presentation layer can place them in the right order, for example on the axis of a histogram.
 
-The `name` is the label of the value. The integration layer may use any text in it, such as '1900–1950', 'between 1900 and 1950', or '1900 to 1950'. A presentation layer _MUST NOT_ read the bounds out of the `name` — it must use the `min` and `max` properties. A presentation layer can use the bounds to place every facet value on a scale. It can draw a histogram, with one bar per value from its lower bound to its upper bound. It can draw a timeline, with one band per value that shows how long the range lasts.
+The `name` is a language map with the label of the value. The integration layer may use any literal in it, such as '1900–1950', 'between 1900 and 1950', or '1900 to 1950'. A presentation layer _MUST NOT_ read the bounds out of the literals in the `name` language map — it must use the `min` and `max` properties. A presentation layer can use the bounds to place every facet value on a scale. It can draw a histogram, with one bar per value from its lower bound to its upper bound. It can draw a timeline, with one band per value that shows how long the range lasts.
 
 ### Boolean values
 
@@ -207,7 +207,7 @@ A `FacetBooleanValue` is a `FacetValue` that represents a boolean for the dimens
     "count": 120,
     "value": {
       "type": "FacetBooleanValue",
-      "name": "Yes",
+      "name": { "en": ["Yes"] },
       "value": true
     }
   },
@@ -216,14 +216,14 @@ A `FacetBooleanValue` is a `FacetValue` that represents a boolean for the dimens
     "count": 75,
     "value": {
       "type": "FacetBooleanValue",
-      "name": "No",
+      "name": { "en": ["No"] },
       "value": false
     }
   }
 ]
 ```
 
-The `name` is the label of the value. The integration layer may use any text in it, such as 'Yes' and 'No', or 'With image' and 'Without image'. The name is language-dependent and can differ per response language. The `value` is language-independent: it is the same in every language. A presentation layer _MUST NOT_ read the boolean out of the `name` — it must use the `value` property.
+The `name` is a language map with the label of the value. The integration layer may use any literal in it, such as 'Yes' and 'No', or 'With image' and 'Without image'. The name is language-dependent and can differ per language. The `value` is language-independent: it is the same in every language. A presentation layer _MUST NOT_ read the boolean out of the literals in `name` — it must use the `value` property.
 
 Unlike other `FacetValue`s, the resources that a `FacetBooleanValue` groups do not share a name; they share the boolean `value`. The name is only a label.
 
@@ -275,18 +275,18 @@ The response body _MUST_ contain at least the following properties:
 | `@context`            | string          | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                 |
 | `id`                  | string          | 1           | The identifier of the collection.                                                                                                                                           |
 | `type`                | string          | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                  |
-| `name`                | string          | 1           | The name of the collection.                                                                                                                                                 |
+| `name`                | Language map    | 1           | The name of the collection.                                                                                                                                                 |
 | `totalItems`          | number          | 0 or 1      | The exact total number of facet collections. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                          |
 | `estimatedTotalItems` | number          | 0 or 1      | An estimate of the total number of facet collections. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`. |
 | `items`               | array           | 1           | A list of the facet collections of the context collection.                                                                                                                  |
 | `items[*]`            | FacetCollection | 1           | A facet collection.                                                                                                                                                         |
 | `items[*].id`         | string          | 1           | The identifier of the facet collection.                                                                                                                                     |
 | `items[*].type`       | string          | 1           | The type of the facet collection. It _MUST_ be `FacetCollection` or a specialisation.                                                                                       |
-| `items[*].name`       | string          | 1           | The name of the facet collection.                                                                                                                                           |
+| `items[*].name`       | Language map    | 1           | The name of the facet collection.                                                                                                                                           |
 | `belongsTo`           | Collection      | 1           | The context collection that this is the list of facet collections for.                                                                                                      |
 | `belongsTo.id`        | string          | 1           | The identifier of the collection.                                                                                                                                           |
 | `belongsTo.type`      | string          | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                  |
-| `belongsTo.name`      | string          | 1           | The name of the collection.                                                                                                                                                 |
+| `belongsTo.name`      | Language map    | 1           | The name of the collection.                                                                                                                                                 |
 
 The integration layer _MUST NOT_ divide this collection into pages. The response body therefore does not contain `first` or `last`.
 
@@ -308,34 +308,34 @@ An example of the response body of the integration layer:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets",
   "type": "Collection",
-  "name": "Facets",
+  "name": { "en": ["Facets"] },
   "totalItems": 4,
   "items": [
     {
       "id": "https://example.org/v1/collections/objects/facets/creators",
       "type": "FacetCollection",
-      "name": "Creator"
+      "name": { "en": ["Creator"] }
     },
     {
       "id": "https://example.org/v1/collections/objects/facets/centuries",
       "type": "FacetCollection",
-      "name": "Made in century"
+      "name": { "en": ["Made in century"] }
     },
     {
       "id": "https://example.org/v1/collections/objects/facets/subjects",
       "type": "FacetCollection",
-      "name": "Subject"
+      "name": { "en": ["Subject"] }
     },
     {
       "id": "https://example.org/v1/collections/objects/facets/collections",
       "type": "FacetCollection",
-      "name": "Part of collection"
+      "name": { "en": ["Part of collection"] }
     }
   ],
   "belongsTo": {
     "id": "https://example.org/v1/collections/objects",
     "type": "CuratedCollection",
-    "name": "Objects"
+    "name": { "en": ["Objects"] }
   }
 }
 ```
@@ -379,7 +379,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`                | string                           | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                                       |
 | `id`                      | string                           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                 |
 | `type`                    | string                           | 1           | The type of the collection. It _MUST_ be `FacetCollection` or a specialisation.                                                                                                                                                                                                                                                                   |
-| `name`                    | string                           | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                       |
+| `name`                    | Language map                     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                       |
 | `dimension`               | string                           | 1           | The queryable of the context collection that this facet collection groups by. It _MUST_ be a property that the context collection's [Queryables resource](queryables-sortables.md#queryables) declares.                                                                                                                                           |
 | `totalItems`              | number                           | 0 or 1      | The exact total number of facet items in the collection. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                                                                                                                                                    |
 | `estimatedTotalItems`     | number                           | 0 or 1      | An estimate of the total number of facet items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`.                                                                                                                                                           |
@@ -391,7 +391,7 @@ The response body _MUST_ contain at least the following properties:
 | `items[*].value.type`     | string or array                  | 1           | The type of the value of the facet item. For an `Entity`, it _MUST_ be an array of strings. For a [Collection](resources.md#collection) or a `FacetValue`, it _MUST_ be a string. See [Facet items](#facet-items).                                                                                                                                |
 | `items[*].value.@context` | string                           | 0 or 1      | The JSON-LD context of the entity vocabulary of the value. Set only if the value is an Entity.                                                                                                                                                                                                                                                    |
 | `items[*].value.id`       | string                           | 0 or 1      | The identifier of the value. Not set if the value is a `FacetValue`; a facet value has no identity.                                                                                                                                                                                                                                               |
-| `items[*].value.name`     | string                           | 1           | The name of the value.                                                                                                                                                                                                                                                                                                                            |
+| `items[*].value.name`     | Language map                     | 1           | The name of the value.                                                                                                                                                                                                                                                                                                                            |
 | `items[*].value.value`    | boolean                          | 0 or 1      | The boolean value. Set only if the value is a `FacetBooleanValue`.                                                                                                                                                                                                                                                                                |
 | `items[*].value.min`      | string or number                 | 0 or 1      | The lower bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no lower bound.                                                                                                                                                     |
 | `items[*].value.max`      | string or number                 | 0 or 1      | The upper bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no upper bound.                                                                                                                                                     |
@@ -399,7 +399,7 @@ The response body _MUST_ contain at least the following properties:
 | `first`                   | FacetPage                        | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [FacetPage](#endpoint-retrieve-a-page-in-a-facet-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                                                 |
 | `first.id`                | string                           | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                                                               |
 | `first.type`              | string                           | 1           | The type of the first page in the collection. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                                                                                                                       |
-| `first.name`              | string                           | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                                                                |
+| `first.name`              | Language map                     | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                                                                |
 | `first.items`             | array                            | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                                                           |
 | `first.items[*]`          | FacetItem                        | 1           | A facet item. It has the same properties as `items[*]` of a [FacetPage](#endpoint-retrieve-a-page-in-a-facet-collection).                                                                                                                                                                                                                         |
 | `first.next`              | FacetPage                        | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                                                  |
@@ -412,11 +412,11 @@ The response body _MUST_ contain at least the following properties:
 | `partOf[*]`               | Collection                       | 1           | The collection that lists the facet collections of the context collection.                                                                                                                                                                                                                                                                        |
 | `partOf[*].id`            | string                           | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                                 |
 | `partOf[*].type`          | string                           | 1           | The type of the collection. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                                                        |
-| `partOf[*].name`          | string                           | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                       |
+| `partOf[*].name`          | Language map                     | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                                       |
 | `suggestions`             | Collection                       | 0 or 1      | The list of this facet collection's suggestion collections. It _MUST_ be omitted if the facet collection does not offer suggestions. See [Suggestions](suggestions.md).                                                                                                                                                                           |
 | `suggestions.id`          | string                           | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                                                       |
 | `suggestions.type`        | string                           | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                                                              |
-| `suggestions.name`        | string                           | 1           | The name of the list.                                                                                                                                                                                                                                                                                                                             |
+| `suggestions.name`        | Language map                     | 1           | The name of the list.                                                                                                                                                                                                                                                                                                                             |
 | `queryables`              | object                           | 0 or 1      | The Queryables resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection advertises the `advanced-search` capability. See [Queryables](queryables-sortables.md#queryables).                                                                                        |
 | `queryables.id`           | string                           | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                                                        |
 | `sortables`               | object                           | 0 or 1      | The Sortables resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties. See [Sortables](queryables-sortables.md#sortables).                                                                                        |
@@ -441,7 +441,7 @@ An example of the response body of the integration layer if the facet collection
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets/centuries",
   "type": "FacetCollection",
-  "name": "Made in century",
+  "name": { "en": ["Made in century"] },
   "dimension": "dateCreated",
   "totalItems": 3,
   "items": [
@@ -450,7 +450,7 @@ An example of the response body of the integration layer if the facet collection
       "count": 41,
       "value": {
         "type": "FacetDateRangeValue",
-        "name": "17th century",
+        "name": { "en": ["17th century"] },
         "min": "1601-01-01",
         "max": "1701-01-01"
       }
@@ -460,7 +460,7 @@ An example of the response body of the integration layer if the facet collection
       "count": 27,
       "value": {
         "type": "FacetDateRangeValue",
-        "name": "18th century",
+        "name": { "en": ["18th century"] },
         "min": "1701-01-01",
         "max": "1801-01-01"
       }
@@ -470,7 +470,7 @@ An example of the response body of the integration layer if the facet collection
       "count": 12,
       "value": {
         "type": "FacetDateRangeValue",
-        "name": "19th century",
+        "name": { "en": ["19th century"] },
         "min": "1801-01-01",
         "max": "1901-01-01"
       }
@@ -480,7 +480,7 @@ An example of the response body of the integration layer if the facet collection
     {
       "id": "https://example.org/v1/collections/objects/facets",
       "type": "Collection",
-      "name": "Facets"
+      "name": { "en": ["Facets"] }
     }
   ]
 }
@@ -502,7 +502,7 @@ An example of the response body of the integration layer if the facet collection
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets/creators",
   "type": "FacetCollection",
-  "name": "Creator",
+  "name": { "en": ["Creator"] },
   "dimension": "creator",
   "totalItems": 3,
   "items": [
@@ -513,7 +513,7 @@ An example of the response body of the integration layer if the facet collection
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
         "type": ["Person"],
-        "name": "Arno Haag"
+        "name": { "en": ["Arno Haag"] }
       }
     },
     {
@@ -523,7 +523,7 @@ An example of the response body of the integration layer if the facet collection
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/5678",
         "type": ["Person"],
-        "name": "Arno Haag"
+        "name": { "en": ["Arno Haag"] }
       }
     },
     {
@@ -533,7 +533,7 @@ An example of the response body of the integration layer if the facet collection
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/9012",
         "type": ["Person"],
-        "name": "Hans de Haan"
+        "name": { "en": ["Hans de Haan"] }
       }
     }
   ],
@@ -541,7 +541,7 @@ An example of the response body of the integration layer if the facet collection
     {
       "id": "https://example.org/v1/collections/objects/facets",
       "type": "Collection",
-      "name": "Facets"
+      "name": { "en": ["Facets"] }
     }
   ]
 }
@@ -554,7 +554,7 @@ An example of the response body of the integration layer for the request above, 
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets/creators",
   "type": "FacetCollection",
-  "name": "Creator",
+  "name": { "en": ["Creator"] },
   "dimension": "creator",
   "totalItems": 2,
   "items": [
@@ -563,7 +563,7 @@ An example of the response body of the integration layer for the request above, 
       "count": 22,
       "value": {
         "type": "FacetValue",
-        "name": "Arno Haag"
+        "name": { "en": ["Arno Haag"] }
       }
     },
     {
@@ -571,7 +571,7 @@ An example of the response body of the integration layer for the request above, 
       "count": 8,
       "value": {
         "type": "FacetValue",
-        "name": "Hans de Haan"
+        "name": { "en": ["Hans de Haan"] }
       }
     }
   ],
@@ -579,7 +579,7 @@ An example of the response body of the integration layer for the request above, 
     {
       "id": "https://example.org/v1/collections/objects/facets",
       "type": "Collection",
-      "name": "Facets"
+      "name": { "en": ["Facets"] }
     }
   ]
 }
@@ -592,7 +592,7 @@ An example of the response body of the integration layer for the request above, 
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets/creators",
   "type": "FacetCollection",
-  "name": "Creator",
+  "name": { "en": ["Creator"] },
   "dimension": "creator",
   "totalItems": 195,
   "pageUriTemplate": "https://example.org/v1/collections/objects/facets/creators{?page}",
@@ -607,7 +607,7 @@ An example of the response body of the integration layer for the request above, 
           "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
           "id": "https://example.org/v1/entities/1234",
           "type": ["Person"],
-          "name": "Arno Haag"
+          "name": { "en": ["Arno Haag"] }
         }
       },
       {
@@ -617,7 +617,7 @@ An example of the response body of the integration layer for the request above, 
           "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
           "id": "https://example.org/v1/entities/5678",
           "type": ["Person"],
-          "name": "Arno Haag"
+          "name": { "en": ["Arno Haag"] }
         }
       }
       // Other items...
@@ -635,7 +635,7 @@ An example of the response body of the integration layer for the request above, 
     {
       "id": "https://example.org/v1/collections/objects/facets",
       "type": "Collection",
-      "name": "Facets"
+      "name": { "en": ["Facets"] }
     }
   ]
 }
@@ -659,7 +659,7 @@ An example of the response body of the integration layer if the facet collection
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets/collections",
   "type": "FacetCollection",
-  "name": "Part of collection",
+  "name": { "en": ["Part of collection"] },
   "dimension": "partOf",
   "totalItems": 2,
   "items": [
@@ -669,7 +669,7 @@ An example of the response body of the integration layer if the facet collection
       "value": {
         "id": "https://example.org/v1/collections/masterpieces",
         "type": "CuratedCollection",
-        "name": "Masterpieces"
+        "name": { "en": ["Masterpieces"] }
       }
     },
     {
@@ -678,7 +678,7 @@ An example of the response body of the integration layer if the facet collection
       "value": {
         "id": "https://example.org/v1/collections/great-for-kids",
         "type": "CuratedCollection",
-        "name": "Great for kids"
+        "name": { "en": ["Great for kids"] }
       }
     }
   ],
@@ -686,7 +686,7 @@ An example of the response body of the integration layer if the facet collection
     {
       "id": "https://example.org/v1/collections/objects/facets",
       "type": "Collection",
-      "name": "Facets"
+      "name": { "en": ["Facets"] }
     }
   ]
 }
@@ -734,7 +734,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`                   | string                           | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                  |
 | `id`                         | string                           | 1           | The identifier of the current page.                                                                                                                                                                                          |
 | `type`                       | string                           | 1           | The type of the page. It _MUST_ be `FacetPage` or a specialisation.                                                                                                                                                          |
-| `name`                       | string                           | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                 |
+| `name`                       | Language map                     | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                 |
 | `items`                      | array                            | 1           | A list of facet items.                                                                                                                                                                                                       |
 | `items[*]`                   | FacetItem                        | 1           | A facet item.                                                                                                                                                                                                                |
 | `items[*].type`              | string                           | 1           | The type of the facet item. It _MUST_ be `FacetItem`.                                                                                                                                                                        |
@@ -743,7 +743,7 @@ The response body _MUST_ contain at least the following properties:
 | `items[*].value.type`        | string or array                  | 1           | The type of the value of the facet item. For an `Entity`, it _MUST_ be an array of strings. For a [Collection](resources.md#collection) or a `FacetValue`, it _MUST_ be a string. See [Facet items](#facet-items).           |
 | `items[*].value.@context`    | string                           | 0 or 1      | The JSON-LD context of the entity vocabulary of the value. Set only if the value is an Entity.                                                                                                                               |
 | `items[*].value.id`          | string                           | 0 or 1      | The identifier of the value. Not set if the value is a `FacetValue`; a facet value has no identity.                                                                                                                          |
-| `items[*].value.name`        | string                           | 1           | The name of the value.                                                                                                                                                                                                       |
+| `items[*].value.name`        | Language map                     | 1           | The name of the value.                                                                                                                                                                                                       |
 | `items[*].value.value`       | boolean                          | 0 or 1      | The boolean value. Set only if the value is a `FacetBooleanValue`.                                                                                                                                                           |
 | `items[*].value.min`         | string or number                 | 0 or 1      | The lower bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no lower bound.                                |
 | `items[*].value.max`         | string or number                 | 0 or 1      | The upper bound of the range: a date for a `FacetDateRangeValue` or a number for a `FacetNumberRangeValue`. Set only if the value is a `FacetRangeValue`. Not set if there is no upper bound.                                |
@@ -756,7 +756,7 @@ The response body _MUST_ contain at least the following properties:
 | `partOf`                     | FacetCollection                  | 0 or 1      | The collection to which the items contained by the page belong. It _MUST_ be set unless the page is embedded in the `first` property of its collection: the collection that contains it is the collection it belongs to.     |
 | `partOf.id`                  | string                           | 1           | The identifier of the facet collection.                                                                                                                                                                                      |
 | `partOf.type`                | string                           | 1           | The type of the facet collection. It _MUST_ be `FacetCollection` or a specialisation.                                                                                                                                        |
-| `partOf.name`                | string                           | 1           | The name of the facet collection.                                                                                                                                                                                            |
+| `partOf.name`                | Language map                     | 1           | The name of the facet collection.                                                                                                                                                                                            |
 | `partOf.totalItems`          | number                           | 0 or 1      | The exact total number of items in the facet collection. Not set if the exact total is too costly to calculate. Mutually exclusive with `partOf.estimatedTotalItems`.                                                        |
 | `partOf.estimatedTotalItems` | number                           | 0 or 1      | An estimate of the total number of items in the facet collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `partOf.totalItems`.                               |
 | `partOf.pageUriTemplate`     | string                           | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the pages can be addressed by number. See [Pagination](resources.md#pagination). |
@@ -785,7 +785,7 @@ An example of the response body of the integration layer:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects/facets/creators?page=3",
   "type": "FacetPage",
-  "name": "Creator",
+  "name": { "en": ["Creator"] },
   "items": [
     {
       "type": "FacetItem",
@@ -794,7 +794,7 @@ An example of the response body of the integration layer:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
         "type": ["Person"],
-        "name": "Arno Haag"
+        "name": { "en": ["Arno Haag"] }
       }
     },
     {
@@ -804,7 +804,7 @@ An example of the response body of the integration layer:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/9012",
         "type": ["Person"],
-        "name": "Hans de Haan"
+        "name": { "en": ["Hans de Haan"] }
       }
     }
     // Other items...
@@ -820,7 +820,7 @@ An example of the response body of the integration layer:
   "partOf": {
     "id": "https://example.org/v1/collections/objects/facets/creators",
     "type": "FacetCollection",
-    "name": "Creator",
+    "name": { "en": ["Creator"] },
     "totalItems": 195,
     "pageUriTemplate": "https://example.org/v1/collections/objects/facets/creators{?page}",
     "first": {
