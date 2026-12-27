@@ -310,8 +310,8 @@ The following table lists common status codes:
 When an error occurs, the integration layer _MUST_ return an error response that meets the following requirements:
 
 1. The integration layer _MUST_ return an appropriate HTTP status code, such as `404` or `500`.
-1. Error responses contain literals meant to help developers of presentation layers understand the error; they are not end user content. The integration layer _MUST_ return error responses in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch.
-1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/). The error information _MUST_ contain at least the following properties:
+1. Error responses contain literals meant to help developers of presentation layers understand the error; they are not end user content. The integration layer _MUST_ return error responses in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. It _MUST_ send that language in the `Content-Language` header.
+1. The integration layer _MUST_ return error information according to [Problem Details for HTTP APIs](https://www.rfc-editor.org/info/rfc9457/), using the `application/problem+json` media type. The error information _MUST_ contain at least the following properties:
 
 | Name     | Value type | Cardinality | Description                                                                                                                                                                                                                                                                               |
 | -------- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -320,7 +320,7 @@ When an error occurs, the integration layer _MUST_ return an error response that
 | `detail` | string     | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                                                                                                                                                  |
 | `type`   | string     | 0 or 1      | The identifier of the problem type. It is _RECOMMENDED_ that the integration layer sets it: it allows a presentation layer to uniquely identify the problem type instead of having to interpret the strings in `title` or `detail`. Example: `https://example.org/v1/problems/not-found`. |
 
-Error responses are not subject to [language negotiation](#languages) because the `Accept-Language` header of the request describes the language of the requested resource for end users, not the language of the error information for developers. The `Content-Language` header indicates in which language the literals are written.
+Error responses are not subject to [language negotiation](#languages): the `Accept-Language` header of the request describes the language of the requested resource for end users, not the language of the error information for developers. The `Content-Language` header indicates in which language the literals are written.
 
 ### Example
 
