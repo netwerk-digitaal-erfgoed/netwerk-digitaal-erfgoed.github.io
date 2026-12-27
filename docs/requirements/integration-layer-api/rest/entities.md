@@ -172,13 +172,13 @@ None.
 
 The response body _MUST_ contain at least the properties underneath. Additional properties depend on the data model of the entity, defined by the integration layer.
 
-| Name       | Value type | Cardinality | Description                                                                                                                                                              |
-| ---------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@context` | string     | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                              |
-| `id`       | string     | 1           | The identifier of the entity.                                                                                                                                            |
-| `type`     | array      | 1           | The types of the entity. It _MUST_ contain at least one type. It _MUST_ be an array, even when the entity has only one type, for predictable use by presentation layers. |
-| `type[*]`  | string     | 1           | A type of the entity.                                                                                                                                                    |
-| `name`     | string     | 1           | The name of the entity.                                                                                                                                                  |
+| Name       | Value type   | Cardinality | Description                                                                                                                                                              |
+| ---------- | ------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@context` | string       | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                              |
+| `id`       | string       | 1           | The identifier of the entity.                                                                                                                                            |
+| `type`     | array        | 1           | The types of the entity. It _MUST_ contain at least one type. It _MUST_ be an array, even when the entity has only one type, for predictable use by presentation layers. |
+| `type[*]`  | string       | 1           | A type of the entity.                                                                                                                                                    |
+| `name`     | Language map | 1           | The name of the entity.                                                                                                                                                  |
 
 ### Example
 
@@ -198,15 +198,19 @@ The response body depends on the data model of the entity. An example:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
   "id": "https://example.org/v1/entities/1234",
   "type": ["CreativeWork"],
-  "name": "The Night Watch",
+  "name": { "en": ["The Night Watch"] },
   "additionalType": [
     {
       "id": "https://example.org/v1/entities/1122",
       "type": ["DefinedTerm"],
-      "name": "Painting"
+      "name": { "en": ["Painting"] }
     }
   ],
-  "description": "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall...",
+  "description": {
+    "en": [
+      "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall (...)"
+    ]
+  },
   "isBasedOn": {
     "id": "https://id.rijksmuseum.nl/200107928"
   },
@@ -219,14 +223,14 @@ The response body depends on the data model of the entity. An example:
     {
       "id": "https://example.org/v1/entities/5678",
       "type": ["Person"],
-      "name": "Rembrandt"
+      "name": { "en": ["Rembrandt"] }
     }
   ],
   "locationCreated": [
     {
       "id": "https://example.org/v1/entities/9012",
       "type": ["Place"],
-      "name": "Amsterdam"
+      "name": { "en": ["Amsterdam"] }
     }
   ]
   // Other properties...

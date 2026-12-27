@@ -101,7 +101,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`            | string                    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                      |
 | `id`                  | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
 | `type`                | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                |
-| `name`                | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `name`                | Language map              | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
 | `totalItems`          | number                    | 0 or 1      | The exact total number of items in the collection, being its further collections, its entities, or both. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                                                                   |
 | `estimatedTotalItems` | number                    | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`.                                                                                                                                |
 | `items`               | array                     | 0 or 1      | A list of the items in the collection. Not set if the collection is divided into [pages](#endpoint-retrieve-a-page-in-a-collection); the items of the first page are in `first`.                                                                                                                                 |
@@ -110,7 +110,7 @@ The response body _MUST_ contain at least the following properties:
 | `first`               | Page                      | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#endpoint-retrieve-a-page-in-a-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                           |
 | `first.id`            | string                    | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
 | `first.type`          | string                    | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string                    | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
+| `first.name`          | Language map              | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
 | `first.items`         | array                     | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
 | `first.items[*]`      | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`.                                                                                                                                                                                                                                      |
 | `first.next`          | Page                      | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
@@ -123,11 +123,11 @@ The response body _MUST_ contain at least the following properties:
 | `facets`              | Collection                | 0 or 1      | The list of this collection's [facet collections](facets.md). It _MUST_ be omitted if the collection has no facet collections.                                                                                                                                                                                   |
 | `facets.id`           | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `facets.type`         | string                    | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
-| `facets.name`         | string                    | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
+| `facets.name`         | Language map              | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
 | `suggestions`         | Collection                | 0 or 1      | The list of this collection's [suggestion collections](suggestions.md). It _MUST_ be omitted if the collection has no suggestion collections.                                                                                                                                                                    |
 | `suggestions.id`      | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `suggestions.type`    | string                    | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
-| `suggestions.name`    | string                    | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
+| `suggestions.name`    | Language map              | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
 | `queryables`          | object                    | 0 or 1      | The [Queryables](queryables-sortables.md#queryables) resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection supports filtering its items by properties.                                                                        |
 | `queryables.id`       | string                    | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 | `sortables`           | object                    | 0 or 1      | The [Sortables](queryables-sortables.md#sortables) resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties.                                                                      |
@@ -144,23 +144,23 @@ An example of the response body of the integration layer:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections",
   "type": "CuratedCollection",
-  "name": "Collections",
+  "name": { "en": ["Collections"] },
   "totalItems": 3,
   "items": [
     {
       "id": "https://example.org/v1/collections/objects",
       "type": "CuratedCollection",
-      "name": "Heritage objects"
+      "name": { "en": ["Heritage objects"] }
     },
     {
       "id": "https://example.org/v1/collections/masterpieces",
       "type": "CuratedCollection",
-      "name": "Masterpieces"
+      "name": { "en": ["Masterpieces"] }
     },
     {
       "id": "https://example.org/v1/collections/persons",
       "type": "CuratedCollection",
-      "name": "Persons"
+      "name": { "en": ["Persons"] }
     }
   ]
 }
@@ -205,7 +205,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`            | string                    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                      |
 | `id`                  | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
 | `type`                | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                |
-| `name`                | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `name`                | Language map              | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
 | `totalItems`          | number                    | 0 or 1      | The exact total number of items in the collection, being its further collections, its entities, or both. Not set if the exact total is too costly to calculate. Mutually exclusive with `estimatedTotalItems`.                                                                                                   |
 | `estimatedTotalItems` | number                    | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `totalItems`.                                                                                                                                |
 | `items`               | array                     | 0 or 1      | A list of the items in the collection. Not set if the collection is divided into [pages](#endpoint-retrieve-a-page-in-a-collection); the items of the first page are in `first`.                                                                                                                                 |
@@ -214,7 +214,7 @@ The response body _MUST_ contain at least the following properties:
 | `first`               | Page                      | 0 or 1      | The first page in the collection, including its items and links. It has the properties of a [Page](#endpoint-retrieve-a-page-in-a-collection), except `partOf`. Not set if the collection is empty or if it is not divided into pages.                                                                           |
 | `first.id`            | string                    | 1           | The identifier of the first page in the collection.                                                                                                                                                                                                                                                              |
 | `first.type`          | string                    | 1           | The type of the first page in the collection. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                           |
-| `first.name`          | string                    | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
+| `first.name`          | Language map              | 0 or 1      | The name of the first page, if the integration layer provides one.                                                                                                                                                                                                                                               |
 | `first.items`         | array                     | 1           | The items of the first page. A first page always has at least one item.                                                                                                                                                                                                                                          |
 | `first.items[*]`      | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`.                                                                                                                                                                                                                                      |
 | `first.next`          | Page                      | 0 or 1      | The page after the first page. Not set if there is no next page.                                                                                                                                                                                                                                                 |
@@ -227,16 +227,16 @@ The response body _MUST_ contain at least the following properties:
 | `partOf[*]`           | CuratedCollection         | 1           | A collection of which this collection is a part.                                                                                                                                                                                                                                                                 |
 | `partOf[*].id`        | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                |
 | `partOf[*].type`      | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                |
-| `partOf[*].name`      | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
+| `partOf[*].name`      | Language map              | 1           | The name of the collection.                                                                                                                                                                                                                                                                                      |
 | `capabilities`        | array                     | 0 or 1      | The URIs of the capabilities the integration layer implements for this collection. It _MUST_ be omitted if the collection supports no capabilities. See [Capability discovery](resources.md#capability-discovery).                                                                                               |
 | `facets`              | Collection                | 0 or 1      | The list of this collection's [facet collections](facets.md). It _MUST_ be omitted if the collection has no facet collections.                                                                                                                                                                                   |
 | `facets.id`           | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `facets.type`         | string                    | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
-| `facets.name`         | string                    | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
+| `facets.name`         | Language map              | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
 | `suggestions`         | Collection                | 0 or 1      | The list of this collection's [suggestion collections](suggestions.md). It _MUST_ be omitted if the collection has no suggestion collections.                                                                                                                                                                    |
 | `suggestions.id`      | string                    | 1           | The identifier of the list.                                                                                                                                                                                                                                                                                      |
 | `suggestions.type`    | string                    | 1           | The type of the list. It _MUST_ be `Collection` or a specialisation.                                                                                                                                                                                                                                             |
-| `suggestions.name`    | string                    | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
+| `suggestions.name`    | Language map              | 1           | The name of the list.                                                                                                                                                                                                                                                                                            |
 | `queryables`          | object                    | 0 or 1      | The [Queryables](queryables-sortables.md#queryables) resource of this collection. It lists the properties that can be used in a filter. The integration layer _MUST_ set it if the collection supports filtering its items by properties.                                                                        |
 | `queryables.id`       | string                    | 1           | The identifier of the Queryables resource.                                                                                                                                                                                                                                                                       |
 | `sortables`           | object                    | 0 or 1      | The [Sortables](queryables-sortables.md#sortables) resource of this collection. It lists the properties that can be used to sort the items. The integration layer _MUST_ set it if the collection supports sorting its items by properties.                                                                      |
@@ -251,25 +251,25 @@ An example of the response body of a collection that holds further collections:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/persons",
   "type": "CuratedCollection",
-  "name": "Persons",
+  "name": { "en": ["Persons"] },
   "totalItems": 2,
   "items": [
     {
       "id": "https://example.org/v1/collections/painters",
       "type": "CuratedCollection",
-      "name": "Painters"
+      "name": { "en": ["Painters"] }
     },
     {
       "id": "https://example.org/v1/collections/writers",
       "type": "CuratedCollection",
-      "name": "Writers"
+      "name": { "en": ["Writers"] }
     }
   ],
   "partOf": [
     {
       "id": "https://example.org/v1/collections",
       "type": "CuratedCollection",
-      "name": "Collections"
+      "name": { "en": ["Collections"] }
     }
   ]
 }
@@ -284,7 +284,7 @@ An example of the response body of a collection that is divided into pages:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/objects",
   "type": "CuratedCollection",
-  "name": "Heritage objects",
+  "name": { "en": ["Heritage objects"] },
   "totalItems": 195,
   "pageUriTemplate": "https://example.org/v1/collections/objects{?page}",
   "first": {
@@ -295,7 +295,7 @@ An example of the response body of a collection that is divided into pages:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
         "type": ["CreativeWork"],
-        "name": "The Night Watch"
+        "name": { "en": ["The Night Watch"] }
         // Other properties...
       }
       // Other items...
@@ -313,7 +313,7 @@ An example of the response body of a collection that is divided into pages:
     {
       "id": "https://example.org/v1/collections",
       "type": "CuratedCollection",
-      "name": "Collections"
+      "name": { "en": ["Collections"] }
     }
   ]
 }
@@ -328,7 +328,7 @@ An example of the response body of a collection with extended capabilities:
   "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/core.json",
   "id": "https://example.org/v1/collections/masterpieces",
   "type": "CuratedCollection",
-  "name": "Masterpieces",
+  "name": { "en": ["Masterpieces"] },
   "totalItems": 195,
   "pageUriTemplate": "https://example.org/v1/collections/masterpieces{?page}",
   "first": {
@@ -339,7 +339,7 @@ An example of the response body of a collection with extended capabilities:
         "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
         "id": "https://example.org/v1/entities/1234",
         "type": ["CreativeWork"],
-        "name": "The Night Watch"
+        "name": { "en": ["The Night Watch"] }
         // Other properties...
       }
       // Other items...
@@ -357,7 +357,7 @@ An example of the response body of a collection with extended capabilities:
     {
       "id": "https://example.org/v1/collections",
       "type": "CuratedCollection",
-      "name": "Collections"
+      "name": { "en": ["Collections"] }
     }
   ],
   "capabilities": [
@@ -369,12 +369,12 @@ An example of the response body of a collection with extended capabilities:
   "facets": {
     "id": "https://example.org/v1/collections/masterpieces/facets",
     "type": "Collection",
-    "name": "Facets"
+    "name": { "en": ["Facets"] }
   },
   "suggestions": {
     "id": "https://example.org/v1/collections/masterpieces/suggestions",
     "type": "Collection",
-    "name": "Suggestions"
+    "name": { "en": ["Suggestions"] }
   },
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
@@ -425,7 +425,7 @@ The response body _MUST_ contain at least the following properties:
 | `@context`                   | string                    | 1           | The URI of the JSON-LD context that maps the terms in the response to URIs.                                                                                                                                                                                                                                                           |
 | `id`                         | string                    | 1           | The identifier of the current page.                                                                                                                                                                                                                                                                                                   |
 | `type`                       | string                    | 1           | The type of the page. It _MUST_ be `Page` or a specialisation.                                                                                                                                                                                                                                                                        |
-| `name`                       | string                    | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                                                                                          |
+| `name`                       | Language map              | 0 or 1      | The name of the page, if the integration layer provides one.                                                                                                                                                                                                                                                                          |
 | `items`                      | array                     | 1           | A list of the items in the collection that fall on this page.                                                                                                                                                                                                                                                                         |
 | `items[*]`                   | CuratedCollection, Entity | 1           | A `CuratedCollection` or a specialisation, or a specialisation of `Entity`. If an `Entity`: the integration layer _SHOULD_ embed all its properties; a presentation layer does not have to issue a separate request to collect them. See the response body of endpoint [Retrieve an entity](entities.md#endpoint-retrieve-an-entity). |
 | `prev`                       | Page                      | 0 or 1      | The previous page in the collection. Not set if there is no previous page.                                                                                                                                                                                                                                                            |
@@ -437,7 +437,7 @@ The response body _MUST_ contain at least the following properties:
 | `partOf`                     | CuratedCollection         | 0 or 1      | The collection to which the items contained by the page belong. It _MUST_ be set unless the page is embedded in the `first` property of its collection: the collection that contains it is the collection it belongs to.                                                                                                              |
 | `partOf.id`                  | string                    | 1           | The identifier of the collection.                                                                                                                                                                                                                                                                                                     |
 | `partOf.type`                | string                    | 1           | The type of the collection. It _MUST_ be `CuratedCollection` or a specialisation.                                                                                                                                                                                                                                                     |
-| `partOf.name`                | string                    | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                           |
+| `partOf.name`                | Language map              | 1           | The name of the collection.                                                                                                                                                                                                                                                                                                           |
 | `partOf.totalItems`          | number                    | 0 or 1      | The exact total number of items in the collection, being its further collections, its resources, or both. Not set if the exact total is too costly to calculate. Mutually exclusive with `partOf.estimatedTotalItems`.                                                                                                                |
 | `partOf.estimatedTotalItems` | number                    | 0 or 1      | An estimate of the total number of items in the collection. It can be higher or lower than the real total. Not set if there is no estimate. Mutually exclusive with `partOf.totalItems`.                                                                                                                                              |
 | `partOf.pageUriTemplate`     | string                    | 0 or 1      | A [URI template](https://www.rfc-editor.org/rfc/rfc6570.html) for the pages of the collection. It contains the `page` variable. Set only if the pages can be addressed by number. See [Pagination](resources.md#pagination).                                                                                                          |
@@ -462,7 +462,7 @@ An example of the response body:
       "@context": "https://docs.nde.nl/integration-layer-api/rest/v0/contexts/entities/basic.json",
       "id": "https://example.org/v1/entities/1234",
       "type": ["CreativeWork"],
-      "name": "The Night Watch"
+      "name": { "en": ["The Night Watch"] }
       // Other properties...
     }
     // Other items...
@@ -478,7 +478,7 @@ An example of the response body:
   "partOf": {
     "id": "https://example.org/v1/collections/masterpieces",
     "type": "CuratedCollection",
-    "name": "Masterpieces",
+    "name": { "en": ["Masterpieces"] },
     "totalItems": 195,
     "pageUriTemplate": "https://example.org/v1/collections/masterpieces{?page}",
     "first": {
