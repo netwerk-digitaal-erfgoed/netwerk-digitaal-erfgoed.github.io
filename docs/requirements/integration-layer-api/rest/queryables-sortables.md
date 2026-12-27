@@ -30,7 +30,9 @@ The `sortby` parameter and its syntax follow the [Sorting requirements class](ht
 
 ## Languages
 
-Queryables and Sortables resources contain literals meant to help developers of presentation layers understand the properties; they are not end user content. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header indicates in which language the literals are written.
+Queryables and Sortables resources contain human-readable literals that help developers of presentation layers understand the properties, for example the `title` and `description` of the resource and its properties. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header indicates in which language the literals are written.
+
+A presentation layer may also display `title` and `description` to end users, but it cannot assume that they are present or in the language of its users. It is responsible for providing its own translations and fallback when needed.
 
 ## Endpoint: Retrieve the queryables of a collection
 
