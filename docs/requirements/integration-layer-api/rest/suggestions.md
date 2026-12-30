@@ -335,8 +335,8 @@ An example of the response body of the integration layer:
 
 Retrieving suggestions works in a few steps. A presentation layer first discovers which suggestion collections the context collection offers, then requests suggestions as the user types, and finally uses the selected suggestion item's value to search for or retrieve resources. The last step depends on the value of the suggestion item.
 
-1. **Discover the capabilities.** The context collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/suggestions` capability.
-2. **Retrieve the suggestion collections.** A presentation layer requests the context collection's list of [suggestion collections](#endpoint-retrieve-the-suggestion-collections-of-a-collection). The [`suggestions` property](resources.md#collection) of the context collection points to this list. The list tells the presentation layer which types of value each suggestion collection returns.
+1. **Discover suggestions.** The context collection sets its [`suggestions` property](resources.md#collection) if it offers suggestions. The property points to the collection's list of suggestion collections.
+2. **Retrieve the suggestion collections.** A presentation layer requests the context collection's list of [suggestion collections](#endpoint-retrieve-the-suggestion-collections-of-a-collection). The list tells the presentation layer which types of value each suggestion collection returns.
 3. **Retrieve the Sortables.** The presentation layer requests the [Sortables resource](queryables-sortables.md#sortables) to learn which properties the suggestion items may be sorted on. It builds every `sortby` parameter value from the property names that the Sortables declares.
 4. **Send the suggestion request.** As the user types, a presentation layer sends a `GET` request to the suggestion collection that it wants to show, such as `keywords`, `entities` or `combinations`. It passes the user's input in `q`. It passes the search identifier in `context` if the suggestions must cover a search. Each request can limit the number of suggestion items with `limit` and order them with `sortby`.
 5. **Use the value of the selected suggestion item.** When the user selects a suggestion item, the presentation layer uses its `value` to find or show the matching resources. What it does depends on the type of the value:
@@ -344,7 +344,7 @@ Retrieving suggestions works in a few steps. A presentation layer first discover
    - **If an `Entity`**, the presentation layer can show it straight away because the suggestion response embeds its properties. It can also [retrieve the entity](entities.md#endpoint-retrieve-an-entity) to request its full details.
    - **If a `FacetValue`**, the presentation layer uses it in a [facet filter](advanced-search.md#filters) on the [dimension](facets.md#dimension) of the facet collection, the same way as a facet item's value.
 
-Steps 1, 2 and 3 are discovery, not part of the retrieval itself. They change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them; the [caching](rules.md#caching) headers of the responses determine for how long.
+The `suggestions` property, the list of suggestion collections and the Sortables resources are discovery, not part of the retrieval itself. They change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them; the [caching](rules.md#caching) headers of the responses determine for how long.
 
 The following sequence diagram shows the requests for this example, where the presentation layer sorts the suggestion items and the user selects a keyword to search:
 
@@ -353,9 +353,9 @@ sequenceDiagram
     participant PL as Presentation layer
     participant IL as Integration layer
 
-    Note over PL,IL: 1. Discover the capabilities
+    Note over PL,IL: 1. Discover suggestions
     PL->>IL: GET /v1/collections/objects
-    IL-->>PL: Collection with the `suggestions` capability
+    IL-->>PL: Collection with the `suggestions` property
 
     Note over PL,IL: 2. Retrieve the suggestion collections
     PL->>IL: GET /v1/collections/objects/suggestions

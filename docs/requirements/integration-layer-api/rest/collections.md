@@ -321,7 +321,7 @@ An example of the response body of a collection that is divided into pages:
 
 The response indicates that this collection contains 195 entities, spread over 20 pages, and that its pages can be addressed by number. It includes the first page in `first`, with its items and a link to the next page.
 
-An example of the response body of a collection with extended capabilities:
+An example of the response body of a collection with several features:
 
 ```json
 {
@@ -362,9 +362,7 @@ An example of the response body of a collection with extended capabilities:
   ],
   "capabilities": [
     "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search"
   ],
   "facets": {
     "id": "https://example.org/v1/collections/masterpieces/facets",
@@ -385,7 +383,7 @@ An example of the response body of a collection with extended capabilities:
 }
 ```
 
-The response indicates that this collection supports simple search, advanced search, facets and suggestions, and that its pages can be addressed by number. It includes the first page in `first`.
+The response indicates that this collection supports simple search, advanced search, facets and suggestions, and exposes its Queryables and Sortables resources. Its pages can be addressed by number, and it includes the first page in `first`.
 
 ## Endpoint: Retrieve a page in a collection
 

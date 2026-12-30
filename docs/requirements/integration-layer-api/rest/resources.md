@@ -603,28 +603,18 @@ When a request searches or filters a collection, the response contains only the 
 
 ## Capability discovery
 
-A collection can do more than return a list of items. It can support a simple search, an advanced search, facets or suggestions. Each of these is a **capability**: a feature that a collection supports. Every collection advertises its own capabilities, so that a presentation layer can discover which features a collection offers.
-
-This specification defines the following capabilities:
+A collection can support features that go beyond returning its items, such as a simple search or an advanced search. Each of these is a **capability**: a feature that a collection supports and advertises in its `capabilities` property. This specification defines the following capabilities:
 
 | Capability URI                                                      | Description                                                                                |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
 | `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
-| `https://docs.nde.nl/integration-layer-api/rest/v0/facets`          | The collection supports [facets](facets.md).                                               |
-| `https://docs.nde.nl/integration-layer-api/rest/v0/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
-Capabilities are a property of a single collection. For example, a simple search or advanced search applies to the items of the collection that offers it and does not descend into its subcollections. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
+Capabilities are a property of a single collection. For example, a simple search or advanced search applies to the items of the collection that offers it and does not descend into its subcollections. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of collections that contain it, directly or indirectly.
 
 The `capabilities` property tells a presentation layer that a collection supports a feature. It does not tell it how to use that feature; the endpoints and query parameters of the collection do.
 
-Some capabilities come with a property that points to another resource. The `facets` property of a collection points to its list of facet collections; see [Facets](facets.md). The `suggestions` property points to its list of suggestion collections; see [Suggestions](suggestions.md). The `queryables` property points to its Queryables resource; see [Queryables](queryables-sortables.md#queryables). The `sortables` property points to its Sortables resource; see [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection).
-
-:::note To be discussed
-
-Is it necessary to expose the `capabilities` for facets and suggestions? A presentation layer can already infer their support by inspecting the `facets` and `suggestions` properties.
-
-:::
+A collection publishes other features through a dedicated property instead of a capability. For example, the `facets` property points to the collection's facet collections; see [Facets](facets.md). These properties are not capabilities. Their presence shows that the collection supports the feature and where to find the related resource; their absence shows that it does not.
 
 ## Path identifiers
 

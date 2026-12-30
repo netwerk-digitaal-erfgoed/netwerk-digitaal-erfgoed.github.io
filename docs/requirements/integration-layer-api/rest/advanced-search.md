@@ -656,9 +656,7 @@ An example of the response of the integration layer:
   ],
   "capabilities": [
     "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/facets",
-    "https://docs.nde.nl/integration-layer-api/rest/v0/suggestions"
+    "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search"
   ],
   "queryables": {
     "id": "https://example.org/v1/collections/masterpieces/queryables"
