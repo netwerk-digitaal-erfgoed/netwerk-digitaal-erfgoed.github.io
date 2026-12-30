@@ -13,19 +13,25 @@ The API of an integration layer is centered around resources. A resource represe
 
 The integration layer makes information accessible through its resources. Data providers supply this information. The information may be in a single language or multilingual, and translations may be complete or missing. For example, the name of 'The Night Watch' may be available in Dutch and English, while its description may be available only in Dutch; the available languages can differ per property. The specification defines a consistent way to handle multiple languages, property-specific language differences and missing translations.
 
-The integration layer _MUST_ serve content intended for end users in one or more languages. It _MAY_ choose which languages it supports, depending on the presentation layers it serves. Whichever languages it chooses, a resource is the same resource in every supported language and keeps the same identifier. 'The Night Watch' remains the same painting whether its name is in Dutch or English. The integration layer _MUST_ make every resource available in every language it supports. The response language determines how the integration layer represents a resource. A user who browses in Dutch still finds a resource whose literals are available only in English; the integration layer can omit those literals, but it still returns the resource.
+The integration layer _MUST_ serve content intended for end users in one or more languages. It _MAY_ choose which languages it supports, depending on the presentation layers it serves. Whichever languages it chooses, a resource is the same resource in every supported language and keeps the same identifier — 'The Night Watch' remains the same painting whether its name is in Dutch or English. The integration layer _MUST_ make every resource available in every language it supports. The integration layer selects a response language for each request: the language in which it represents content intended for end users. The response language determines how the integration layer represents a resource. A user who browses in Dutch still finds a resource whose literals are available only in English; the integration layer can omit those literals, but it still returns the resource.
 
 The integration layer negotiates the response language from the `Accept-Language` header, using the [language negotiation rules](rules.md#languages). It represents each resource in every supported language using the information that its data providers supply. The integration layer _MUST_ use the response language for a property when literals in that language are available. If a data provider does not provide a translation for a property, the integration layer _MAY_ omit that property, or choose a fallback language and use a literal from that language. A response _MAY_ therefore contain literals in more than one language. The presentation layer can see which language it received, including when the literal is a fallback. If a resource has no literals available in the response language, the integration layer _MAY_ serve only its language-independent properties.
+
+### Available languages
 
 The integration layer _MUST_ publish the languages it supports for content intended for end users at the API root in the `availableLanguages` property. `availableLanguages` _MUST_ contain one or more language tags. Every tag _MUST_ conform to [BCP 47](https://www.rfc-editor.org/rfc/rfc5646.html). For example:
 
 ```json
 {
-  "availableLanguages": ["nl", "en"]
+  "availableLanguages": ["en", "nl"]
 }
 ```
 
-This indicates that the integration layer supports Dutch and English for that content. Developer-focused content, such as [error responses](rules.md#error-handling), is not subject to language negotiation and uses a fixed language, which may differ from the languages published in `availableLanguages`.
+This indicates that the integration layer supports English and Dutch for that content. The integration layer _MAY_ list the language tags in any order; the order does not indicate a preference or a default language. The example lists them alphabetically.
+
+`und` is a special language tag. It indicates that the language of a literal is unknown. It is not a supported language, however. The integration layer _MUST NOT_ list `und` in `availableLanguages`.
+
+Developer-focused content, such as [error responses](rules.md#error-handling), is not subject to language negotiation and uses a fixed language. That language may differ from the languages published in `availableLanguages`.
 
 ## Data model
 
@@ -84,7 +90,7 @@ A resource has properties. Some of these properties contain literals. These lite
 This specification uses a [JSON-LD language map](https://www.w3.org/TR/json-ld/#language-maps) for this: an object that maps [BCP 47 language tags](https://www.rfc-editor.org/rfc/rfc5646.html) to arrays of literals. For example:
 
 ```json
-"name": {"en": ["The Night Watch"]}
+"name": { "en": ["The Night Watch"] }
 ```
 
 This example indicates that the name of this resource is available in English (`en`), and that the name is 'The Night Watch'.
@@ -102,16 +108,14 @@ A resource may also have a property with two or more literals. For example:
 
 This example indicates that the alternate name of this resource is available in English (`en`), and that their are two name variations.
 
-A language map _MUST_ contain at least one language tag. Each language tag _MUST_ map to a non-empty array of literals. A literal under a specific language tag is in that language. A literal under the tag `und` has an unknown language. A language-aware property that can hold only one value _MUST_ contain exactly one literal for each language tag. A language-aware property that may contain multiple values _MAY_ contain several literals for each language tag. A language map _MAY_ contain more than one language tag.
+A language map _MUST_ contain at least one language tag. Each language tag _MUST_ map to a non-empty array of literals. A literal under a specific language tag is in that language. A language-aware property that can hold only one value _MUST_ contain exactly one literal for each language tag. A language-aware property that may contain multiple values _MAY_ contain several literals for each language tag. A language map _MAY_ contain more than one language tag.
 
-A data provider may supply a literal without a language tag. If the integration layer cannot determine the literal's language from the data provider's information, it _MUST NOT_ assign the literal a specific language tag. It _MUST_ use the key `und` if it includes the literal in a language-aware property, and it _MAY_ omit the literal instead.
+A data provider may supply a literal without a language tag. If the integration layer can determine the literal's language from the dataset description that the data provider supplies, it _MUST_ use that language tag. Otherwise, it _MUST_ use the tag `und` if it includes the literal in a language-aware property. It _MAY_ omit the literal instead.
 
-The tag `und` is not a supported language. The integration layer _MUST NOT_ list `und` in `availableLanguages`, and `und` is not a response language. The integration layer _MAY_ include a literal under `und` in a response as a fallback, for example when a resource has no literals in the response language.
-
-The integration layer normally includes the response language when literals are available in it. Otherwise, the map includes a fallback language when the integration layer chooses one. For example, if a presentation layer requests English and receives only a Dutch literal for the name, it can see that the literal is a fallback:
+The integration layer normally includes the response language when literals are available in it. Otherwise, the map includes a fallback language when the integration layer chooses one; it _MAY_ include a literal under `und` when a resource has no literals in the response language. For example, if a presentation layer requests English and receives only a Dutch literal for the name, it can see that the literal is a fallback:
 
 ```json
-"name": {"nl": ["De Nachtwacht"]}
+"name": { "nl": ["De Nachtwacht"] }
 ```
 
 This shows that the name is in Dutch. The presentation layer can mark the literal as Dutch, show it with a language indicator, or hide it. A presentation layer _MUST_ determine the language of each literal from its language map and _MUST NOT_ assume that every literal is in the response language. See [Languages](#languages) for how the integration layer selects languages and fallbacks.
@@ -158,11 +162,6 @@ The following example shows how an integration layer may model a resource:
       "name": { "en": ["Painting"] }
     }
   ],
-  "description": {
-    "en": [
-      "Rembrandt’s largest, most famous canvas was made for the Arquebusiers guild hall (...)"
-    ]
-  },
   "isBasedOn": {
     "id": "https://id.rijksmuseum.nl/200107928"
   }
@@ -604,28 +603,18 @@ When a request searches or filters a collection, the response contains only the 
 
 ## Capability discovery
 
-A collection can do more than return a list of items. It can support a simple search, an advanced search, facets or suggestions. Each of these is a **capability**: a feature that a collection supports. Every collection advertises its own capabilities, so that a presentation layer can discover which features a collection offers.
-
-This specification defines the following capabilities:
+A collection can support features that go beyond returning its items, such as a simple search or an advanced search. Each of these is a **capability**: a feature that a collection supports and advertises in its `capabilities` property. This specification defines the following capabilities:
 
 | Capability URI                                                      | Description                                                                                |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search`   | The collection supports a [simple search](simple-search.md#endpoint-simple-search).        |
 | `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` | The collection supports an [advanced search](advanced-search.md#endpoint-advanced-search). |
-| `https://docs.nde.nl/integration-layer-api/rest/v0/facets`          | The collection supports [facets](facets.md).                                               |
-| `https://docs.nde.nl/integration-layer-api/rest/v0/suggestions`     | The collection supports [suggestions](suggestions.md).                                     |
 
-Capabilities are a property of a single collection. For example, a simple search or advanced search applies to the items of the collection that offers it and does not descend into its subcollections. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of its ancestors in the collection tree.
+Capabilities are a property of a single collection. For example, a simple search or advanced search applies to the items of the collection that offers it and does not descend into its subcollections. A presentation layer _MUST NOT_ infer the capabilities of a collection from the capabilities of collections that contain it, directly or indirectly.
 
 The `capabilities` property tells a presentation layer that a collection supports a feature. It does not tell it how to use that feature; the endpoints and query parameters of the collection do.
 
-Some capabilities come with a property that points to another resource. The `facets` property of a collection points to its list of facet collections; see [Facets](facets.md). The `suggestions` property points to its list of suggestion collections; see [Suggestions](suggestions.md). The `queryables` property points to its Queryables resource; see [Queryables](queryables-sortables.md#queryables). The `sortables` property points to its Sortables resource; see [Sortables](queryables-sortables.md#endpoint-retrieve-the-sortables-of-a-collection).
-
-:::note To be discussed
-
-Is it necessary to expose the `capabilities` for facets and suggestions? A presentation layer can already infer their support by inspecting the `facets` and `suggestions` properties.
-
-:::
+A collection publishes other features through a dedicated property instead of a capability. For example, the `facets` property points to the collection's facet collections; see [Facets](facets.md). These properties are not capabilities. Their presence shows that the collection supports the feature and where to find the related resource; their absence shows that it does not.
 
 ## Path identifiers
 

@@ -844,13 +844,13 @@ The response indicates that this page contains facet items (`items`), is related
 
 Retrieving facets works in a few steps. A presentation layer first discovers which facet collections the context collection offers, then retrieves each facet collection that it wants to show.
 
-1. **Discover the capabilities.** The context collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/facets` capability.
-2. **Retrieve the facet collections.** A presentation layer requests the context collection's list of [facet collections](#endpoint-retrieve-the-facet-collections-of-a-collection). The [`facets` property](resources.md#collection) of the context collection points to this list.
+1. **Discover facets.** The context collection sets its [`facets` property](resources.md#collection) if it offers facets. The property points to the collection's list of facet collections.
+2. **Retrieve the facet collections.** A presentation layer requests the context collection's list of [facet collections](#endpoint-retrieve-the-facet-collections-of-a-collection).
 3. **Retrieve the facet collections to show.** A presentation layer requests each facet collection that it wants to display from its own endpoint, such as `creators` and `centuries`. It passes the search identifier in `context` if the facets must cover a search. Each request can limit the number of facet items with `limit` and order them with `sortby`. If the presentation layer wants to sort the facet items, it requests the [Sortables resource](queryables-sortables.md#sortables) of the facet collection to learn which properties are sortable. Different facet collections are independent: the presentation layer can retrieve them in parallel. Within a facet collection that is sorted, the Sortables request comes before the request for its facet items.
 4. **Retrieve further facet items (optional).** If a facet collection is divided into pages, its response includes the first page in `first`. A presentation layer follows a page URI such as `first.next.id`, or expands the [`pageUriTemplate`](resources.md#collection), to retrieve more facet items.
 5. **Search within a facet collection (optional).** The `q`, `limit` and `sortby` parameters filter and order the facet items themselves, independent of the search context.
 
-The capabilities, the list of facet collections and, if needed, the Sortables resources are discovery, not part of the retrieval itself. They change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them; the [caching](rules.md#caching) headers of the responses determine for how long.
+The `facets` property, the list of facet collections and, if needed, the Sortables resources are discovery, not part of the retrieval itself. They change only when the collection changes. A presentation layer can retrieve them once, cache them and reuse them; the [caching](rules.md#caching) headers of the responses determine for how long.
 
 The following sequence diagram shows the requests for this example, where the presentation layer sorts the facet items:
 
@@ -859,9 +859,9 @@ sequenceDiagram
     participant PL as Presentation layer
     participant IL as Integration layer
 
-    Note over PL,IL: 1. Discover the capabilities
+    Note over PL,IL: 1. Discover facets
     PL->>IL: GET /v1/collections/objects
-    IL-->>PL: Collection with the `facets` capability
+    IL-->>PL: Collection with the `facets` property
 
     Note over PL,IL: 2. Retrieve the facet collections
     PL->>IL: GET /v1/collections/objects/facets
