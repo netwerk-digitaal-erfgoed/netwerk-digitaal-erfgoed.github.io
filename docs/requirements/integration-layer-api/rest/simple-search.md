@@ -32,10 +32,16 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 | Name     | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | -------- | ---------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`      | string     | 0 or 1      | A keyword query for filtering the items. If `q` is empty, the integration layer _MUST_ treat it as unset and apply no keyword filter. The integration layer defines the minimum and maximum length of a non-empty query and how the query is matched.                                                                                                                                                                                                                                                                                                                                  |
+| `q`      | string     | 0 or 1      | A keyword query for filtering the items. `q` is a plain string and is not tied to a language. If `q` is empty, the integration layer _MUST_ treat it as unset and apply no keyword filter. The integration layer defines the minimum and maximum length of a non-empty query, which properties and languages it matches, and how it matches them. Matching may depend on the response language — the same `q` can select different items in different response languages. See [Items in different languages](resources.md#items).                                                      |
 | `sortby` | string     | 0 or 1      | The sorting order of the items: a comma-separated list of sort criteria, in priority order. Each criterion is a property declared in the collection's [Sortables resource](queryables-sortables.md#sortables), optionally preceded by `-` for descending or `+` for ascending. Without a prefix, the sort is ascending. If `sortby` is not set, the items are returned in the default sorting order defined by the integration layer. If `sortby` is empty or contains an empty criterion, the integration layer _MUST_ respond with a `400` status code. Example: `dateCreated,name`. |
 | `limit`  | number     | 0 or 1      | The maximum number of items to retrieve. The value _MUST_ be at least 1. The integration layer defines the default (e.g. 10) and maximum (e.g. 100). If the value is larger than the maximum, the integration layer _MUST_ use the maximum as the value.                                                                                                                                                                                                                                                                                                                               |
 | `page`   | string     | 0 or 1      | The page to retrieve. If the collection has a [`pageUriTemplate`](resources.md#collection), the value is a page number. Otherwise it is a cursor that the integration layer returned in a page URI. Required when retrieving a page. See [Pagination](resources.md#page-navigation-and-cursor-navigation).                                                                                                                                                                                                                                                                             |
+
+### Request headers
+
+| Name              | Value                                                                                                                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Accept-Language` | The preferred response language. A presentation layer _SHOULD_ send the same `Accept-Language` header for all requests that retrieve the results of a search. Changing it can change the matching items and the page count. See [Languages](rules.md#languages). |
 
 ### Request body
 
@@ -52,6 +58,7 @@ An example request from a presentation layer:
 ```http
 GET /v1/collections/objects?q=rembrandt&sortby=dateCreated,name
 Host: example.org
+Accept-Language: en
 ```
 
 This tells the integration layer that the presentation layer is searching for resources in the 'Heritage objects' collection that match the keyword 'rembrandt' and that matching resources must be ordered by date of creation, ascending, and then by name, ascending.
@@ -111,6 +118,7 @@ An example request from a presentation layer for a page in the same search:
 ```http
 GET /v1/collections/objects?q=rembrandt&sortby=dateCreated,name&page=2
 Host: example.org
+Accept-Language: en
 ```
 
 This tells the integration layer that the presentation layer is requesting page 2.
