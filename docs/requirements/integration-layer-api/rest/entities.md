@@ -143,7 +143,7 @@ The URI does not contain the entity type. The integration layer therefore resolv
 - **Store shared and type-specific properties separately.** Keep the common properties of all entities in one table and type-specific properties in separate tables, linked by the same identifier. The entity still has one `{entity}` and one lookup.
 - **Sharding or partitioning by identifier.** When one logical store becomes too large for one server, split it into several parts. For example, the integration layer may distribute the store over four servers, numbered 0 to 3. To choose a server, it applies a fixed rule to `{entity}`, such as using the first character or a hash value. For example, the rule may assign `person-1234` to server 2, so every lookup of that entity goes to server 2. The entity type is not needed for this routing.
 
-In all strategies, `{entity}` remains globally unique and stable. Presentation layers do not need to know the chosen strategy; they follow the entity URI from collection items and entity properties.aa
+In all strategies, `{entity}` remains globally unique and stable. Presentation layers do not need to know the chosen strategy; they follow the entity URI from collection items and entity properties.
 
 ## Endpoint: Retrieve an entity
 
@@ -163,6 +163,12 @@ The endpoint retrieves one entity by its URI. The integration layer _MUST_ imple
 ### Query parameters
 
 None.
+
+### Request headers
+
+| Name              | Value type | Cardinality | Description                                                                                                                                                                                                                                            |
+| ----------------- | ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Accept-Language` | string     | 0 or 1      | The preferred response language. If it is not sent, the integration layer uses its default supported language as the response language, or chooses one supported language deterministically if it has no default. See [Languages](rules.md#languages). |
 
 ### Request body
 

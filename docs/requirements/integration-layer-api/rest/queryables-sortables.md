@@ -26,7 +26,7 @@ A Sortables resource describes the properties of a collection that its items may
 
 The resource follows the [Sortables requirements class](https://docs.ogc.org/is/23-058r2/23-058r2.html#rc_sortables) of the Open Geospatial Consortium (OGC). That standard defines the resource, its media type and the shape of its response.
 
-The `sortby` parameter and its syntax follow the [Sorting requirements class](https://docs.ogc.org/DRAFTS/24-030.html) of the _OGC API - Features - Part 8: Sorting draft_.
+The `sortby` parameter and its syntax follow the [Sorting requirements class](https://docs.ogc.org/DRAFTS/24-030.html) of the _OGC API - Features - Part 8: Sorting draft_. See endpoints such as [simple search](simple-search.md) and [advanced search](advanced-search.md).
 
 ## Languages
 
@@ -53,16 +53,20 @@ The endpoint returns the [Queryables resource](#queryables) of a collection: a J
 
 None.
 
+### Request headers
+
+None.
+
 ### Request body
 
 None.
 
 ### Response headers
 
-| Name               | Value                                    |
-| ------------------ | ---------------------------------------- |
-| `Content-Type`     | `application/schema+json`                |
-| `Content-Language` | The language of the literals, e.g. `en`. |
+| Name               | Value type | Cardinality | Description                                                                         |
+| ------------------ | ---------- | ----------- | ----------------------------------------------------------------------------------- |
+| `Content-Type`     | string     | 1           | The media type of the response body. Its value _MUST_ be `application/schema+json`. |
+| `Content-Language` | string     | 1           | The language of the literals, e.g. `en`.                                            |
 
 ### Response body
 
@@ -149,16 +153,20 @@ The endpoint returns the [Sortables resource](#sortables) of a collection: a JSO
 
 None.
 
+### Request headers
+
+None.
+
 ### Request body
 
 None.
 
 ### Response headers
 
-| Name               | Value                                    |
-| ------------------ | ---------------------------------------- |
-| `Content-Type`     | `application/schema+json`                |
-| `Content-Language` | The language of the literals, e.g. `en`. |
+| Name               | Value type | Cardinality | Description                                                                         |
+| ------------------ | ---------- | ----------- | ----------------------------------------------------------------------------------- |
+| `Content-Type`     | string     | 1           | The media type of the response body. Its value _MUST_ be `application/schema+json`. |
+| `Content-Language` | string     | 1           | The language of the literals, e.g. `en`.                                            |
 
 ### Response body
 
