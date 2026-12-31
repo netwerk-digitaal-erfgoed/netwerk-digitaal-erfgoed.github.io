@@ -37,12 +37,12 @@ An example of a search object:
 ```json
 {
   "q": "rembrandt",
-  "sortby": ["-relevance"],
+  "sortby": ["-relevance", "name"],
   "limit": 20
 }
 ```
 
-The example searches the collection for items that match the keyword query `rembrandt`, returns 20 items per page, and sorts them by relevance, descending.
+The example searches the collection for items that match the keyword query `rembrandt`, returns 20 items per page, and sorts them by relevance, descending, and then by name, ascending.
 
 If the search object is invalid, the integration layer _MUST_ respond with a `400` status code. See [Filter expressions](#filter-expressions) for the validation of a filter.
 
@@ -584,10 +584,10 @@ None.
 
 ### Request headers
 
-| Name              | Value                                                                                                                                                                                                                                                            |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Accept-Language` | The preferred response language. A presentation layer _SHOULD_ send the same `Accept-Language` header for all requests that retrieve the results of a search. Changing it can change the matching items and the page count. See [Languages](rules.md#languages). |
-| `Content-Type`    | `application/json`. If the presentation layer sends another media type, the integration layer _MUST_ respond with a `415 Unsupported Media Type` status code.                                                                                                    |
+| Name              | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Accept-Language` | string     | 0 or 1      | The preferred response language. A presentation layer _SHOULD_ send the same `Accept-Language` header for all requests that retrieve the results of a search. Changing it can change the matching items and the page count. The header is optional: if it is not sent, the integration layer uses its default supported language as the response language. If it has no default language, it chooses one supported language deterministically. See [Languages](rules.md#languages). |
+| `Content-Type`    | string     | 1           | The media type of the request body. Its value _MUST_ be `application/json`. If the presentation layer sends another media type, the integration layer _MUST_ respond with a `415 Unsupported Media Type` status code.                                                                                                                                                                                                                                                               |
 
 ### Request body
 
@@ -609,11 +609,11 @@ Content-Type: application/json
 
 {
   "q": "rembrandt",
-  "sortby": ["-relevance"]
+  "sortby": ["-relevance", "name"]
 }
 ```
 
-This tells the integration layer that the presentation layer is searching for resources in the 'Masterpieces' collection that match the keyword 'rembrandt' and that matching resources must be ordered by relevance, descending.
+This tells the integration layer that the presentation layer is searching for resources in the 'Masterpieces' collection that match the keyword 'rembrandt' and that matching resources must be ordered by relevance, descending, and then by name, ascending.
 
 An example of the response of the integration layer:
 

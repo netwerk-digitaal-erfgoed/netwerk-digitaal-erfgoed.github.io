@@ -53,16 +53,20 @@ The endpoint returns the [Queryables resource](#queryables) of a collection: a J
 
 None.
 
+### Request headers
+
+None.
+
 ### Request body
 
 None.
 
 ### Response headers
 
-| Name               | Value                                    |
-| ------------------ | ---------------------------------------- |
-| `Content-Type`     | `application/schema+json`                |
-| `Content-Language` | The language of the literals, e.g. `en`. |
+| Name               | Value type | Cardinality | Description                                                                         |
+| ------------------ | ---------- | ----------- | ----------------------------------------------------------------------------------- |
+| `Content-Type`     | string     | 1           | The media type of the response body. Its value _MUST_ be `application/schema+json`. |
+| `Content-Language` | string     | 1           | The language of the literals, e.g. `en`.                                            |
 
 ### Response body
 
@@ -149,16 +153,20 @@ The endpoint returns the [Sortables resource](#sortables) of a collection: a JSO
 
 None.
 
+### Request headers
+
+None.
+
 ### Request body
 
 None.
 
 ### Response headers
 
-| Name               | Value                                    |
-| ------------------ | ---------------------------------------- |
-| `Content-Type`     | `application/schema+json`                |
-| `Content-Language` | The language of the literals, e.g. `en`. |
+| Name               | Value type | Cardinality | Description                                                                         |
+| ------------------ | ---------- | ----------- | ----------------------------------------------------------------------------------- |
+| `Content-Type`     | string     | 1           | The media type of the response body. Its value _MUST_ be `application/schema+json`. |
+| `Content-Language` | string     | 1           | The language of the literals, e.g. `en`.                                            |
 
 ### Response body
 

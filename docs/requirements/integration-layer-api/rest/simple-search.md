@@ -39,9 +39,9 @@ A simple search is not a separate endpoint. It uses the endpoint that retrieves 
 
 ### Request headers
 
-| Name              | Value                                                                                                                                                                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Accept-Language` | The preferred response language. A presentation layer _SHOULD_ send the same `Accept-Language` header for all requests that retrieve the results of a search. Changing it can change the matching items and the page count. See [Languages](rules.md#languages). |
+| Name              | Value type | Cardinality | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ---------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Accept-Language` | string     | 0 or 1      | The preferred response language. A presentation layer _SHOULD_ send the same `Accept-Language` header for all requests that retrieve the results of a search. Changing it can change the matching items and the page count. The header is optional: if it is not sent, the integration layer uses its default supported language as the response language. If it has no default language, it chooses one supported language deterministically. See [Languages](rules.md#languages). |
 
 ### Request body
 
