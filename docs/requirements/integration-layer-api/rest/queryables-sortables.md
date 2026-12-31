@@ -26,7 +26,7 @@ A Sortables resource describes the properties of a collection that its items may
 
 The resource follows the [Sortables requirements class](https://docs.ogc.org/is/23-058r2/23-058r2.html#rc_sortables) of the Open Geospatial Consortium (OGC). That standard defines the resource, its media type and the shape of its response.
 
-The `sortby` parameter and its syntax follow the [Sorting requirements class](https://docs.ogc.org/DRAFTS/24-030.html) of the _OGC API - Features - Part 8: Sorting draft_.
+The `sortby` parameter and its syntax follow the [Sorting requirements class](https://docs.ogc.org/DRAFTS/24-030.html) of the _OGC API - Features - Part 8: Sorting draft_. See endpoints such as [simple search](simple-search.md) and [advanced search](advanced-search.md).
 
 ## Languages
 
