@@ -532,7 +532,7 @@ CQL2 is independent of the data store of an integration layer. The table below s
 | `like` with `%v%`         | `wildcard` with `*v*`                        | `property:*value*` (requires an infix index)                                 | `property LIKE '%v%'`                 |
 | `s_within` with `bbox`    | `geo_bounding_box`                           | `property:(...)` polygon with the four corners                               | `ST_Within` with `ST_MakeEnvelope`    |
 | `s_within` with `Polygon` | `geo_shape` with a polygon                   | `property:(...)` polygon with the corners                                    | `ST_Within` with `ST_GeomFromGeoJSON` |
-| `casei`, `accenti`        | depends on the analyzer or normalizer        | case-insensitive by default                                                  | `ILIKE` or `lower()`                  |
+| `casei`, `accenti`        | depends on the analyser or normaliser        | case-insensitive by default                                                  | `ILIKE` or `lower()`                  |
 
 ## Search identifier
 
@@ -658,12 +658,16 @@ An example of the response of the integration layer:
     "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search",
     "https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search"
   ],
-  "queryables": {
-    "id": "https://example.org/v1/collections/masterpieces/queryables"
-  },
-  "sortables": {
-    "id": "https://example.org/v1/collections/masterpieces/sortables"
-  }
+  "links": [
+    {
+      "href": "https://example.org/v1/collections/masterpieces/queryables",
+      "rel": "http://www.opengis.net/def/rel/ogc/1.0/queryables"
+    },
+    {
+      "href": "https://example.org/v1/collections/masterpieces/sortables",
+      "rel": "http://www.opengis.net/def/rel/ogc/1.0/sortables"
+    }
+  ]
 }
 ```
 
@@ -675,7 +679,7 @@ An advanced search works in a few steps. A presentation layer starts the search 
 
 The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow, but the identifier still appears in the URIs of the collection.
 
-1. **Discover the capabilities.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability. Its response also contains the `queryables` property, which points to the collection's [Queryables resource](queryables-sortables.md#queryables), and the `sortables` property, which points to the collection's [Sortables resource](queryables-sortables.md#sortables).
+1. **Discover the capabilities.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/advanced-search` capability. Its response also contains a link with the Queryables relation type and a link with the Sortables relation type in its `links` property. They point to the collection's [Queryables resource](queryables-sortables.md#queryables) and [Sortables resource](queryables-sortables.md#sortables).
 2. **Retrieve the Queryables and Sortables.** The presentation layer requests the Queryables resource to learn which properties a filter may use, and its Sortables resource to learn which properties may be sorted on.
 3. **Send the search request.** A presentation layer sends a `POST` request with a [search object](#search-object) to the search endpoint of the collection, using the properties that the Queryables resource declares and the operators that the API's [conformance declaration](#conformance) lists, and using the property names that the Sortables resource declares. The integration layer runs the search and returns the matching `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. It gives the search an identifier and includes it as the `search` parameter in every URI that refers to the search.
 4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`. If the collection has a [`pageUriTemplate`](resources.md#collection), it can also expand that template with a page number to go straight to a page. It passes the `search` parameter unchanged. It does not send the search object again: the identifier already refers to it.
@@ -693,7 +697,7 @@ sequenceDiagram
 
     Note over PL,IL: 1. Discover the capabilities
     PL->>IL: GET /v1/collections/masterpieces
-    IL-->>PL: Collection with `advanced-search` capability and `sortables` and `queryables` links
+    IL-->>PL: Collection with the `advanced-search` capability and Queryables and Sortables links
 
     Note over PL,IL: 2. Retrieve the Queryables and Sortables
     PL->>IL: GET /v1/collections/masterpieces/queryables
