@@ -105,13 +105,16 @@ An example of the response of the integration layer:
   "capabilities": [
     "https://docs.nde.nl/integration-layer-api/rest/v0/simple-search"
   ],
-  "sortables": {
-    "id": "https://example.org/v1/collections/objects/sortables"
-  }
+  "links": [
+    {
+      "href": "https://example.org/v1/collections/objects/sortables",
+      "rel": "http://www.opengis.net/def/rel/ogc/1.0/sortables"
+    }
+  ]
 }
 ```
 
-The response indicates that the simple search has 42 results, that the collection includes its first page in `first`, and that the next page is page 2.
+The response shows that the simple search has 42 results, that the collection includes its first page in `first`, and that the next page is page 2.
 
 An example request from a presentation layer for a page in the same search:
 
@@ -166,7 +169,7 @@ An example of the response of the integration layer:
 }
 ```
 
-The response indicates that this is page 2 of the simple search, with a previous page and a next page. Its `partOf` is the filtered collection.
+The response shows that this is page 2 of the simple search, with a previous page and a next page. Its `partOf` is the filtered collection.
 
 ## Anatomy of a simple search
 
@@ -174,7 +177,7 @@ A simple search works in a few steps. A presentation layer first discovers which
 
 The steps below use a collection that is divided into pages as an example. If the integration layer returns the full collection instead, some steps differ: there are no page URIs to follow.
 
-1. **Discover the capabilities.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search` capability. Its response also contains the `sortables` property, which points to the collection's [Sortables resource](queryables-sortables.md#sortables).
+1. **Discover the capabilities.** The collection advertises the `https://docs.nde.nl/integration-layer-api/rest/v0/simple-search` capability. Its response also contains a link with the Sortables relation type in its `links` property, which points to the collection's [Sortables resource](queryables-sortables.md#sortables).
 2. **Retrieve the Sortables.** The presentation layer requests the Sortables resource to learn which properties the items may be sorted on. It builds every `sortby` parameter value from the property names that the Sortables resource declares.
 3. **Send the search request.** The presentation layer sends a `GET` request to the collection with `q` and, if it wants a specific order, `sortby`. It may also set `limit`. The integration layer returns the matching `Collection`. If the collection is divided into pages, the first results are in `first`; otherwise they are in `items`. Every URI in the response that refers to the search keeps the same `q`, `sortby` and `limit` parameters.
 4. **Retrieve further results.** If the collection is divided into pages, a presentation layer follows a page URI from the response, such as `first.next.id`, or expands `pageUriTemplate` with a page number. It sends the same `q`, `sortby` and `limit` values, so the pages keep the same order.
@@ -191,7 +194,7 @@ sequenceDiagram
 
     Note over PL,IL: 1. Discover the capabilities
     PL->>IL: GET /v1/collections/objects
-    IL-->>PL: Collection with the `simple-search` capability and `sortables` link
+    IL-->>PL: Collection with the `simple-search` capability and a Sortables link
 
     Note over PL,IL: 2. Retrieve the Sortables
     PL->>IL: GET /v1/collections/objects/sortables

@@ -18,25 +18,25 @@ Queryables and sortables are independent: a collection may support a different s
 
 A Queryables resource describes the properties of a collection that a [filter](advanced-search.md#filters) may refer to. It is a machine-readable list of property names and their data types. With it, a presentation layer can build a filter without guessing which properties exist.
 
-The resource follows the [Queryables requirements class](https://docs.ogc.org/is/19-079r2/19-079r2.html) of the Open Geospatial Consortium (OGC). That standard defines the resource, its media type and the shape of its response.
+The resource uses the definition, media type, response shape and link relation type from the [Queryables requirements class](https://docs.ogc.org/is/19-079r2/19-079r2.html) of the Open Geospatial Consortium (OGC).
 
 ## Sortables
 
 A Sortables resource describes the properties of a collection that its items may be sorted on. It is a machine-readable list of property names and their data types. With it, a presentation layer can build a sort order without guessing which properties can be sorted.
 
-The resource follows the [Sortables requirements class](https://docs.ogc.org/is/23-058r2/23-058r2.html#rc_sortables) of the Open Geospatial Consortium (OGC). That standard defines the resource, its media type and the shape of its response.
+The resource uses the definition, media type, response shape and link relation type from the [Sortables requirements class](https://docs.ogc.org/is/23-058r2/23-058r2.html#rc_sortables) of the Open Geospatial Consortium (OGC).
 
 The `sortby` parameter and its syntax follow the [Sorting requirements class](https://docs.ogc.org/DRAFTS/24-030.html) of the _OGC API - Features - Part 8: Sorting draft_. See endpoints such as [simple search](simple-search.md) and [advanced search](advanced-search.md).
 
 ## Languages
 
-Queryables and Sortables resources contain human-readable literals that help developers of presentation layers understand the properties, for example the `title` and `description` of the resource and its properties. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header indicates in which language the literals are written.
+Queryables and Sortables resources contain human-readable literals that help developers of presentation layers understand the properties, for example the `title` and `description` of the resource and its properties. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header shows in which language the literals are written.
 
 A presentation layer may also display `title` and `description` to end users, but it cannot assume that they are present or in the language of its users. It is responsible for providing its own translations and fallback when needed.
 
 ## Endpoint: Retrieve the queryables of a collection
 
-The endpoint returns the [Queryables resource](#queryables) of a collection: a JSON Schema document that lists the properties a filter may use. A presentation layer requests it before it builds a filter. It can cache the response according to its [caching headers](rules.md#caching) and reuse it for later requests. The integration layer _MUST_ implement this endpoint for every collection that publishes a `queryables` property in its response. Conversely, a collection that implements this endpoint _MUST_ publish its `queryables` property.
+The endpoint returns the [Queryables resource](#queryables) of a collection: a JSON Schema document that lists the properties a filter may use. A presentation layer requests it before it builds a filter. It can cache the response according to its [caching headers](rules.md#caching) and reuse it for later requests. The integration layer _MUST_ implement this endpoint for every collection that links to it with a `http://www.opengis.net/def/rel/ogc/1.0/queryables` link in its [`links` property](resources.md#links). Conversely, a collection that implements this endpoint _MUST_ include that link in its `links` property.
 
 ### HTTP request
 
@@ -132,11 +132,11 @@ Example of the response body of the Queryables resource of a collection of herit
 }
 ```
 
-The response indicates that a filter on this collection may use five properties. `name` is a string, `dateCreated` is a date, `hasImage` is a boolean, `creator` is an array of identifiers and `locationCreated` is a point geometry.
+The response shows that a filter on this collection may use five properties. `name` is a string, `dateCreated` is a date, `hasImage` is a boolean, `creator` is an array of identifiers and `locationCreated` is a point geometry.
 
 ## Endpoint: Retrieve the sortables of a collection
 
-The endpoint returns the [Sortables resource](#sortables) of a collection: a JSON Schema document that lists the properties the items may be sorted on. A presentation layer requests it before it builds a sort order. It can cache the response according to its [caching headers](rules.md#caching) and reuse it for later requests. The integration layer _MUST_ implement this endpoint for every collection that publishes a `sortables` property in its response. Conversely, a collection that implements this endpoint _MUST_ publish its `sortables` property.
+The endpoint returns the [Sortables resource](#sortables) of a collection: a JSON Schema document that lists the properties the items may be sorted on. A presentation layer requests it before it builds a sort order. It can cache the response according to its [caching headers](rules.md#caching) and reuse it for later requests. The integration layer _MUST_ implement this endpoint for every collection that links to it with a `http://www.opengis.net/def/rel/ogc/1.0/sortables` link in its [`links` property](resources.md#links). Conversely, a collection that implements this endpoint _MUST_ include that link in its `links` property.
 
 ### HTTP request
 
@@ -215,4 +215,4 @@ Example of the response body of the Sortables resource of a collection of herita
 }
 ```
 
-The response indicates that items of this collection may be sorted by `name` and `dateCreated`.
+The response shows that items of this collection may be sorted by `name` and `dateCreated`.
