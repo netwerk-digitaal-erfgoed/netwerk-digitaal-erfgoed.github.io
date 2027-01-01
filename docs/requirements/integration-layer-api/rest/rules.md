@@ -34,7 +34,7 @@ HTTP/1.1 200 OK
 API-Version: 1.2.3
 ```
 
-The response indicates that the exact version of the API is `1.2.3`.
+The response shows that the exact version of the API is `1.2.3`.
 
 The integration layer _MUST_ facilitate the transition between versions. For example, the integration layer _SHOULD_ publish a deprecation schedule and a changelog. See [Versioning](https://logius-standaarden.github.io/API-Design-Rules/#versioning) in the API Design Rules for more information.
 
@@ -89,7 +89,7 @@ Content-Type: application/ld+json
 Vary: Accept
 ```
 
-The response indicates that the body is serialised as JSON-LD.
+The response shows that the body is serialised as JSON-LD.
 
 An example request from a conventional presentation layer that only knows JSON:
 
@@ -257,7 +257,7 @@ Content-Encoding: br
 Vary: Accept-Encoding
 ```
 
-The `Content-Encoding: br` header indicates that the body is compressed with Brotli (`br`). The `Vary: Accept-Encoding` header indicates that a new request to the same resource with a different `Accept-Encoding` header value will result in a differently compressed representation of the resource.
+The `Content-Encoding: br` header shows that the body is compressed with Brotli (`br`). The `Vary: Accept-Encoding` header shows that a new request to the same resource with a different `Accept-Encoding` header value will result in a differently compressed representation of the resource.
 
 ## Caching
 
@@ -281,7 +281,7 @@ ETag: "xyz"
 Last-Modified: Fri, 28 Aug 2026 04:58:08 GMT
 ```
 
-The response indicates that this resource can be cached for 1 hour (`max-age=3600`) without checking the integration layer, has ETag `xyz`, and was last modified on Friday 28 August 2026.
+The response shows that this resource can be cached for 1 hour (`max-age=3600`) without checking the integration layer, has ETag `xyz`, and was last modified on Friday 28 August 2026.
 
 ## Status codes
 
@@ -320,7 +320,7 @@ When an error occurs, the integration layer _MUST_ return an error response that
 | `detail` | string     | 1           | A human-readable explanation specific to this occurrence of the problem.                                                                                                                                                                                                                  |
 | `type`   | string     | 0 or 1      | The identifier of the problem type. It is _RECOMMENDED_ that the integration layer sets it: it allows a presentation layer to uniquely identify the problem type instead of having to interpret the strings in `title` or `detail`. Example: `https://example.org/v1/problems/not-found`. |
 
-Error responses are not subject to [language negotiation](#languages): the `Accept-Language` header of the request describes the language of the requested resource for end users, not the language of the error information for developers. The `Content-Language` header indicates in which language the literals are written.
+Error responses are not subject to [language negotiation](#languages): the `Accept-Language` header of the request describes the language of the requested resource for end users, not the language of the error information for developers. The `Content-Language` header shows in which language the literals are written.
 
 ### Example
 
@@ -481,7 +481,7 @@ RateLimit-Policy: "default"; q=100; w=60
 RateLimit: "default"; r=50; t=30
 ```
 
-The `RateLimit-Policy` indicates that a presentation layer may send up to 100 requests (`q=100`) per 60 seconds (`w=60`). The `RateLimit` shows 50 of those remain (`r=50`) and that they may be used within the next 30 seconds (`t=30`).
+The `RateLimit-Policy` shows that a presentation layer may send up to 100 requests (`q=100`) per 60 seconds (`w=60`). The `RateLimit` shows 50 of those remain (`r=50`) and that they may be used within the next 30 seconds (`t=30`).
 
 An example of the response headers of the integration layer when a rate limit has been reached:
 
@@ -490,7 +490,7 @@ HTTP/1.1 429 Too Many Requests
 Retry-After: 120
 ```
 
-The response indicates that a presentation layer has made too many requests and that it can try again after 120 seconds.
+The response shows that a presentation layer has made too many requests and that it can try again after 120 seconds.
 
 ## Retries
 
@@ -511,4 +511,4 @@ HTTP/1.1 503 Service Unavailable
 Retry-After: 60
 ```
 
-The response indicates that the integration layer is temporarily unavailable and that the presentation layer can try again after 60 seconds.
+The response shows that the integration layer is temporarily unavailable and that the presentation layer can try again after 60 seconds.

@@ -301,7 +301,7 @@ GET /v1/collections/objects/facets
 Host: example.org
 ```
 
-The request indicates that the integration layer should return all facet collections of a curated collection (`objects`).
+The request shows that the integration layer returns all facet collections of a curated collection (`objects`).
 
 An example of the response body of the integration layer:
 
@@ -442,7 +442,7 @@ GET /v1/collections/objects/facets/centuries
 Host: example.org
 ```
 
-The request indicates that the integration layer should return a facet collection (`centuries`) of a curated collection (`objects`).
+The request shows that the integration layer returns a facet collection (`centuries`) of a curated collection (`objects`).
 
 An example of the response body of the integration layer if the facet collection lists date ranges as its `items`:
 
@@ -503,7 +503,7 @@ GET /v1/collections/objects/facets/creators
 Host: example.org
 ```
 
-The request indicates that the integration layer should return a facet collection (`creators`) of a curated collection (`objects`).
+The request shows that the integration layer returns a facet collection (`creators`) of a curated collection (`objects`).
 
 An example of the response body of the integration layer if the facet collection is not divided into pages and lists entities as its `items`:
 
@@ -656,7 +656,7 @@ An example of the response body of the integration layer for the request above, 
 }
 ```
 
-The response indicates that this facet collection has 195 facet items, spread over 20 pages, and that its pages can be addressed by number. It includes the first page in `first`, with its items and a reference to the next page.
+The response shows that this facet collection has 195 facet items, spread over 20 pages, and that its pages can be addressed by number. It includes the first page in `first`, with its items and a reference to the next page.
 
 Another example request from a presentation layer:
 
@@ -665,7 +665,7 @@ GET /v1/collections/objects/facets/collections
 Host: example.org
 ```
 
-The request indicates that the integration layer should return a facet collection (`collections`) of a curated collection (`objects`).
+The request shows that the integration layer returns a facet collection (`collections`) of a curated collection (`objects`).
 
 An example of the response body of the integration layer if the facet collection lists collections as its `items`:
 
@@ -707,7 +707,7 @@ An example of the response body of the integration layer if the facet collection
 }
 ```
 
-The response indicates that a user can narrow the search down to the resources in one of the collections.
+The response shows that a user can narrow the search down to the resources in one of the collections.
 
 ## Endpoint: Retrieve a page in a facet collection
 
@@ -797,7 +797,7 @@ GET /v1/collections/objects/facets/creators?page=3
 Host: example.org
 ```
 
-The request indicates that the integration layer should return page 3 in a facet collection (`creators`) of a curated collection (`objects`).
+The request shows that the integration layer returns page 3 in a facet collection (`creators`) of a curated collection (`objects`).
 
 An example of the response body of the integration layer:
 
@@ -858,7 +858,7 @@ An example of the response body of the integration layer:
 }
 ```
 
-The response indicates that this page contains facet items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a facet collection (`partOf`). The `partOf` refers to the first page of the facet collection and, because the integration layer knows it, to the last page.
+The response shows that this page contains facet items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a facet collection (`partOf`). The `partOf` refers to the first page of the facet collection and, because the integration layer knows it, to the last page.
 
 ## Anatomy of retrieving facets
 

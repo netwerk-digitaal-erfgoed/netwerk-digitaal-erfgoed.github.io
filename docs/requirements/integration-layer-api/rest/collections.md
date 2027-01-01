@@ -174,7 +174,7 @@ An example of the response body of the integration layer:
 }
 ```
 
-The response indicates that the integration layer has three collections that are a part of the root collection.
+The response shows that the integration layer has three collections that are a part of the root collection.
 
 ## Endpoint: Retrieve a collection
 
@@ -291,7 +291,7 @@ An example of the response body of a collection that holds further collections:
 }
 ```
 
-The response indicates that the 'Persons' collection groups two collections: one for 'Painters' and one for 'Writers'. The collection itself is a part of the 'Collections' collection.
+The response shows that the 'Persons' collection groups two collections: one for 'Painters' and one for 'Writers'. The collection itself is a part of the 'Collections' collection.
 
 An example of the response body of a collection that is divided into pages:
 
@@ -335,7 +335,7 @@ An example of the response body of a collection that is divided into pages:
 }
 ```
 
-The response indicates that this collection contains 195 entities, spread over 20 pages, and that its pages can be addressed by number. It includes the first page in `first`, with its items and a reference to the next page.
+The response shows that this collection contains 195 entities, spread over 20 pages, and that its pages can be addressed by number. It includes the first page in `first`, with its items and a reference to the next page.
 
 An example of the response body of a collection with several features:
 
@@ -403,7 +403,7 @@ An example of the response body of a collection with several features:
 }
 ```
 
-The response indicates that this collection supports simple search, advanced search, facets and suggestions, and links to its Queryables and Sortables resources. Its pages can be addressed by number, and it includes the first page in `first`.
+The response shows that this collection supports simple search, advanced search, facets and suggestions, and links to its Queryables and Sortables resources. Its pages can be addressed by number, and it includes the first page in `first`.
 
 ## Endpoint: Retrieve a page in a collection
 
@@ -517,4 +517,4 @@ An example of the response body:
 }
 ```
 
-The response indicates that this page contains items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a collection (`partOf`). The `partOf` refers to the first page of the collection and, because the integration layer knows it, to the last page.
+The response shows that this page contains items (`items`), is related to a previous page (`prev`) and a next page (`next`) and its items are part of a collection (`partOf`). The `partOf` refers to the first page of the collection and, because the integration layer knows it, to the last page.

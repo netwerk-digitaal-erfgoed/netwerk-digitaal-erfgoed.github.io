@@ -114,7 +114,7 @@ An example of the response of the integration layer:
 }
 ```
 
-The response indicates that the simple search has 42 results, that the collection includes its first page in `first`, and that the next page is page 2.
+The response shows that the simple search has 42 results, that the collection includes its first page in `first`, and that the next page is page 2.
 
 An example request from a presentation layer for a page in the same search:
 
@@ -169,7 +169,7 @@ An example of the response of the integration layer:
 }
 ```
 
-The response indicates that this is page 2 of the simple search, with a previous page and a next page. Its `partOf` is the filtered collection.
+The response shows that this is page 2 of the simple search, with a previous page and a next page. Its `partOf` is the filtered collection.
 
 ## Anatomy of a simple search
 

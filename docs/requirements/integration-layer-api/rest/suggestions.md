@@ -183,7 +183,7 @@ GET /v1/collections/objects/suggestions
 Host: example.org
 ```
 
-The request indicates that the integration layer should return all suggestion collections of a curated collection (`objects`).
+The request shows that the integration layer returns all suggestion collections of a curated collection (`objects`).
 
 An example of the response body of the integration layer:
 
@@ -222,7 +222,7 @@ An example of the response body of the integration layer:
 }
 ```
 
-The response indicates that the integration layer supports three suggestion collections for a curated collection (`objects`). A presentation layer can choose any, depending on its requirements.
+The response shows that the integration layer supports three suggestion collections for a curated collection (`objects`). A presentation layer can choose any, depending on its requirements.
 
 ## Endpoint: Retrieve a suggestion collection
 
@@ -304,7 +304,7 @@ GET /v1/collections/objects/suggestions/combinations?q=mil
 Host: example.org
 ```
 
-The request indicates that the integration layer should return the suggestion items of a suggestion collection (`combinations`) of a curated collection (`objects`) matching a specific query (`mil`).
+The request shows that the integration layer returns the suggestion items of a suggestion collection (`combinations`) of a curated collection (`objects`) matching a specific query (`mil`).
 
 An example of the response body of the integration layer:
 

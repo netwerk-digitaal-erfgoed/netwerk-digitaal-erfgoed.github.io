@@ -195,7 +195,7 @@ GET /v1/entities/1234
 Host: example.org
 ```
 
-The request indicates that the integration layer should return the entity with path identifier `1234`.
+The request shows that the integration layer returns the entity with path identifier `1234`.
 
 The response body depends on the data model of the entity. An example:
 
@@ -243,7 +243,7 @@ The response body depends on the data model of the entity. An example:
 }
 ```
 
-The response indicates that this entity is a `CreativeWork` and has name 'The Night Watch'. It is linked to other entities of types `DefinedTerm`, `Person` and `Place`.
+The response shows that this entity is a `CreativeWork` and has name 'The Night Watch'. It is linked to other entities of types `DefinedTerm`, `Person` and `Place`.
 
 ## Listing entities
 

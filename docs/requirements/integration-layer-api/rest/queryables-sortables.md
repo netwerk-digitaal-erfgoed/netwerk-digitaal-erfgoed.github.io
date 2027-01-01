@@ -30,7 +30,7 @@ The `sortby` parameter and its syntax follow the [Sorting requirements class](ht
 
 ## Languages
 
-Queryables and Sortables resources contain human-readable literals that help developers of presentation layers understand the properties, for example the `title` and `description` of the resource and its properties. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header indicates in which language the literals are written.
+Queryables and Sortables resources contain human-readable literals that help developers of presentation layers understand the properties, for example the `title` and `description` of the resource and its properties. The integration layer _MUST_ return the resources in a fixed language used by the developers of the presentation layers it serves, such as English or Dutch. They are not subject to [language negotiation](rules.md#languages). The `Content-Language` header shows in which language the literals are written.
 
 A presentation layer may also display `title` and `description` to end users, but it cannot assume that they are present or in the language of its users. It is responsible for providing its own translations and fallback when needed.
 
@@ -132,7 +132,7 @@ Example of the response body of the Queryables resource of a collection of herit
 }
 ```
 
-The response indicates that a filter on this collection may use five properties. `name` is a string, `dateCreated` is a date, `hasImage` is a boolean, `creator` is an array of identifiers and `locationCreated` is a point geometry.
+The response shows that a filter on this collection may use five properties. `name` is a string, `dateCreated` is a date, `hasImage` is a boolean, `creator` is an array of identifiers and `locationCreated` is a point geometry.
 
 ## Endpoint: Retrieve the sortables of a collection
 
@@ -215,4 +215,4 @@ Example of the response body of the Sortables resource of a collection of herita
 }
 ```
 
-The response indicates that items of this collection may be sorted by `name` and `dateCreated`.
+The response shows that items of this collection may be sorted by `name` and `dateCreated`.

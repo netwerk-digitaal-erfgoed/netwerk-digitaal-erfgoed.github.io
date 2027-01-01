@@ -27,9 +27,9 @@ The integration layer _MUST_ publish the languages it supports for content inten
 }
 ```
 
-This indicates that the integration layer supports English and Dutch for that content. The integration layer _MAY_ list the language tags in any order; the order does not indicate a preference or a default language. The example lists them alphabetically.
+This shows that the integration layer supports English and Dutch for that content. The integration layer _MAY_ list the language tags in any order; the order does not indicate a preference or a default language. The example lists them alphabetically.
 
-`und` is a special language tag. It indicates that the language of a literal is unknown. It is not a supported language, however. The integration layer _MUST NOT_ list `und` in `availableLanguages`.
+`und` is a special language tag. It shows that the language of a literal is unknown. It is not a supported language, however. The integration layer _MUST NOT_ list `und` in `availableLanguages`.
 
 Developer-focused content, such as [error responses](rules.md#error-handling), is not subject to language negotiation and uses a fixed language. That language may differ from the languages published in `availableLanguages`.
 
@@ -93,7 +93,7 @@ This specification uses a [JSON-LD language map](https://www.w3.org/TR/json-ld/#
 "name": { "en": ["The Night Watch"] }
 ```
 
-This example indicates that the name of this resource is available in English (`en`), and that the name is 'The Night Watch'.
+This example shows that the name of this resource is available in English (`en`), and that the name is 'The Night Watch'.
 
 A resource may also have a property with two or more literals. For example:
 
@@ -106,7 +106,7 @@ A resource may also have a property with two or more literals. For example:
 }
 ```
 
-This example indicates that the alternate name of this resource is available in English (`en`), and that their are two name variations.
+This example shows that the alternate name of this resource is available in English (`en`), and that their are two name variations.
 
 A language map _MUST_ contain at least one language tag. Each language tag _MUST_ map to a non-empty array of literals. A literal under a specific language tag is in that language. A language-aware property that can hold only one value _MUST_ contain exactly one literal for each language tag. A language-aware property that may contain multiple values _MAY_ contain several literals for each language tag. A language map _MAY_ contain more than one language tag.
 
